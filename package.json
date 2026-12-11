@@ -1,0 +1,26 @@
+{
+  "name": "accountable",
+  "private": true,
+  "type": "module",
+  "workspaces": [
+    "frontend"
+  ],
+  "scripts": {
+    "predev": "node scripts/ensure-installed.mjs",
+    "dev": "concurrently --kill-others-on-fail -n api,web \"npm:dev:api\" \"npm:dev:web\"",
+    "dev:api": "uv run uvicorn accountable.main:app --host 127.0.0.1 --port 8000",
+    "dev:web": "wait-on -t 180000 http-get://127.0.0.1:8000/api/health && npm run dev --workspace frontend",
+    "seed": "uv run python -m accountable.seed",
+    "pretest": "node scripts/ensure-installed.mjs",
+    "test": "npm run test:api && npm run test:web && npm run test:e2e",
+    "test:api": "uv run pytest",
+    "test:web": "npm run test --workspace frontend",
+    "test:e2e": "playwright test -c e2e/playwright.config.ts"
+  },
+  "devDependencies": {
+    "@playwright/test": "^1.66.0",
+    "@types/node": "^26.6.12",
+    "concurrently": "^10.1.0",
+    "wait-on": "^9.5.1"
+  }
+}

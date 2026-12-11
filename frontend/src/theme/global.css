@@ -1,0 +1,110 @@
+:root {
+  --midnight: #073B4C;
+  --sea-mist: #CDD8DB;
+  --page: #F0F4F5;
+  --white: #FFFFFF;
+  --grid: #E3EAEC;
+  --line: #E3EAEC;
+
+  --sea-green: #06D6A0;  --sea-green-ink: #057A5C;  --sea-green-tint: #E1FAF4;
+  --marigold: #FFC145;   --marigold-ink: #8A5A00;   --marigold-tint: #FFF8E9;
+  --coral: #F78C6B;      --coral-ink: #A65A3C;      --coral-tint: #FEF1ED;
+  --cerulean: #118AB2;   --cerulean-ink: #0B6F90;   --cerulean-tint: #E2F1F6;
+  --raspberry: #EF476F;  --raspberry-ink: #BE2A52;  --raspberry-tint: #FDE9EE;
+  --slate: #5A7882;      --slate-ink: #4F6E78;      --slate-tint: #EBEFF0;
+
+  --sans: 'Instrument Sans', system-ui, sans-serif;
+  --serif: 'Instrument Serif', Georgia, serif;
+  --mono: 'JetBrains Mono', ui-monospace, monospace;
+}
+
+html, body {
+  margin: 0;
+  background: var(--page);
+  color: var(--midnight);
+  font-family: var(--sans);
+  font-size: 14px;
+  line-height: 1.45;
+  -webkit-font-smoothing: antialiased;
+}
+
+h1, h2, h3, p { margin: 0; }
+
+a { color: var(--cerulean-ink); text-decoration: none; }
+a:hover { text-decoration: underline; }
+
+:focus-visible {
+  outline: 2px solid var(--cerulean);
+  outline-offset: 2px;
+}
+
+/* Mantine draws focus in its primary color, Sea Green, which is too faint on
+   white, and turns the outline off on inputs. The ring is Cerulean everywhere. */
+.mantine-focus-auto:focus-visible,
+.mantine-focus-always:focus {
+  outline-color: var(--cerulean);
+}
+.mantine-Input-input:focus-visible {
+  outline: 2px solid var(--cerulean);
+  outline-offset: 2px;
+}
+[data-mantine-color-scheme] .mantine-Input-wrapper[data-variant] {
+  --input-bd-focus: var(--mantine-color-gray-4);
+}
+/* A segmented control draws its ring on the label beside the focused input. */
+.mantine-SegmentedControl-input[data-focus-ring]:focus:focus-visible + .mantine-SegmentedControl-label {
+  --segmented-control-outline: 2px solid var(--cerulean);
+}
+
+.num {
+  font-family: var(--mono);
+  font-variant-numeric: tabular-nums;
+  letter-spacing: -0.02em;
+}
+
+.muted { color: var(--slate-ink); }
+.serif { font-family: var(--serif); font-weight: 400; }
+
+.panel {
+  background: var(--white);
+  border-radius: 20px;
+  padding: 22px 24px;
+  min-width: 0;
+}
+
+.dot {
+  display: inline-block;
+  flex: none;
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+}
+
+.tag {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  height: 22px;
+  padding: 0 9px;
+  border-radius: 999px;
+  font-size: 12px;
+  font-weight: 600;
+  white-space: nowrap;
+  line-height: 1;
+}
+
+.visually-hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  * { transition: none !important; animation: none !important; }
+}
+
+/* The icon for an activity, on timelines and the dashboard. */
+.activity-icon { display: inline-grid; place-items: center; flex: none; border-radius: 10px; }

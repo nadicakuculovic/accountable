@@ -1,0 +1,51 @@
+/// <reference types="vitest/config" />
+import { defineConfig } from 'vite';
+import react from '@vitejs/plugin-react';
+
+const apiPort = process.env.API_PORT ?? '8000';
+
+export default defineConfig({
+  plugins: [react()],
+  // The browser tests run their own dev server. A separate cache lets it run
+  // while `npm run dev` is open, without the two writing to the same files.
+  cacheDir: process.env.VITE_CACHE_DIR,
+  // Bundle every library at startup. Otherwise Vite can find one at runtime, bundle it
+  // again and briefly load two copies of React, which breaks hooks until a reload.
+  optimizeDeps: {
+    include: [
+      'react',
+      'react-dom',
+      'react-dom/client',
+      'react-router',
+      '@tanstack/react-query',
+      '@tanstack/react-table',
+      '@mantine/core',
+      '@mantine/hooks',
+      '@mantine/form',
+      '@mantine/dates',
+      '@mantine/notifications',
+      '@mantine/modals',
+      '@tabler/icons-react',
+      'recharts',
+      '@dnd-kit/core',
+      '@dnd-kit/sortable',
+      '@dnd-kit/utilities',
+      'dayjs',
+      'dayjs/plugin/customParseFormat',
+    ],
+  },
+  server: {
+    host: '127.0.0.1',
+    port: 5173,
+    strictPort: false,
+    proxy: {
+      '/api': `http://127.0.0.1:${apiPort}`,
+    },
+  },
+  test: {
+    environment: 'jsdom',
+    setupFiles: ['src/test/setup.ts'],
+    css: false,
+    restoreMocks: true,
+  },
+});

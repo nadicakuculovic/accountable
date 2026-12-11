@@ -33,7 +33,7 @@ These were agreed on Dec 11, 2026. The numbers match the original list of concer
 4. **Which date counts.** "Won this month" and "closed in the last 30 days" both use the close date. There's no separate "won on" date. Editing a won deal's close date can move it to another month on the dashboard. It can also take the deal out of the Won column on the board.
 5. **Dashboard range and the funnel.**
    - The monthly charts show the last 12 months, including this one.
-   - The funnel covers deals created in the last 12 months. For each stage from New to Won, it shows the total value of the deals that got at least that far.
+   - The funnel covers deals created in the last 12 months: on or after the first day of the month 11 months before this one. That's the same window as the monthly charts. For each stage from New to Won, it shows the total value of the deals that got at least that far.
    - A lost deal counts up to the furthest stage it reached before it was lost. Each deal records the furthest stage it has reached.
 6. **Stage-change entries.** The app writes entries such as "Moved from Proposal to Negotiation" by itself. They can't be edited or deleted. They show on the deal's timeline, on its main contact's timeline and in the dashboard's recent activity. They're deleted with the deal.
 7. **Moving a deal back out of Won or Lost.**
@@ -145,7 +145,7 @@ Every record also has a created time and an updated time. These aren't shown, bu
 
 - The stages, in order, are New, Qualified, Proposal, Negotiation, Won and Lost. The first four are open and the last two are closed.
 - The usual probability of close for each stage is: New 5%, Qualified 20%, Proposal 40%, Negotiation 70%, Won 100%, Lost 0%.
-- In the deal form, choosing a stage sets the probability field to that stage's usual probability. You can then change it before saving.
+- In the deal form, choosing a stage sets the probability field to that stage's usual probability. Choosing Won or Lost also sets the close date field to today. You can change either before saving.
 - When a deal's stage changes, its probability becomes the new stage's usual probability. The exception is an edit that sets the probability as well, which keeps the probability that was set. This applies however the stage changes: by drag, in the form or on the deal's page.
 - A probability set by hand stays until the stage changes.
 - A deal's expected revenue is its value times its probability.
@@ -153,7 +153,7 @@ Every record also has a created time and an updated time. These aren't shown, bu
 **What happens when a deal changes stage**
 
 1. An entry such as "Moved from Proposal to Negotiation" is added to the deal's timeline. It is dated now and linked to the deal's main contact.
-2. If the new stage is Won or Lost, the close date becomes today. It can be edited afterwards.
+2. If the new stage is Won or Lost, the close date becomes today. As with probability, an edit that sets the close date as well keeps the date that was set. The close date can be edited afterwards.
 3. If the new stage is Won and the main contact isn't already a customer, the main contact becomes a customer, and a message says so: "Maya Chen is now a customer." The status can be changed back by hand. Moving the deal out of Won later doesn't change the contact back.
 4. The deal's furthest stage reached is updated. The funnel uses it (decision 5).
 
@@ -291,6 +291,7 @@ A deal is late when it's open and its close date is before today. A late deal ha
 - **Follow-ups:**
   - Two groups, Overdue (oldest first) and Due soon (soonest first).
   - Each follow-up shows its description, its contact or deal (as a link), its date and a "Mark done" checkbox.
+  - Every overdue and due-soon follow-up is listed, with no limit.
 - **Recent activity:** the 10 latest timeline entries, including stage changes, whose time isn't in the future. Each links to its contact or deal.
 - **Hover:** each chart shows the exact figures when you hover over it.
 
@@ -311,6 +312,7 @@ A deal is late when it's open and its close date is before today. A late deal ha
   - a link to the other record it's linked to
   - its follow-up, as Overdue, "Due Dec 14" or Done, with a checkbox
   - a menu with Edit and Delete, except on stage-change entries
+- **Long timelines:** a timeline shows its 50 newest entries. A "Show more" button loads the next 50.
 
 **Forms and messages**
 
@@ -388,32 +390,39 @@ Vite dev server, port 5173  --proxies /api-->  FastAPI on uvicorn, port 8000  --
 
 ```
 package.json              root npm scripts; workspaces: ["frontend"]
-pyproject.toml, uv.lock   the Python project
+pyproject.toml, uv.lock   the Python project; installs the package `accountable` in editable mode
 scripts/
   ensure-installed.mjs    installs the libraries before `npm run dev` if they're missing or out of date
 backend/
-  app/
+  accountable/
     main.py               FastAPI app: routers, and on start: create tables, seed if the database is new
     db.py                 engine, connections, SQLite settings (foreign keys on, WAL)
     tables.py             SQLAlchemy Core table definitions
+    errors.py             the errors services raise, sent as 404, 409 or 422
     stages.py             stage order, usual probabilities, open/closed
     clock.py              today() and now(), replaced in tests
-    schemas.py            Pydantic request and response models
-    routers/              organizations, contacts, deals, pipeline, activities, dashboard
-    services/             the rules in 2.3, one module per kind of record
-    seed.py               sample data; `uv run python -m backend.app.seed`
+    listing.py            search, sort and paging for the tables
+    seed.py               sample data; `uv run python -m accountable.seed`
+    organizations/        router.py, service.py, schemas.py
+    contacts/             the same
+    deals/                the same, plus board.py for card order and the pipeline
+    activities/           the same
+    dashboard/            the same
   tests/
 frontend/
   src/
-    api/                  fetch client and one typed function per endpoint
-    components/           DataTable, ConfirmDelete, Timeline, ActivityForm, StageBadge, ...
-    pages/                Dashboard, Organizations, OrganizationPage, Contacts, ContactPage, Deals, DealPage, Pipeline
+    api/                  fetch client and query keys
+    components/           what several features share: layout, DataTable, ConfirmDelete, badges, ...
+    features/             organizations, contacts, deals, activities, pipeline, dashboard;
+                          each with its pages, forms and api.ts
     lib/                  format.ts (money, dates, percent), stages.ts
     theme/                Mantine theme, brand colors, fonts
 e2e/
   playwright.config.ts
   *.spec.ts
 ```
+
+The code is grouped by feature, so a later area such as invoices becomes a new folder. `docs/plan.md` gives the rules for how the folders use each other.
 
 ### 3.3 Data model
 
@@ -515,7 +524,7 @@ The backend does all of this arithmetic in SQL.
 
 ### 3.5 Backend design
 
-- **Routers and services:** routers only read requests and shape responses. The rules in 2.3 live in `services/`. One function handles every stage change, and creating, editing and moving deals all call it.
+- **Routers and services:** routers only read requests and shape responses. The rules in 2.3 live in each feature's `service.py`, which knows nothing about HTTP. One function handles every stage change, and creating, editing and moving deals all call it.
 - **Transactions:** each request that changes data runs in a single transaction.
 - **Validation:** Pydantic does it. Text is trimmed, and an empty optional field is stored as empty, not as a blank string.
 - **Search:** case-insensitive `LIKE`, built with SQLAlchemy. `%` and `_` in the search text are treated as plain characters.
