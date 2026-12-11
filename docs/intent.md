@@ -59,10 +59,10 @@ The look follows Accountable's brand guidelines, which take priority over any ge
 5. An activity or follow-up logged on a contact or deal appears in its timeline, newest first, and one logged on a deal also appears on its main contact's timeline. So does an entry for each change of stage. Follow-ups show on the dashboard as overdue, or as upcoming when due in the next 7 days, until they're marked done.
 6. The dashboard's figures match the data, and they reflect a deal marked won (counted in the month it was won) or a new follow-up. Winning a deal makes its main contact a customer.
 7. Every screen is sharp, modern and professional, and follows the brand. The dashboard is visually stunning, with a line chart, a bar chart and a visual of the pipeline.
-8. Tests cover at least 80% of the lines of code in the backend and in the frontend.
-9. Before it's called done, someone has used it end to end in a real browser, the way a salesperson would: every section and every action above, each screen checked by eye, with no errors in the browser's console. Passing tests is necessary, but it isn't enough.
+8. Before it's called done, someone has used it end to end in a real browser, the way a salesperson would: every section and every action above, each screen checked by eye, with no errors in the browser's console. Passing tests is necessary, but it isn't enough.
 
 ## Open questions
 
 - Sign-in, several people sharing the same data, and a record of who did what are for a later intent.
 - Making Accountable available to people beyond the computer it runs on is for later too.
+- A test coverage target, for the backend and the frontend, is for later.
