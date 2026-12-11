@@ -1,21 +1,10 @@
 import { Tooltip } from '@mantine/core';
+import { ChartTip } from '../../components/ChartTip';
 import { money, plural } from '../../lib/format';
 import { stage as stageInfo, type StageKey } from '../../lib/stages';
 import './PipelineStrip.css';
 
 export type StripPart = { stage: StageKey; value: number; count: number; expected_revenue: number };
-
-function Figures({ part }: { part: StripPart }) {
-  return (
-    <>
-      <span className="num">{money(part.value)}</span>
-      <span>{plural(part.count, 'deal')}</span>
-      <span>
-        Expected <span className="num">{money(part.expected_revenue)}</span>
-      </span>
-    </>
-  );
-}
 
 /**
  * One bar, split in proportion to the value in each open stage. The dashboard shows it
@@ -35,12 +24,17 @@ export function PipelineStrip({ parts, slim = false }: { parts: StripPart[]; sli
               key={part.stage}
               color="midnight"
               radius={10}
+              p={0}
               withinPortal
               label={
-                <span className="pstrip-tip">
-                  <strong>{info.name}</strong>
-                  <Figures part={part} />
-                </span>
+                <ChartTip
+                  title={info.name}
+                  rows={[
+                    ['Open deals', part.count],
+                    ['Value', money(part.value)],
+                    ['Expected revenue', money(part.expected_revenue)],
+                  ]}
+                />
               }
             >
               <div className="pstrip-seg" data-stage={part.stage} style={{ flexGrow: part.value, background: info.fill }} />

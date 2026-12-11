@@ -47,5 +47,7 @@ export default defineConfig({
     setupFiles: ['src/test/setup.ts'],
     css: false,
     restoreMocks: true,
+    // An it.only left in would quietly skip every other test.
+    allowOnly: false,
   },
 });

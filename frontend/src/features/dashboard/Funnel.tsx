@@ -1,7 +1,7 @@
 import { Tooltip } from '@mantine/core';
 import { money, plural } from '../../lib/format';
 import { stage as stageInfo } from '../../lib/stages';
-import { ChartTip } from './charts';
+import { ChartTip } from '../../components/ChartTip';
 import type { FunnelStage } from './api';
 
 /** A whole-number share of New, such as "89%". */
@@ -22,6 +22,7 @@ export function Funnel({ stages }: { stages: FunnelStage[] }) {
             key={row.stage}
             color="midnight"
             radius={10}
+            p={0}
             position="top-end"
             label={<ChartTip title={info.name} rows={[['Value', money(row.value)], ['Deals', row.count], ['Share of New', share]]} />}
           >

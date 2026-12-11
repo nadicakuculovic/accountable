@@ -8,7 +8,6 @@
 .pstrip-name { display: flex; align-items: center; gap: 8px; font-weight: 600; white-space: nowrap; }
 .pstrip-value { margin-top: 4px; font-size: 19px; font-weight: 600; }
 .pstrip-sub { margin-top: 1px; font-size: 12.5px; color: var(--slate-ink); }
-.pstrip-tip { display: grid; gap: 2px; font-size: 12.5px; }
 
 .pstrip.is-slim .pstrip-bar { height: 16px; }
 .pstrip.is-slim .pstrip-seg:first-child { border-radius: 8px 4px 4px 8px; }

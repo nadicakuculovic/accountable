@@ -1,6 +1,7 @@
 import { Area, CartesianGrid, ComposedChart, Line, ResponsiveContainer, Tooltip, XAxis, YAxis, type DotItemDotProps } from 'recharts';
 import { money, moneyShort } from '../../lib/format';
-import { AXIS_NUM, AXIS_TICK, ChartTip, FILL, GRID, LINE, MonthTable, SLATE, type MonthPoint } from './charts';
+import { ChartTip } from '../../components/ChartTip';
+import { AXIS_NUM, AXIS_TICK, FILL, GRID, LINE, MonthTable, SLATE, type MonthPoint } from './charts';
 
 /** Revenue won each month: one 2 px line over a flat fill, with a crosshair and tooltip on hover. */
 export function RevenueChart({ points }: { points: MonthPoint[] }) {
@@ -16,8 +17,8 @@ export function RevenueChart({ points }: { points: MonthPoint[] }) {
       <ResponsiveContainer width="100%" height={250}>
         <ComposedChart data={points} margin={{ top: 12, right: 12, bottom: 0, left: 0 }}>
           <CartesianGrid vertical={false} stroke={GRID} />
-          <XAxis dataKey="label" tickLine={false} axisLine={false} tick={AXIS_TICK} interval={0} tickMargin={10} />
-          <YAxis tickFormatter={(value: number) => moneyShort(value)} tickLine={false} axisLine={false} tick={AXIS_NUM} width={56} tickCount={4} />
+          <XAxis dataKey="label" tickLine={false} axisLine={false} tick={AXIS_TICK} interval={0} tickMargin={8} height={28} />
+          <YAxis tickFormatter={(value: number) => moneyShort(value)} tickLine={false} axisLine={false} tick={AXIS_NUM} width={52} tickMargin={6} tickCount={4} />
           <Tooltip
             cursor={{ stroke: SLATE, strokeWidth: 1, strokeDasharray: '3 3' }}
             isAnimationActive={false}

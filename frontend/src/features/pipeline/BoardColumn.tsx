@@ -31,7 +31,7 @@ export function BoardColumn({ column, cards, onAdd, onOpen }: Props) {
       <div className="col-block" style={{ background: info.fill, color: info.onFill }}>
         <h2 className="col-name">{info.name}</h2>
         <button type="button" className="col-add" aria-label={`Add deal to ${info.name}`} title="Add deal" onClick={() => onAdd(column.stage)}>
-          <IconPlus size={20} stroke={2.25} />
+          <IconPlus size={18} stroke={2.25} />
         </button>
       </div>
       <div className="col-sum">

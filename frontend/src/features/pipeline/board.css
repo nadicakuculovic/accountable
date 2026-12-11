@@ -32,7 +32,7 @@
 .card-slot.is-dragging { opacity: 0.35; }
 .deal-card { padding: 13px 14px; border-radius: 12px; background: var(--white); cursor: grab; }
 .deal-card.is-overlay { cursor: grabbing; box-shadow: 0 12px 28px rgba(7, 59, 76, 0.18); }
-.deal-card .tag { margin-bottom: 7px; }
+.deal-card .tag { height: 20px; margin-bottom: 7px; }
 .card-name { margin: 0; font-weight: 600; line-height: 1.3; }
 .card-org { margin: 2px 0 0; font-size: 12.5px; color: var(--slate-ink); }
 .card-foot { display: flex; align-items: baseline; justify-content: space-between; gap: 8px; margin-top: 10px; }

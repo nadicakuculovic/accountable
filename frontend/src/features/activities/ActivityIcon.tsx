@@ -28,7 +28,7 @@ export function ActivityIcon({ activity, size = 32 }: { activity: Pick<Activity,
       }}
       title={activityTypeName(activity)}
     >
-      <Icon size={Math.round(size * 0.53)} stroke={1.9} aria-hidden />
+      <Icon size={Math.round(size / 2)} stroke={1.75} aria-hidden />
       <span className="visually-hidden">{activityTypeName(activity)}</span>
     </span>
   );

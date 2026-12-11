@@ -59,10 +59,31 @@ test("hovering over the line chart shows the month's figures", async ({ page }) 
   await expect(chart).toBeVisible();
   const box = (await chart.boundingBox())!;
   await page.mouse.move(box.x + box.width - 14, box.y + box.height / 2);
-  const month = new Date().toLocaleDateString('en-US', { month: 'long', year: 'numeric' });
+  const month = new Date().toLocaleDateString('en-US', { month: 'short', year: 'numeric' });
   const tip = page.locator('[data-chart="revenue"] .chart-tip');
   await expect(tip).toBeVisible();
   await expect(tip).toContainText(`${month}, to date`);
   await expect(tip).toContainText(`Revenue won${revenue}`);
   await expect(tip).toContainText('Deals won');
+});
+
+test('hovering over the pipeline strip and the funnel shows their figures', async ({ page }) => {
+  await page.goto('/');
+  const strip = page.getByRole('region', { name: 'Open pipeline by stage' });
+  const name = (await strip.locator('.pstrip-name').first().innerText()).trim();
+  const value = (await strip.locator('.pstrip-value').first().innerText()).trim();
+  const tip = page.locator('.mantine-Tooltip-tooltip');
+
+  await strip.locator('.pstrip-seg').first().hover();
+  await expect(tip).toBeVisible();
+  await expect(tip).toContainText(name);
+  await expect(tip).toContainText('Open deals');
+  await expect(tip).toContainText(`Value${value}`);
+  await expect(tip).toContainText('Expected revenue');
+
+  await page.mouse.move(0, 0);
+  await expect(tip).toHaveCount(0);
+  await page.locator('.hrows.funnel .hrow').first().hover();
+  await expect(tip).toContainText('New');
+  await expect(tip).toContainText('Share of New100%');
 });

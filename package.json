@@ -12,7 +12,7 @@
     "dev:web": "wait-on -t 180000 http-get://127.0.0.1:8000/api/health && npm run dev --workspace frontend",
     "seed": "uv run python -m accountable.seed",
     "pretest": "node scripts/ensure-installed.mjs",
-    "test": "npm run test:api && npm run test:web && npm run test:e2e",
+    "test": "concurrently --max-processes 1 --success all --timings -n api,web,e2e \"npm:test:api\" \"npm:test:web\" \"npm:test:e2e\"",
     "test:api": "uv run pytest",
     "test:web": "npm run test --workspace frontend",
     "test:e2e": "playwright test -c e2e/playwright.config.ts"

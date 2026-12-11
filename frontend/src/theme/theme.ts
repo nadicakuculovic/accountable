@@ -67,12 +67,15 @@ export const theme = createTheme({
       vars: (_theme, props) => {
         const color = props.color ?? 'seaGreen';
         const variant = props.variant ?? 'filled';
+        // The usual size matches the mockup's button: 38px high, 14px text, 16px each side.
+        const size = (props.size ?? 'sm') === 'sm' ? { '--button-height': '38px', '--button-fz': '14px', '--button-padding-x': '16px' } : {};
         if (variant === 'filled' && brightFills.has(color)) {
-          return { root: { '--button-color': midnightInk } };
+          return { root: { ...size, '--button-color': midnightInk } };
         }
         if (variant === 'default') {
           return {
             root: {
+              ...size,
               '--button-bg': '#FFFFFF',
               '--button-hover': '#F5F8F9',
               '--button-color': midnightInk,
@@ -80,7 +83,7 @@ export const theme = createTheme({
             },
           };
         }
-        return { root: {} };
+        return { root: size };
       },
     }),
     Badge: Badge.extend({
@@ -91,7 +94,11 @@ export const theme = createTheme({
     }),
     TextInput: TextInput.extend({ defaultProps: { radius: 10 } }),
     Select: Select.extend({ defaultProps: { radius: 10 } }),
-    Checkbox: Checkbox.extend({ defaultProps: { radius: 5, color: 'seaGreen', iconColor: midnightInk } }),
+    Checkbox: Checkbox.extend({
+      defaultProps: { radius: 5, color: 'seaGreen', iconColor: midnightInk },
+      // 18px, as in the mockup.
+      vars: () => ({ root: { '--checkbox-size': '18px' } }),
+    }),
     Pagination: Pagination.extend({ defaultProps: { radius: 10, color: 'midnight' } }),
   },
 });

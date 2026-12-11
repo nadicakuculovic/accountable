@@ -1,6 +1,7 @@
 import { Bar, BarChart, CartesianGrid, ResponsiveContainer, Tooltip, XAxis, YAxis } from 'recharts';
 import { money } from '../../lib/format';
-import { AXIS_NUM, AXIS_TICK, ChartTip, GRID, LINE, MonthTable, type MonthPoint } from './charts';
+import { ChartTip } from '../../components/ChartTip';
+import { AXIS_NUM, AXIS_TICK, GRID, LINE, MonthTable, type MonthPoint } from './charts';
 
 /** Deals won each month: bars with 4 px rounded tops on a square baseline. */
 export function DealsWonChart({ points }: { points: MonthPoint[] }) {
@@ -9,8 +10,8 @@ export function DealsWonChart({ points }: { points: MonthPoint[] }) {
       <ResponsiveContainer width="100%" height={190}>
         <BarChart data={points} margin={{ top: 12, right: 4, bottom: 0, left: 0 }}>
           <CartesianGrid vertical={false} stroke={GRID} />
-          <XAxis dataKey="label" tickLine={false} axisLine={false} tick={AXIS_TICK} interval={0} tickMargin={10} />
-          <YAxis allowDecimals={false} tickLine={false} axisLine={false} tick={AXIS_NUM} width={28} tickCount={3} />
+          <XAxis dataKey="label" tickLine={false} axisLine={false} tick={AXIS_TICK} interval={0} tickMargin={8} height={28} />
+          <YAxis allowDecimals={false} tickLine={false} axisLine={false} tick={AXIS_NUM} width={28} tickMargin={4} tickCount={3} />
           <Tooltip
             cursor={{ fill: 'rgba(7, 59, 76, 0.05)' }}
             isAnimationActive={false}

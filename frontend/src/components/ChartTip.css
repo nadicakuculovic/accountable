@@ -1,0 +1,8 @@
+.chart-tip {
+  min-width: 150px; padding: 9px 12px; border-radius: 10px;
+  background: var(--midnight); color: var(--white);
+  font-size: 12.5px; line-height: 1.55;
+}
+.chart-tip strong { display: block; margin-bottom: 2px; font-weight: 600; color: var(--sea-mist); }
+.chart-tip-row { display: flex; justify-content: space-between; gap: 16px; }
+.chart-tip .num { color: var(--white); }

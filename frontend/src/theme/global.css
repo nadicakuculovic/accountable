@@ -23,9 +23,13 @@ html, body {
   background: var(--page);
   color: var(--midnight);
   font-family: var(--sans);
+  -webkit-font-smoothing: antialiased;
+}
+
+/* 14px text on body only: Mantine sizes its parts in rem, so the root keeps the browser's 16px. */
+body {
   font-size: 14px;
   line-height: 1.45;
-  -webkit-font-smoothing: antialiased;
 }
 
 h1, h2, h3, p { margin: 0; }
@@ -55,6 +59,13 @@ a:hover { text-decoration: underline; }
 .mantine-SegmentedControl-input[data-focus-ring]:focus:focus-visible + .mantine-SegmentedControl-label {
   --segmented-control-outline: 2px solid var(--cerulean);
 }
+
+/* Buttons as in the Signal mockup: the same 16px on both sides with an icon, and 8px between icon and label. */
+.mantine-Button-root[data-with-left-section] { padding-inline-start: var(--button-padding-x); }
+.mantine-Button-section[data-position='left'] { margin-inline-end: 8px; }
+
+/* An empty checkbox has a Slate edge, as in the mockup. Mantine's light gray is only 1.5:1 on white. */
+.mantine-Checkbox-input:not(:checked) { border-color: var(--slate); }
 
 .num {
   font-family: var(--mono);
