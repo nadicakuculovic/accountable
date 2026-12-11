@@ -263,8 +263,11 @@ A deal is late when it's open and its close date is before today. A late deal ha
 
 **Pipeline**
 
-- **Header:** the number of open deals, their total value and their expected revenue.
-- **Columns:** six, one per stage, in order. Each column heading shows the stage name with its color dot, the number of cards, their total value and their expected revenue. The Won and Lost headings also say "Last 30 days".
+- **Header:** the number of open deals, their total value and their expected revenue. Under it, a slim pipeline strip shows how the open value splits across the stages (3.7).
+- **Columns:** six, one per stage, in order.
+  - Each column's header is filled with the stage's color and shows the stage name and an "Add deal" button.
+  - Under the header: the number of cards, their total value, their expected revenue and the stage's usual probability.
+  - The Won and Lost columns say "Closed in the last 30 days" in place of the probability.
 - **Cards:** each card shows the deal name, organization, value and close date, plus a Late badge if it applies. Clicking a card opens the deal.
 - **Moving a card:** drag it to another column or within its column, and drop it anywhere.
   - The keyboard works too: Space picks the card up, the arrow keys move it and Space drops it.
@@ -284,7 +287,7 @@ A deal is late when it's open and its close date is before today. A late deal ha
 - **Line chart:** revenue won each month, for the last 12 months.
 - **Bar chart:** deals won each month, for the last 12 months.
 - **Funnel:** for New through Won, the value of the deals that reached each stage (decision 5). Each stage is labeled with its value, its number of deals and its share of New.
-- **Open pipeline by stage:** the value and expected revenue of each open stage.
+- **Open pipeline by stage:** the value, number of deals and expected revenue of each open stage, shown as one bar split in proportion to each stage's value (3.7).
 - **Follow-ups:**
   - Two groups, Overdue (oldest first) and Due soon (soonest first).
   - Each follow-up shows its description, its contact or deal (as a link), its date and a "Mark done" checkbox.
@@ -562,7 +565,7 @@ These rules come from the brand skill, which takes priority over general design 
 - Shadows appear only on a card being dragged, on dialogs and on menus.
 
 **Avoid**
-- A border on one edge of a panel or card. That rules out a colored stripe down the side of a pipeline card: the stage shows as a dot or a badge instead.
+- A border on one edge of a panel or card. That rules out a colored stripe down the side of a pipeline card: the stage's color is in the column header, or shows as a dot or a badge.
 - A single line across the top of the page.
 - Gradient fills. Charts use flat fills.
 
@@ -604,8 +607,8 @@ These rules come from the brand skill, which takes priority over general design 
 - the organization in Slate
 - the value in JetBrains Mono
 - the close date
-- a Late badge if the deal is late
-- a stage dot in the column heading, not a stripe on the card
+- a Late badge above the name, if the deal is late
+- no stage color: that is in the column header
 
 **Charts**
 
@@ -617,16 +620,59 @@ These follow the dataviz rules, with the brand's colors.
 - **Deals won (bars):**
   - Bars are in `#057A5C`, with 4 px rounded tops and 2 px gaps.
   - Hovering over a bar shows a tooltip.
-- **Funnel and open pipeline by stage:**
+- **Funnel:**
   - Horizontal bars, in each stage's fill color.
-  - The labels (stage, value, count) sit beside the bars in Midnight, not inside them.
+  - The labels (stage, value, number of deals, share of New) sit above the bars in Midnight, not inside them.
+- **Open pipeline by stage:** the pipeline strip, described under "The chosen look" below.
 - **On every chart:**
   - One y-axis.
   - Light grid lines.
   - Axis text in Slate.
   - A heading, and a short line saying what the chart counts, such as "Deals won, by close date, last 12 months".
 
-**Layout:** the sidebar may be Midnight with Sea Mist text, or white. The three mockups try both.
+**The chosen look: Signal (mockup 3)**
+
+Signal was chosen on Dec 11, 2026, from three mockups in `docs/mockups/`: 1 Ledger, 2 Desk and 3 Signal. It was the one the user liked best.
+
+The build should look like `docs/mockups/3-signal.html` and its two screenshots, `3-signal-dashboard.png` and `3-signal-pipeline.png`. The mockup's records are made up. Where the mockup and this spec disagree, this spec wins.
+
+- **Navigation:**
+  - It sits straight on the page background, with no panel.
+  - The current section is a Midnight pill, with Sea Mist text and a Sea Green icon.
+  - The logo mark sits beside the name Accountable. It is a Midnight rounded square with three rising bars in Sea Green, Marigold and Coral.
+- **The four figures are colored tiles:**
+  - Revenue won this month on Sea Green.
+  - Deals won this month on Marigold.
+  - Open pipeline on Coral.
+  - Expected revenue on Midnight, with a Sea Mist label and a white figure.
+
+  The first three have Midnight text.
+- **The pipeline strip:**
+  - One bar, split in proportion to the value in each open stage. Each part is in its stage's color, with a 3 px gap between parts.
+  - Under each part are the stage, its value, its number of deals and its expected revenue. Hovering over a part shows the same figures.
+  - The dashboard shows the strip full size, under the tiles.
+  - The board shows a slim version under its header, with only the stage names and values.
+- **Dashboard order:**
+  1. The header: "Dashboard", today's date and "Add deal".
+  2. The four tiles.
+  3. The pipeline strip.
+  4. Revenue won by month, across the full width.
+  5. The funnel, with deals won by month under it, beside the follow-ups.
+  6. Recent activity, across the full width, in two columns.
+- **Board columns:**
+  - Each column's header is filled with its stage color. It shows the stage name in 19 px bold and the "Add deal" button.
+  - 19 px bold counts as large text, so white on Cerulean (4.0:1) and on Raspberry (3.6:1) is readable enough (decision 2). The other headers use Midnight text, except New (Slate), which uses white.
+  - The column's figures sit under the header, on the page background.
+  - Column scrollbars are hidden, but the columns still scroll.
+- **Rounding:**
+
+  | Element | Rounding |
+  |---|---|
+  | Tiles | 22 px |
+  | Panels | 20 px |
+  | Column headers | 14 px |
+  | Cards | 12 px |
+  | Buttons | 10 px |
 
 ### 3.8 Testing design
 

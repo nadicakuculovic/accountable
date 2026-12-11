@@ -1,0 +1,100 @@
+/* Shared by the three Accountable mockups: brand tokens, type, charts and small parts. */
+@import url('https://fonts.googleapis.com/css2?family=Instrument+Sans:wght@400;500;600;700&family=Instrument+Serif&family=JetBrains+Mono:wght@400;500;600&display=swap');
+
+:root {
+  --midnight: #073B4C;
+  --sea-mist: #CDD8DB;
+  --page: #F0F4F5;
+  --white: #FFFFFF;
+  --grid: #E3EAEC;
+
+  --sea-green: #06D6A0;  --sea-green-ink: #057A5C;  --sea-green-tint: #E1FAF4;
+  --marigold: #FFC145;   --marigold-ink: #8A5A00;   --marigold-tint: #FFF8E9;
+  --coral: #F78C6B;      --coral-ink: #A65A3C;      --coral-tint: #FEF1ED;
+  --cerulean: #118AB2;   --cerulean-ink: #0B6F90;   --cerulean-tint: #E2F1F6;
+  --raspberry: #EF476F;  --raspberry-ink: #BE2A52;  --raspberry-tint: #FDE9EE;
+  --slate: #5A7882;      --slate-ink: #4F6E78;      --slate-tint: #EBEFF0;
+
+  --sans: 'Instrument Sans', system-ui, sans-serif;
+  --serif: 'Instrument Serif', Georgia, serif;
+  --mono: 'JetBrains Mono', ui-monospace, monospace;
+}
+
+* { box-sizing: border-box; }
+html, body { margin: 0; }
+body {
+  font-family: var(--sans);
+  font-size: 14px;
+  line-height: 1.45;
+  color: var(--midnight);
+  background: var(--page);
+  -webkit-font-smoothing: antialiased;
+}
+h1, h2, h3, p { margin: 0; }
+a { color: var(--cerulean-ink); text-decoration: none; }
+a:hover { text-decoration: underline; }
+button { font: inherit; color: inherit; }
+:focus-visible { outline: 2px solid var(--cerulean); outline-offset: 2px; }
+[hidden] { display: none !important; }
+
+.num { font-family: var(--mono); font-variant-numeric: tabular-nums; letter-spacing: -0.02em; }
+.muted { color: var(--slate-ink); }
+.icon { display: block; flex: none; }
+.dot { display: inline-block; flex: none; width: 8px; height: 8px; border-radius: 50%; }
+
+.btn {
+  display: inline-flex; align-items: center; gap: 8px;
+  height: 38px; padding: 0 16px;
+  border: 0; border-radius: 10px;
+  font-weight: 600; font-size: 14px; cursor: pointer;
+}
+.btn-primary { background: var(--sea-green); color: var(--midnight); }
+.btn-primary:hover { background: #05C995; }
+
+.badge {
+  display: inline-flex; align-items: center; gap: 6px;
+  height: 22px; padding: 0 9px; border-radius: 999px;
+  font-size: 12px; font-weight: 600; white-space: nowrap;
+}
+.badge-late, .badge-overdue { background: var(--raspberry-tint); color: var(--raspberry-ink); }
+.badge-soon { background: var(--cerulean-tint); color: var(--cerulean-ink); }
+
+.check {
+  display: inline-grid; place-items: center; flex: none;
+  width: 18px; height: 18px; padding: 0;
+  border: 1.5px solid var(--slate); border-radius: 5px;
+  background: var(--white); cursor: pointer;
+}
+
+/* Charts */
+.chart svg { display: block; overflow: visible; }
+.ax { font-family: var(--sans); font-size: 11.5px; font-weight: 500; fill: var(--slate-ink); }
+.ax-num { font-family: var(--mono); font-size: 11px; fill: var(--slate-ink); letter-spacing: -0.02em; }
+
+/* Horizontal bar rows. Stacked by default (label and value above a full-width bar); .wide puts all three on one line. */
+.hrows { display: grid; gap: 16px; }
+.hrow {
+  display: grid; align-items: center; gap: 7px 12px;
+  grid-template-columns: max-content minmax(0, 1fr);
+  grid-template-areas: "label val" "track track";
+}
+.hrow-label { grid-area: label; display: flex; align-items: center; gap: 8px; font-weight: 500; white-space: nowrap; }
+.hrow-val { grid-area: val; text-align: right; line-height: 1.35; }
+.hrow-val .num { font-weight: 600; white-space: nowrap; }
+.hrow-val small { display: inline-block; margin-left: 8px; font-size: 12px; color: var(--slate-ink); white-space: nowrap; }
+.hrow-track { grid-area: track; height: 12px; }
+.hrow-bar { height: 100%; min-width: 4px; border-radius: 0 4px 4px 0; }
+.hrows.wide .hrow { grid-template-columns: 110px minmax(0, 1fr) 210px; grid-template-areas: "label track val"; }
+.hrows.wide .hrow-track { height: 16px; }
+
+.chart-tip {
+  position: fixed; z-index: 50; display: none; pointer-events: none;
+  min-width: 150px; padding: 9px 12px; border-radius: 10px;
+  background: var(--midnight); color: var(--white);
+  font-size: 12.5px; line-height: 1.55;
+}
+.chart-tip strong { display: block; margin-bottom: 2px; font-weight: 600; color: var(--sea-mist); }
+.chart-tip .row { display: flex; justify-content: space-between; gap: 16px; }
+.chart-tip .num { color: var(--white); }
+
+@media (prefers-reduced-motion: reduce) { * { transition: none !important; } }
