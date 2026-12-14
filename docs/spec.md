@@ -374,6 +374,7 @@ The commands are typed in a terminal in the project folder. Three programs are i
   - secrets: gitleaks, over the whole git history and the files git would commit
 - No check is switched off in the code: there are no `eslint-disable`, `noqa` or `type: ignore` comments.
 - `git commit` runs a pre-commit hook: it formats the staged files, then runs the linters, the type checkers and gitleaks, and stops the commit if any of them fails. It leaves out the tests, so that it stays quick.
+- On GitHub, every push to any branch runs gitleaks over the whole git history, then `npm run check`. A leaked secret fails the run before anything else is installed. When a run fails, the Playwright report is attached to it.
 - In Claude Code, the coding agent, `npm run check:quick` runs when the agent finishes a turn, and what fails is sent back to it to fix, once a turn. The agent can't change `.env`.
 - The tests use their own database, so running them never changes your data.
 - An end-to-end test fails if the browser's console shows an error, an API request fails, or the page asks for anything from a host other than 127.0.0.1.
@@ -403,6 +404,7 @@ pyproject.toml, uv.lock   the Python project; installs the package `accountable`
 eslint.config.js          ESLint's rules
 .prettierrc.json          Prettier's settings; .prettierignore lists what it leaves alone
 lefthook.yml              the git pre-commit hook; `npm install` installs it
+.github/workflows/ci.yml  GitHub Actions: gitleaks, then `npm run check`, on every push to any branch
 .claude/
   settings.json           Claude Code's permissions and hooks
   hooks/                  protect-env.mjs blocks edits to .env; check-on-stop.mjs runs
@@ -786,6 +788,7 @@ The look is mockup 3, Signal, chosen from three mockups in `docs/mockups/`: 1 Le
 - The board is tested by dragging with `page.mouse`, in small steps, waiting for the move's response, and with the keyboard.
 - Refreshing the page is checked after each kind of change.
 - Playwright fails the run if a test is marked `.only`.
+- Playwright lists the results in the terminal and writes an HTML report to `playwright-report/`, with the trace of each failed test. `npx playwright show-report` opens it.
 
 **Checks: `npm run check`**
 - It runs, one after another: Prettier, ESLint, tsc, ruff format, ruff check, ty, gitleaks, then `npm test`. `npm run check:quick` runs the same, with the backend and frontend unit tests in place of `npm test`.
@@ -801,6 +804,14 @@ The look is mockup 3, Signal, chosen from three mockups in `docs/mockups/`: 1 Le
 - Claude Code's hooks are set in `.claude/settings.json`, with their scripts in `.claude/hooks/`:
   - `check-on-stop.mjs`, a Stop hook, runs `npm run check:quick` when the agent finishes a turn. If it fails, the hook keeps the agent going and sends it the output of the checks that failed; the full output is in `logs/check-quick.log`. When the agent is already going on because of this hook (`stop_hook_active`), the hook lets it stop without running the checks again, so it blocks once a turn and can't loop.
   - `protect-env.mjs`, a PreToolUse hook, blocks Edit and Write on `.env` and `.env.*`, but not `.env.example`. It also blocks any Bash or PowerShell command that names one of those files, since a command's text can't show reliably whether it writes to the file. So a command that only mentions `.env`, in a commit message, a search or text it writes to another file, is blocked too, and the agent is told to reword it.
+
+**CI: GitHub Actions**
+- `.github/workflows/ci.yml` has one job, `check`, on GitHub's Ubuntu runner. It runs on every push to any branch, and not on tags. It uses no secrets, and reads the repo only.
+- It checks out the whole history, then downloads gitleaks, the same release as `scripts/gitleaks.mjs`, checked against its SHA-256, and scans every commit. A leaked secret fails the run there, before Node.js or uv is installed.
+- Then it installs Node.js 26 and the latest uv, and runs `npm run check`, which installs the libraries itself. The end-to-end tests use the Google Chrome that comes with the runner.
+- If any step fails, it uploads `playwright-report/` as an artifact named `playwright-report`.
+- The actions are pinned to major versions (`@v7`), except `astral-sh/setup-uv`, which has no major version tags and is pinned to a full release.
+- The job stops after 30 minutes, in case a server or test hangs.
 
 ### 3.9 Performance
 

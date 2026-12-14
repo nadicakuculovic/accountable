@@ -4,6 +4,7 @@ import { join } from 'node:path';
 
 const root = fileURLToPath(new URL('..', import.meta.url));
 const dbPath = join(root, 'e2e', '.data', 'e2e.db');
+const reportDir = join(root, 'playwright-report');
 
 export default defineConfig({
   testDir: '.',
@@ -15,7 +16,8 @@ export default defineConfig({
   forbidOnly: true,
   timeout: 30_000,
   expect: { timeout: 7_500 },
-  reporter: [['list']],
+  // The HTML report holds each failed test's trace. CI uploads it when a run fails.
+  reporter: [['list'], ['html', { outputFolder: reportDir, open: 'never' }]],
   use: {
     channel: 'chrome',
     baseURL: 'http://127.0.0.1:5174',
