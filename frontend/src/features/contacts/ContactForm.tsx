@@ -1,21 +1,30 @@
-import { useEffect } from 'react';
+import { useEffect, useEffectEvent } from 'react';
 import { Input, SegmentedControl, TextInput } from '@mantine/core';
 import { useForm } from '@mantine/form';
 import { keys } from '../../api/keys';
 import { FormDialog } from '../../components/FormDialog';
 import { RecordSelect } from '../../components/RecordSelect';
-import { changedFields, maxLength, optionalEmail, requiredName, serverFieldErrors, textOrNull } from '../../lib/forms';
+import {
+  changedFields,
+  maxLength,
+  optionalEmail,
+  requiredName,
+  serverFieldErrors,
+  textOrNull,
+} from '../../lib/forms';
 import { notifyFailure, notifySaved } from '../../lib/notify';
 import { STATUSES, type Status } from '../../lib/stages';
 import { searchOrganizations } from '../organizations/api';
 import { useSaveContact, type Contact, type ContactDetail, type ContactInput } from './api';
+
+type OrganizationRef = { id: number; name: string };
 
 type Props = {
   opened: boolean;
   onClose: () => void;
   contact?: Contact | null;
   /** For a new contact: the organization to fill in. */
-  organization?: { id: number; name: string } | null;
+  organization?: OrganizationRef | null;
   onSaved?: (contact: ContactDetail) => void;
 };
 
@@ -29,15 +38,31 @@ type Values = {
   status: Status;
 };
 
-function valuesOf(contact?: Contact | null, organization?: { id: number; name: string } | null): Values {
+function valuesOf(contact?: Contact | null, organization?: OrganizationRef | null): Values {
+  return contact ? valuesOfContact(contact) : newContactValues(organization);
+}
+
+function valuesOfContact(contact: Contact): Values {
   return {
-    name: contact?.name ?? '',
-    email: contact?.email ?? '',
-    phone: contact?.phone ?? '',
-    job_title: contact?.job_title ?? '',
-    organization_id: contact ? contact.organization_id : (organization?.id ?? null),
-    organization_name: contact ? contact.organization_name : (organization?.name ?? null),
-    status: contact?.status ?? 'lead',
+    name: contact.name,
+    email: contact.email ?? '',
+    phone: contact.phone ?? '',
+    job_title: contact.job_title ?? '',
+    organization_id: contact.organization_id,
+    organization_name: contact.organization_name,
+    status: contact.status,
+  };
+}
+
+function newContactValues(organization?: OrganizationRef | null): Values {
+  return {
+    name: '',
+    email: '',
+    phone: '',
+    job_title: '',
+    organization_id: organization?.id ?? null,
+    organization_name: organization?.name ?? null,
+    status: 'lead',
   };
 }
 
@@ -65,12 +90,14 @@ export function ContactForm({ opened, onClose, contact, organization, onSaved }:
     },
   });
 
+  // Start afresh each time the dialog opens, so a cancelled edit doesn't linger. Reading the
+  // props from an Effect Event keeps a parent's re-render from wiping what's being typed.
+  const resetForm = useEffectEvent(() => {
+    form.setValues(valuesOf(contact, organization));
+    form.clearErrors();
+  });
   useEffect(() => {
-    if (opened) {
-      form.setValues(valuesOf(contact, organization));
-      form.clearErrors();
-    }
-    // eslint-disable-next-line react-hooks/exhaustive-deps
+    if (opened) resetForm();
   }, [opened, contact?.id]);
 
   const submit = form.onSubmit(async (values) => {
@@ -89,7 +116,13 @@ export function ContactForm({ opened, onClose, contact, organization, onSaved }:
   });
 
   return (
-    <FormDialog opened={opened} onClose={onClose} title={contact ? 'Edit contact' : 'Add contact'} onSubmit={submit} saving={save.isPending}>
+    <FormDialog
+      opened={opened}
+      onClose={onClose}
+      title={contact ? 'Edit contact' : 'Add contact'}
+      onSubmit={submit}
+      saving={save.isPending}
+    >
       <TextInput label="Name" withAsterisk data-autofocus {...form.getInputProps('name')} />
       <Input.Wrapper label="Status">
         <SegmentedControl

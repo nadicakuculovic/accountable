@@ -36,7 +36,12 @@ export function DealsPage() {
 
   const columns: DataColumn<Deal>[] = useMemo(
     () => [
-      { id: 'name', header: 'Name', sortKey: 'name', cell: (d) => <Link to={`/deals/${d.id}`}>{d.name}</Link> },
+      {
+        id: 'name',
+        header: 'Name',
+        sortKey: 'name',
+        cell: (d) => <Link to={`/deals/${d.id}`}>{d.name}</Link>,
+      },
       {
         id: 'organization',
         header: 'Organization',
@@ -59,9 +64,26 @@ export function DealsPage() {
             </Link>
           ) : null,
       },
-      { id: 'stage', header: 'Stage', sortKey: 'stage', cell: (d) => <StageBadge value={d.stage} /> },
-      { id: 'value', header: 'Value', sortKey: 'value', align: 'right', cell: (d) => <span className="num">{money(d.value)}</span> },
-      { id: 'probability', header: 'Probability', sortKey: 'probability', align: 'right', cell: (d) => <span className="num">{percent(d.probability)}</span> },
+      {
+        id: 'stage',
+        header: 'Stage',
+        sortKey: 'stage',
+        cell: (d) => <StageBadge value={d.stage} />,
+      },
+      {
+        id: 'value',
+        header: 'Value',
+        sortKey: 'value',
+        align: 'right',
+        cell: (d) => <span className="num">{money(d.value)}</span>,
+      },
+      {
+        id: 'probability',
+        header: 'Probability',
+        sortKey: 'probability',
+        align: 'right',
+        cell: (d) => <span className="num">{percent(d.probability)}</span>,
+      },
       {
         id: 'expected',
         header: 'Expected revenue',
@@ -69,7 +91,12 @@ export function DealsPage() {
         align: 'right',
         cell: (d) => <span className="num">{money(d.expected_revenue)}</span>,
       },
-      { id: 'close_date', header: 'Close date', sortKey: 'close_date', cell: (d) => <CloseDate deal={d} /> },
+      {
+        id: 'close_date',
+        header: 'Close date',
+        sortKey: 'close_date',
+        cell: (d) => <CloseDate deal={d} />,
+      },
     ],
     [],
   );

@@ -5,9 +5,12 @@ import type { Activity } from '../activities/api';
 
 /** Stage changes and activity logged on a deal link to the deal; the rest to the contact. */
 function linkFor(activity: Activity) {
-  const toDeal = activity.deal_id && (activity.type === 'stage_change' || activity.logged_on === 'deal' || !activity.contact_id);
+  const toDeal =
+    activity.deal_id &&
+    (activity.type === 'stage_change' || activity.logged_on === 'deal' || !activity.contact_id);
   if (toDeal) return { to: `/deals/${activity.deal_id}`, name: activity.deal_name };
-  if (activity.contact_id) return { to: `/contacts/${activity.contact_id}`, name: activity.contact_name };
+  if (activity.contact_id)
+    return { to: `/contacts/${activity.contact_id}`, name: activity.contact_name };
   return null;
 }
 

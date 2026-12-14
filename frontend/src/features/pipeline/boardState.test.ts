@@ -1,6 +1,15 @@
 import { describe, expect, it } from 'vitest';
 import type { StageKey } from '../../lib/stages';
-import { applyMove, arrangement, expectedRevenue, moveFor, place, totals, type Card, type Pipeline } from './boardState';
+import {
+  applyMove,
+  arrangement,
+  expectedRevenue,
+  moveFor,
+  place,
+  totals,
+  type Card,
+  type Pipeline,
+} from './boardState';
 
 // The same cases as ROUNDING_CASES in backend/tests/test_deals.py (B5).
 const ROUNDING_CASES: [number, number, number][] = [
@@ -13,8 +22,23 @@ const ROUNDING_CASES: [number, number, number][] = [
   [0, 70, 0],
 ];
 
-function card(id: number, stage: StageKey, value: number, probability: number, closeDate: string | null = '2027-01-15'): Card {
-  return { id, name: `Deal ${id}`, organization_name: 'Northwind', stage, value, probability, close_date: closeDate, is_late: false };
+function card(
+  id: number,
+  stage: StageKey,
+  value: number,
+  probability: number,
+  closeDate: string | null = '2027-01-15',
+): Card {
+  return {
+    id,
+    name: `Deal ${id}`,
+    organization_name: 'Northwind',
+    stage,
+    value,
+    probability,
+    close_date: closeDate,
+    is_late: false,
+  };
 }
 
 function board(cards: Card[]): Pipeline {
@@ -23,7 +47,11 @@ function board(cards: Card[]): Pipeline {
     const own = cards.filter((c) => c.stage === stage);
     return { stage, ...totals(own), cards: own };
   });
-  return { today: '2026-12-11', columns, open: totals(cards.filter((c) => c.stage !== 'won' && c.stage !== 'lost')) };
+  return {
+    today: '2026-12-11',
+    columns,
+    open: totals(cards.filter((c) => c.stage !== 'won' && c.stage !== 'lost')),
+  };
 }
 
 const column = (b: Pipeline, stage: StageKey) => b.columns.find((c) => c.stage === stage)!;
@@ -48,19 +76,27 @@ describe('moving cards', () => {
 
   it('sends null for before_deal_id at the bottom of a column', () => {
     const b = sample();
-    expect(moveFor(b, place(arrangement(b), 1, 'new', 3), 1)).toEqual({ dealId: 1, stage: 'new', beforeDealId: null });
+    expect(moveFor(b, place(arrangement(b), 1, 'new', 3), 1)).toEqual({
+      dealId: 1,
+      stage: 'new',
+      beforeDealId: null,
+    });
   });
 
   it('moves across columns, into the middle and into an empty column', () => {
     const b = sample();
-    expect(moveFor(b, place(arrangement(b), 2, 'proposal', 1), 2)).toEqual({ dealId: 2, stage: 'proposal', beforeDealId: 5 });
+    expect(moveFor(b, place(arrangement(b), 2, 'proposal', 1), 2)).toEqual({
+      dealId: 2,
+      stage: 'proposal',
+      beforeDealId: 5,
+    });
     const items = place(arrangement(b), 2, 'negotiation', 0);
     expect(items.negotiation).toEqual([2]);
     expect(items.new).toEqual([1, 3]);
     expect(moveFor(b, items, 2)).toEqual({ dealId: 2, stage: 'negotiation', beforeDealId: null });
   });
 
-  it("is no move when the card ends where it started", () => {
+  it('is no move when the card ends where it started', () => {
     const b = sample();
     expect(moveFor(b, place(arrangement(b), 2, 'new', 1), 2)).toBeNull();
   });
@@ -70,31 +106,55 @@ describe('moving cards', () => {
     const moved = applyMove(b, { dealId: 2, stage: 'proposal', beforeDealId: 5 });
     expect(ids(moved, 'new')).toEqual([1, 3]);
     expect(ids(moved, 'proposal')).toEqual([4, 2, 5]);
-    expect(ids(applyMove(b, { dealId: 1, stage: 'new', beforeDealId: null }), 'new')).toEqual([2, 3, 1]);
+    expect(ids(applyMove(b, { dealId: 1, stage: 'new', beforeDealId: null }), 'new')).toEqual([
+      2, 3, 1,
+    ]);
   });
 });
 
 describe('a stage change on the board', () => {
   it("takes the new stage's usual probability", () => {
     const moved = applyMove(sample(), { dealId: 1, stage: 'negotiation', beforeDealId: null });
-    expect(column(moved, 'negotiation').cards[0]).toMatchObject({ stage: 'negotiation', probability: 70 });
+    expect(column(moved, 'negotiation').cards[0]).toMatchObject({
+      stage: 'negotiation',
+      probability: 70,
+    });
   });
 
   it('keeps the probability when the card stays in its column', () => {
     const b = board([card(1, 'new', 10000, 33), card(2, 'new', 10000, 5)]);
-    expect(column(applyMove(b, { dealId: 1, stage: 'new', beforeDealId: null }), 'new').cards[1].probability).toBe(33);
+    expect(
+      column(applyMove(b, { dealId: 1, stage: 'new', beforeDealId: null }), 'new').cards[1]
+        .probability,
+    ).toBe(33);
   });
 
   it('sets the close date to today on Won or Lost, and drops the Late badge', () => {
     const b = sample();
     expect(column(b, 'proposal').cards[1].close_date).toBe('2026-12-01');
-    const won = applyMove({ ...b, columns: b.columns.map((c) => ({ ...c, cards: c.cards.map((x) => (x.id === 5 ? { ...x, is_late: true } : x)) })) }, { dealId: 5, stage: 'won', beforeDealId: null });
-    expect(column(won, 'won').cards[0]).toMatchObject({ close_date: '2026-12-11', is_late: false, probability: 100 });
+    const won = applyMove(
+      {
+        ...b,
+        columns: b.columns.map((c) => ({
+          ...c,
+          cards: c.cards.map((x) => (x.id === 5 ? { ...x, is_late: true } : x)),
+        })),
+      },
+      { dealId: 5, stage: 'won', beforeDealId: null },
+    );
+    expect(column(won, 'won').cards[0]).toMatchObject({
+      close_date: '2026-12-11',
+      is_late: false,
+      probability: 100,
+    });
   });
 
   it('shows the Late badge when a closed deal with a past close date reopens', () => {
     const b = board([card(1, 'lost', 10000, 0, '2026-12-05')]);
-    expect(column(applyMove(b, { dealId: 1, stage: 'qualified', beforeDealId: null }), 'qualified').cards[0]).toMatchObject({
+    expect(
+      column(applyMove(b, { dealId: 1, stage: 'qualified', beforeDealId: null }), 'qualified')
+        .cards[0],
+    ).toMatchObject({
       is_late: true,
       close_date: '2026-12-05',
       probability: 20,
@@ -110,16 +170,28 @@ describe('totals', () => {
 
   it('rounds a column once, on the sum', () => {
     // Each deal alone rounds to $1; together they make exactly $1.
-    expect(totals([card(1, 'new', 1, 50), card(2, 'new', 1, 50)])).toEqual({ count: 2, value: 2, expected_revenue: 1 });
+    expect(totals([card(1, 'new', 1, 50), card(2, 'new', 1, 50)])).toEqual({
+      count: 2,
+      value: 2,
+      expected_revenue: 1,
+    });
   });
 
   it('updates the column and board totals after a move', () => {
-    const b = board(ROUNDING_CASES.map(([value, probability], index) => card(index + 1, 'proposal', value, probability)));
+    const b = board(
+      ROUNDING_CASES.map(([value, probability], index) =>
+        card(index + 1, 'proposal', value, probability),
+      ),
+    );
     expect(column(b, 'proposal')).toMatchObject({ count: 7, value: 14939, expected_revenue: 6067 });
     expect(b.open).toEqual({ count: 7, value: 14939, expected_revenue: 6067 });
 
     const moved = applyMove(b, { dealId: 1, stage: 'won', beforeDealId: null });
-    expect(column(moved, 'proposal')).toMatchObject({ count: 6, value: 12914, expected_revenue: 5054 });
+    expect(column(moved, 'proposal')).toMatchObject({
+      count: 6,
+      value: 12914,
+      expected_revenue: 5054,
+    });
     expect(column(moved, 'won')).toMatchObject({ count: 1, value: 2025, expected_revenue: 2025 });
     expect(moved.open).toEqual({ count: 6, value: 12914, expected_revenue: 5054 });
 

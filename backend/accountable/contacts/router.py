@@ -11,13 +11,24 @@ router = APIRouter(prefix="/api/contacts", tags=["contacts"])
 
 @router.get("", response_model=Page[Contact])
 def list_contacts(
-    q: str = "", sort: str = "name", order: str = "asc", page: int = 1, page_size: int = 25,
-    status: str | None = None, organization_id: int | None = None,
+    q: str = "",
+    sort: str = "name",
+    order: str = "asc",
+    page: int = 1,
+    page_size: int = 25,
+    status: str | None = None,
+    organization_id: int | None = None,
     conn: Connection = TRANSACTION,
 ):
     return service.list_(
-        conn, q=q, sort=sort, order=order, page=page, page_size=page_size,
-        status=status, organization_id=organization_id,
+        conn,
+        q=q,
+        sort=sort,
+        order=order,
+        page=page,
+        page_size=page_size,
+        status=status,
+        organization_id=organization_id,
     )
 
 

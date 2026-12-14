@@ -1,0 +1,9 @@
+# Prettier formats the frontend, the end-to-end tests, the scripts and the config files.
+# It also skips everything in .gitignore. ruff formats the backend.
+backend/
+docs/
+course/
+community_contributions/
+assets/
+*.md
+package-lock.json

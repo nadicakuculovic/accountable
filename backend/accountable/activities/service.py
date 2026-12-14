@@ -46,7 +46,10 @@ def log(conn: Connection, data: dict) -> dict:
     logged_on = data["logged_on"]
     if logged_on == "contact":
         contact_id = data.get("contact_id")
-        if contact_id is None or conn.scalar(select(contacts.c.id).where(contacts.c.id == contact_id)) is None:
+        if (
+            contact_id is None
+            or conn.scalar(select(contacts.c.id).where(contacts.c.id == contact_id)) is None
+        ):
             raise Invalid("contact_id", "Choose a contact")
         deal_id = data.get("deal_id")
         _check_tied_deal(conn, contact_id, deal_id)
@@ -56,7 +59,8 @@ def log(conn: Connection, data: dict) -> dict:
         if not found:
             raise Invalid("deal_id", "Choose a deal")
     new_id = conn.execute(
-        insert(activities).values(
+        insert(activities)
+        .values(
             type=data["type"],
             description=data["description"],
             occurred_at=data.get("occurred_at") or now,
@@ -68,14 +72,18 @@ def log(conn: Connection, data: dict) -> dict:
             created_at=now,
             updated_at=now,
         )
-    ).inserted_primary_key[0]
+        .returning(activities.c.id)
+    ).scalar_one()
     return get(conn, new_id)
 
 
-def add_stage_change(conn: Connection, deal_id: int, contact_id: int | None, from_stage: str, to_stage: str) -> int:
+def add_stage_change(
+    conn: Connection, deal_id: int, contact_id: int | None, from_stage: str, to_stage: str
+) -> int:
     now = clock.now()
     return conn.execute(
-        insert(activities).values(
+        insert(activities)
+        .values(
             type="stage_change",
             description=stages.moved_text(from_stage, to_stage),
             occurred_at=now,
@@ -88,24 +96,38 @@ def add_stage_change(conn: Connection, deal_id: int, contact_id: int | None, fro
             created_at=now,
             updated_at=now,
         )
-    ).inserted_primary_key[0]
+        .returning(activities.c.id)
+    ).scalar_one()
 
 
-def timeline(conn: Connection, *, contact_id: int | None = None, deal_id: int | None = None, page: int = 1) -> dict:
+def timeline(
+    conn: Connection, *, contact_id: int | None = None, deal_id: int | None = None, page: int = 1
+) -> dict:
     """Newest first by when it happened; ties newest-created first. 50 at a time."""
     if (contact_id is None) == (deal_id is None):
         raise Invalid("contact_id", "Give a contact_id or a deal_id")
     if page < 1:
         raise Invalid("page", "Pages start at 1")
-    where = activities.c.contact_id == contact_id if contact_id is not None else activities.c.deal_id == deal_id
+    where = (
+        activities.c.contact_id == contact_id
+        if contact_id is not None
+        else activities.c.deal_id == deal_id
+    )
     total = conn.scalar(select(func.count()).select_from(activities).where(where)) or 0
     rows = conn.execute(
         with_names.where(where)
-        .order_by(activities.c.occurred_at.desc(), activities.c.created_at.desc(), activities.c.id.desc())
+        .order_by(
+            activities.c.occurred_at.desc(), activities.c.created_at.desc(), activities.c.id.desc()
+        )
         .limit(TIMELINE_PAGE_SIZE)
         .offset((page - 1) * TIMELINE_PAGE_SIZE)
     ).mappings()
-    return {"items": [dict(row) for row in rows], "total": total, "page": page, "page_size": TIMELINE_PAGE_SIZE}
+    return {
+        "items": [dict(row) for row in rows],
+        "total": total,
+        "page": page,
+        "page_size": TIMELINE_PAGE_SIZE,
+    }
 
 
 def update_(conn: Connection, activity_id: int, changes: dict) -> dict:
@@ -115,12 +137,18 @@ def update_(conn: Connection, activity_id: int, changes: dict) -> dict:
     if "deal_id" in changes:
         if current["logged_on"] == "deal":
             if changes["deal_id"] != current["deal_id"]:
-                raise Invalid("deal_id", "This activity was logged on its deal, so the deal can't change")
+                raise Invalid(
+                    "deal_id", "This activity was logged on its deal, so the deal can't change"
+                )
             changes.pop("deal_id")
         else:
             _check_tied_deal(conn, current["contact_id"], changes["deal_id"])
     if changes:
-        conn.execute(update(activities).where(activities.c.id == activity_id).values(**changes, updated_at=clock.now()))
+        conn.execute(
+            update(activities)
+            .where(activities.c.id == activity_id)
+            .values(**changes, updated_at=clock.now())
+        )
     return get(conn, activity_id)
 
 

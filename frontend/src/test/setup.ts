@@ -1,6 +1,7 @@
 import '@testing-library/jest-dom/vitest';
 import { afterAll, afterEach, beforeAll } from 'vitest';
 import { cleanup } from '@testing-library/react';
+import { notifications } from '@mantine/notifications';
 import { server } from './server';
 
 // jsdom lacks these, and Mantine uses them.
@@ -29,5 +30,8 @@ beforeAll(() => server.listen({ onUnhandledFrame: 'error' }));
 afterEach(() => {
   cleanup();
   server.resetHandlers();
+  // Mantine keeps its messages in one store for the whole file. Past five, new ones
+  // wait in a queue unseen, so a test could miss its own or find an earlier test's.
+  notifications.clean();
 });
 afterAll(() => server.close());

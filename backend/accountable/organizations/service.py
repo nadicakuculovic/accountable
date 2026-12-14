@@ -42,14 +42,19 @@ def get(conn: Connection, organization_id: int) -> dict:
 
 
 def exists(conn: Connection, organization_id: int) -> bool:
-    return conn.scalar(select(organizations.c.id).where(organizations.c.id == organization_id)) is not None
+    return (
+        conn.scalar(select(organizations.c.id).where(organizations.c.id == organization_id))
+        is not None
+    )
 
 
 def create(conn: Connection, data: dict) -> dict:
     now = clock.now()
     new_id = conn.execute(
-        insert(organizations).values(**data, created_at=now, updated_at=now)
-    ).inserted_primary_key[0]
+        insert(organizations)
+        .values(**data, created_at=now, updated_at=now)
+        .returning(organizations.c.id)
+    ).scalar_one()
     return get(conn, new_id)
 
 
@@ -64,15 +69,30 @@ def update_(conn: Connection, organization_id: int, changes: dict) -> dict:
     return get(conn, organization_id)
 
 
-def list_(conn: Connection, *, q: str = "", sort: str = "name", order: str = "asc", page: int = 1, page_size: int = 25) -> dict:
+def list_(
+    conn: Connection,
+    *,
+    q: str = "",
+    sort: str = "name",
+    order: str = "asc",
+    page: int = 1,
+    page_size: int = 25,
+) -> dict:
     listing.check_params(sort, order, page, page_size, SORT_KEYS)
     query = _base
-    found = listing.search_filter(q, [organizations.c.name, organizations.c.industry, organizations.c.website])
+    found = listing.search_filter(
+        q, [organizations.c.name, organizations.c.industry, organizations.c.website]
+    )
     if found is not None:
         query = query.where(found)
     return listing.fetch_page(
-        conn, query, sort_expression=SORT_KEYS[sort], order=order,
-        id_column=organizations.c.id, page=page, page_size=page_size,
+        conn,
+        query,
+        sort_expression=SORT_KEYS[sort],
+        order=order,
+        id_column=organizations.c.id,
+        page=page,
+        page_size=page_size,
     )
 
 

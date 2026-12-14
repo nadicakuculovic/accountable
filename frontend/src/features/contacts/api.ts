@@ -33,14 +33,20 @@ export type ContactInput = {
 
 const BASE = '/api/contacts';
 
-export const listContacts = (params: Record<string, string | number>) => api<Page<Contact>>(BASE, { params });
+export const listContacts = (params: Record<string, string | number>) =>
+  api<Page<Contact>>(BASE, { params });
 export const getContact = (id: number) => api<ContactDetail>(`${BASE}/${id}`);
-export const createContact = (body: ContactInput) => api<ContactDetail>(BASE, { method: 'POST', body });
-export const updateContact = (id: number, body: Partial<ContactInput>) => api<ContactDetail>(`${BASE}/${id}`, { method: 'PATCH', body });
+export const createContact = (body: ContactInput) =>
+  api<ContactDetail>(BASE, { method: 'POST', body });
+export const updateContact = (id: number, body: Partial<ContactInput>) =>
+  api<ContactDetail>(`${BASE}/${id}`, { method: 'PATCH', body });
 export const deleteContact = (id: number) => api<void>(`${BASE}/${id}`, { method: 'DELETE' });
 
 /** Matching contacts. With an organization, its contacts are listed first. */
-export async function searchContacts(q: string, organization?: { id: number; name: string } | null): Promise<OptionGroup[]> {
+export async function searchContacts(
+  q: string,
+  organization?: { id: number; name: string } | null,
+): Promise<OptionGroup[]> {
   const toOption = (contact: Contact) => ({
     value: String(contact.id),
     label: contact.name,
@@ -56,17 +62,29 @@ export async function searchContacts(q: string, organization?: { id: number; nam
   const firstIds = new Set(theirs.items.map((contact) => contact.id));
   return [
     { group: organization.name, items: theirs.items.map(toOption) },
-    { group: 'Other contacts', items: everyone.items.filter((contact) => !firstIds.has(contact.id)).map(toOption) },
+    {
+      group: 'Other contacts',
+      items: everyone.items.filter((contact) => !firstIds.has(contact.id)).map(toOption),
+    },
   ];
 }
 
 export function useContacts(params: Record<string, string | number>, enabled = true) {
-  return useQuery({ queryKey: keys.contacts.list(params), queryFn: () => listContacts(params), placeholderData: keepPreviousData, enabled });
+  return useQuery({
+    queryKey: keys.contacts.list(params),
+    queryFn: () => listContacts(params),
+    placeholderData: keepPreviousData,
+    enabled,
+  });
 }
 
 /** Turn it off (enabled false) just before deleting the record, so nothing refetches it. */
 export function useContact(id: number, enabled = true) {
-  return useQuery({ queryKey: keys.contacts.detail(id), queryFn: () => getContact(id), enabled: enabled && Number.isInteger(id) });
+  return useQuery({
+    queryKey: keys.contacts.detail(id),
+    queryFn: () => getContact(id),
+    enabled: enabled && Number.isInteger(id),
+  });
 }
 
 export function useSaveContact() {

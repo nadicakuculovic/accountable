@@ -27,11 +27,15 @@ def move(conn: Connection, deal_id: int, stage: str, before_deal_id: int | None)
     new_customer = service.change_stage(conn, deal_id, stage)
 
     # Rewrite every position in the column, from 0 up, Won and Lost deals that are off the board included.
-    others = conn.execute(
-        select(deals.c.id)
-        .where(deals.c.stage == stage, deals.c.id != deal_id)
-        .order_by(deals.c.position, deals.c.id)
-    ).scalars().all()
+    others = (
+        conn.execute(
+            select(deals.c.id)
+            .where(deals.c.stage == stage, deals.c.id != deal_id)
+            .order_by(deals.c.position, deals.c.id)
+        )
+        .scalars()
+        .all()
+    )
     index = others.index(before_deal_id) if before_deal_id is not None else len(others)
     order = [*others[:index], deal_id, *others[index:]]
     for position, card_id in enumerate(order):
@@ -88,13 +92,15 @@ def pipeline(conn: Connection) -> dict:
     columns = []
     for stage in stages.STAGES:
         total = totals.get(stage)
-        columns.append({
-            "stage": stage,
-            "count": total.count if total else 0,
-            "value": total.value if total else 0,
-            "expected_revenue": round_half_up(total.weighted) if total else 0,
-            "cards": cards[stage],
-        })
+        columns.append(
+            {
+                "stage": stage,
+                "count": total.count if total else 0,
+                "value": total.value if total else 0,
+                "expected_revenue": round_half_up(total.weighted) if total else 0,
+                "cards": cards[stage],
+            }
+        )
     open_totals = [totals[stage] for stage in stages.OPEN if stage in totals]
     return {
         "today": today,

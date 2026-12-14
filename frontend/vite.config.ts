@@ -3,6 +3,7 @@ import { defineConfig } from 'vite';
 import react from '@vitejs/plugin-react';
 
 const apiPort = process.env.API_PORT ?? '8000';
+const MIN_COVERAGE_PERCENT = 80;
 
 export default defineConfig({
   plugins: [react()],
@@ -49,5 +50,18 @@ export default defineConfig({
     restoreMocks: true,
     // An it.only left in would quietly skip every other test.
     allowOnly: false,
+    coverage: {
+      provider: 'v8',
+      include: ['src/**/*.{ts,tsx}'],
+      exclude: ['src/test/**', 'src/**/*.test.{ts,tsx}', 'src/**/fixtures.ts'],
+      reporter: ['text-summary', 'text'],
+      skipFull: true,
+      thresholds: {
+        lines: MIN_COVERAGE_PERCENT,
+        statements: MIN_COVERAGE_PERCENT,
+        functions: MIN_COVERAGE_PERCENT,
+        branches: MIN_COVERAGE_PERCENT,
+      },
+    },
   },
 });

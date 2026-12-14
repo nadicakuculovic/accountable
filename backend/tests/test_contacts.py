@@ -12,7 +12,9 @@ def names(response) -> list[str]:
 
 
 def test_new_contact_starts_as_lead(client):
-    response = client.post("/api/contacts", json={"name": " Maya Chen ", "email": "maya@example.com", "phone": ""})
+    response = client.post(
+        "/api/contacts", json={"name": " Maya Chen ", "email": "maya@example.com", "phone": ""}
+    )
     assert response.status_code == 201
     contact = response.json()
     assert contact["name"] == "Maya Chen"
@@ -44,7 +46,9 @@ def test_detail_includes_organization_and_counts(client, make):
     make.deal(contact_id=contact["id"])
     make.activity(logged_on="contact", contact_id=contact["id"])
     deal = make.deal(contact_id=contact["id"])
-    make.activity(logged_on="deal", deal_id=deal["id"])  # linked to the contact, but logged on the deal
+    make.activity(
+        logged_on="deal", deal_id=deal["id"]
+    )  # linked to the contact, but logged on the deal
     detail = client.get(f"/api/contacts/{contact['id']}").json()
     assert detail["organization_name"] == "Northwind"
     assert detail["deal_count"] == 3
@@ -59,7 +63,10 @@ def test_status_and_organization_filters(client, make):
     make.contact(name="Dot", status="lead")
     assert names(client.get("/api/contacts", params={"status": "lead"})) == ["Ann", "Dot"]
     assert names(client.get("/api/contacts", params={"status": "customer"})) == ["Cal"]
-    assert names(client.get("/api/contacts", params={"organization_id": org["id"]})) == ["Ann", "Bea"]
+    assert names(client.get("/api/contacts", params={"organization_id": org["id"]})) == [
+        "Ann",
+        "Bea",
+    ]
     assert names(client.get("/api/contacts", params={"status": "lead", "q": "dot"})) == ["Dot"]
     assert names(client.get("/api/contacts", params={"status": "qualified", "q": "dot"})) == []
     assert len(names(client.get("/api/contacts", params={"status": ""}))) == 4
@@ -95,8 +102,21 @@ def test_search_covers_email_phone_job_title_and_organization(client, make):
 def test_sort_keys(client, make, sort, expected):
     zeta = make.org(name="Zeta")
     alpha = make.org(name="alpha")
-    make.contact(name="Ann", organization_id=zeta["id"], job_title="Manager", email="a@x.test", status="customer")
-    make.contact(name="bob", organization_id=alpha["id"], job_title="owner", email="b@x.test", phone="1", status="qualified")
+    make.contact(
+        name="Ann",
+        organization_id=zeta["id"],
+        job_title="Manager",
+        email="a@x.test",
+        status="customer",
+    )
+    make.contact(
+        name="bob",
+        organization_id=alpha["id"],
+        job_title="owner",
+        email="b@x.test",
+        phone="1",
+        status="qualified",
+    )
     make.contact(name="Cy", job_title="Analyst", email="c@x.test", phone="2", status="lead")
     assert names(client.get("/api/contacts", params={"sort": sort})) == expected
     reversed_names = names(client.get("/api/contacts", params={"sort": sort, "order": "desc"}))
@@ -110,7 +130,9 @@ def test_sort_keys(client, make, sort, expected):
 
 def test_update(client, make):
     contact = make.contact(name="Maya", status="lead")
-    updated = client.patch(f"/api/contacts/{contact['id']}", json={"status": "qualified", "job_title": "CTO"}).json()
+    updated = client.patch(
+        f"/api/contacts/{contact['id']}", json={"status": "qualified", "job_title": "CTO"}
+    ).json()
     assert updated["status"] == "qualified"
     assert updated["job_title"] == "CTO"
     assert updated["name"] == "Maya"

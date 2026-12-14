@@ -1,19 +1,17 @@
 """Search, sort and paging, shared by the organizations, contacts and deals tables."""
 
 from collections.abc import Mapping, Sequence
-from typing import Any, Generic, TypeVar
+from typing import Any
 
 from pydantic import BaseModel
 from sqlalchemy import ColumnElement, Connection, Select, and_, func, or_, select
 
 from accountable.errors import Invalid
 
-T = TypeVar("T")
-
 PAGE_SIZES = (25, 50, 100)
 
 
-class Page(BaseModel, Generic[T]):
+class Page[T](BaseModel):
     items: list[T]
     total: int
     page: int
@@ -37,7 +35,9 @@ def search_filter(q: str | None, columns: Sequence[ColumnElement]) -> ColumnElem
     return and_(*clauses)
 
 
-def check_params(sort: str, order: str, page: int, page_size: int, sort_keys: Mapping[str, Any]) -> None:
+def check_params(
+    sort: str, order: str, page: int, page_size: int, sort_keys: Mapping[str, Any]
+) -> None:
     if sort not in sort_keys:
         raise Invalid("sort", f"Sort by one of: {', '.join(sort_keys)}")
     if order not in ("asc", "desc"):
@@ -66,4 +66,9 @@ def fetch_page(
         .limit(page_size)
         .offset((page - 1) * page_size)
     ).mappings()
-    return {"items": [dict(row) for row in rows], "total": total, "page": page, "page_size": page_size}
+    return {
+        "items": [dict(row) for row in rows],
+        "total": total,
+        "page": page,
+        "page_size": page_size,
+    }

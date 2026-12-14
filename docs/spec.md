@@ -45,7 +45,6 @@ It's in light mode, for a laptop or desktop screen, and comes with realistic sam
 - Tags or custom fields
 - Changing the pipeline stages
 - Importing or exporting data
-- A test coverage target
 
 ## 2. Requirements
 
@@ -259,9 +258,9 @@ A deal is late when it's open and its close date is before today. A late deal ha
   - Each column's header is filled with the stage's color and shows the stage name and an "Add deal" button.
   - Under the header: the number of cards, their total value, their expected revenue and the stage's usual probability.
   - The Won and Lost columns say "Closed in the last 30 days" in place of the probability.
-- **Cards:** each card shows the deal name, organization, value and close date, plus a Late badge if it applies. Clicking a card opens the deal.
+- **Cards:** each card shows the deal name, organization, value and close date, plus a Late badge if it applies. Clicking a card, or pressing Enter on it, opens the deal.
 - **Moving a card:** drag it to another column or within its column, and drop it anywhere.
-  - The keyboard works too: Space picks the card up, the arrow keys move it and Space drops it.
+  - The keyboard works too: Space picks the card up, the arrow keys move it and Space or Enter drops it.
   - All the figures update as soon as the card is dropped.
   - If saving fails, the card goes back to where it was and a message says "Couldn't move the deal. Try again."
 - **Adding:** each column has an "Add deal" button that opens the deal form at that stage. The new card goes at the top of the column.
@@ -352,7 +351,10 @@ The sample data has every stage and every status, so every screen and chart has 
 |---|---|
 | `npm run dev` | Downloads the libraries if they're missing or out of date, starts the backend and the frontend, creates and seeds the database if it's new, and opens the dashboard in the browser |
 | `npm run seed` | Resets the data to the sample data. It works while the app is running; refresh the browser afterwards |
-| `npm test` | Runs the backend, frontend and end-to-end tests, all three even if one fails, then shows a table of each one's result. Fails if any test fails or is marked `.only` |
+| `npm test` | Runs the backend, frontend and end-to-end tests, all three even if one fails, then shows a table of each one's result. Fails if any test fails or is marked `.only`, or if unit test coverage is below 80% |
+| `npm run check` | Runs every check in 2.7, then `npm test`, all of them even if one fails. Fails if any of them fails |
+| `npm run check:quick` | The same, without the end-to-end tests |
+| `npm run format` | Fixes the formatting of the frontend and the backend |
 
 The commands are typed in a terminal in the project folder. Three programs are installed by hand first, once: Node.js 24 or later, uv, and Chrome or Edge (the end-to-end tests need Chrome). There's no separate `npm install` step. The first start needs an internet connection to download the libraries, and later starts work offline. `docs/STATUS.md` lists the programs and says how to run the app.
 
@@ -362,7 +364,15 @@ The commands are typed in a terminal in the project folder. Three programs are i
   - the backend unit tests (pytest)
   - the frontend unit tests (Vitest)
   - the end-to-end tests (Playwright with the installed Chrome)
-- It fails if any test fails, or if a test is marked `.only`, which would skip the others. There's no coverage target yet.
+- It fails if any test fails, or if a test is marked `.only`, which would skip the others.
+- The unit tests cover at least 80% of the code. For the backend that counts lines and branches together; for the frontend, lines, statements, functions and branches must each reach 80%. Below that, the run fails.
+- `npm run check` also checks the code itself, and fails if any check fails:
+  - formatting: Prettier for the frontend, the end-to-end tests and the scripts; ruff format for the backend
+  - linting: ESLint with the recommended JavaScript, TypeScript, React Hooks and accessibility rules; ruff check with its default rules
+  - complexity: no function above a cyclomatic complexity of 15 (ESLint's `complexity`, ruff's `C901`)
+  - types: tsc for the frontend and the end-to-end tests, ty for the backend
+  - secrets: gitleaks, over the whole git history and the files git would commit
+- No check is switched off in the code: there are no `eslint-disable`, `noqa` or `type: ignore` comments.
 - The tests use their own database, so running them never changes your data.
 - An end-to-end test fails if the browser's console shows an error, an API request fails, or the page asks for anything from a host other than 127.0.0.1.
 - Passing tests is necessary, but it isn't enough. The app is also used by hand in a real browser, the way a salesperson would, with each screen checked by eye and no errors in the browser's console.
@@ -386,9 +396,13 @@ Vite dev server, port 5173  --proxies /api-->  FastAPI on uvicorn, port 8000  --
 
 ```
 package.json              root npm scripts; workspaces: ["frontend"]
-pyproject.toml, uv.lock   the Python project; installs the package `accountable` in editable mode
+pyproject.toml, uv.lock   the Python project; installs the package `accountable` in editable mode;
+                          settings for ruff, ty and coverage
+eslint.config.js          ESLint's rules
+.prettierrc.json          Prettier's settings; .prettierignore lists what it leaves alone
 scripts/
   ensure-installed.mjs    installs the libraries before `npm run dev` if they're missing or out of date
+  gitleaks.mjs            downloads gitleaks once, then scans the history and the files on disk
 backend/
   accountable/
     main.py               FastAPI app: routers, and on start: create tables, seed if the database is new
@@ -548,7 +562,7 @@ The backend does all of this arithmetic in SQL.
 - **Routers and services:** routers only read requests and shape responses. The rules in 2.3 live in each feature's `service.py`, which knows nothing about HTTP. One function, `change_stage()` in `deals/service.py`, handles every stage change, and creating, editing and moving deals all call it. A PATCH applies its other fields first, so the stage-change entry links to the new main contact.
 - **Transactions:** each request that changes data runs in a single transaction, which commits before the response goes out. FastAPI would otherwise commit only after the response was sent, and a request made straight after a save could miss it.
 - **SQLite settings,** on every connection: `foreign_keys=ON`, `journal_mode=WAL` and `busy_timeout=5000`, so a reset can run while the app is reading.
-- **Validation:** Pydantic does it, with the shared field types in `fields.py`. Text is trimmed, an empty optional field is stored as empty, not as a blank string, and errors are in plain words. An update passes on only the fields that were sent (`model_dump(exclude_unset=True)`).
+- **Validation:** Pydantic does it, with the shared field types in `fields.py`. Text is trimmed, an empty optional field is stored as empty, not as a blank string, and errors are in plain words. An update passes on only the fields that were sent (`model_dump(exclude_unset=True)`). In an update model, a field that can't be empty has pydantic's `MISSING` as its default, so it can be left out but not sent as `null`.
 - **Search:** case-insensitive, with SQLAlchemy's `ilike`. `%` and `_` in the search text are treated as plain characters.
 - **Sorting:** each sort key maps to a fixed column or expression. Anything else is rejected.
 - **Rounding:** expected revenue is summed as `value × probability` in whole numbers, then rounded half up once: `(sum + 50) // 100`. Python's `round()` would round 2.5 down to 2. The `value × probability` expression lives in `deals/service.py`, and the board and the dashboard reuse it. The frontend's board totals use the same rule.
@@ -572,7 +586,8 @@ The backend does all of this arithmetic in SQL.
 | Drag and drop | dnd-kit (`core`, `sortable` and `utilities`) |
 | Dates | Day.js |
 | Fonts, bundled for offline use | Fontsource: Instrument Sans, Instrument Serif, JetBrains Mono |
-| Unit tests | Vitest, Testing Library, user-event, MSW, jsdom |
+| Unit tests | Vitest, Testing Library, user-event, MSW, jsdom; coverage with `@vitest/coverage-v8` |
+| Linting and formatting | ESLint (`typescript-eslint`, `eslint-plugin-react-hooks`, `eslint-plugin-jsx-a11y-x`), Prettier, at the root |
 | Running both servers | `concurrently` and `wait-on`, at the root |
 
 - **Where state lives:** data from the server is kept by TanStack Query. A table's state lives in the address: `?q=&sort=&order=&page=&size=&status=`. There's no other global store.
@@ -580,7 +595,7 @@ The backend does all of this arithmetic in SQL.
 - **Dates:** date-only strings are read as local dates, through `parseDate` in `lib/format.ts`. `new Date('2026-12-11')` would read as UTC midnight and show the day before in the Americas. The dashboard sends its own `today`, and the frontend uses it.
 - **The board:**
   - One sortable list per column, inside one dnd-kit `DndContext`. A column can take a drop even when it's empty.
-  - The pointer sensor waits for a 5 px move, so a click still opens the card. The keyboard sensor uses `sortableKeyboardCoordinates`.
+  - The pointer sensor waits for a 5 px move, so a click still opens the card. The keyboard sensor uses `sortableKeyboardCoordinates`, and only Space picks a card up: dnd-kit would also use Enter, which opens the card here. While a card is held, its own Enter handler does nothing, since it runs before dnd-kit drops the card.
   - On a drop, the board updates its cache before the server answers. It works out the column and board totals again from that cache, and sets the new stage's usual probability, with the pure functions in `boardState.ts`. If the server returns an error, it puts back the saved snapshot. When the call settles, it refreshes the affected queries.
 - **Mantine and the brand:**
   - Mantine's automatic text contrast is off, and the buttons, badges and tooltips have their own styles, so Mantine's defaults don't drift from the brand.
@@ -744,7 +759,7 @@ The look is mockup 3, Signal, chosen from three mockups in `docs/mockups/`: 1 Le
   - the speed targets, using a data set with 5,000 records in each table. The time limits in the test are twice the targets, so a busy machine doesn't fail it.
 
 **Frontend: Vitest, with Testing Library and MSW**
-- The end-to-end tests cover the screens. The unit tests cover the logic most likely to break:
+- The unit tests and the end-to-end tests both cover every screen. The unit tests take the most care over the logic most likely to break:
   - the formatters and the stage helpers
   - the API client's handling of errors
   - `DataTable`: the search delay, sorting, paging, the in-between state while a page loads, moving off an empty page, and keeping the state in the address
@@ -764,6 +779,13 @@ The look is mockup 3, Signal, chosen from three mockups in `docs/mockups/`: 1 Le
 - The board is tested by dragging with `page.mouse`, in small steps, waiting for the move's response, and with the keyboard.
 - Refreshing the page is checked after each kind of change.
 - Playwright fails the run if a test is marked `.only`.
+
+**Checks: `npm run check`**
+- It runs, one after another: Prettier, ESLint, tsc, ruff format, ruff check, ty, gitleaks, then `npm test`. `npm run check:quick` runs the same, with the backend and frontend unit tests in place of `npm test`.
+- ESLint runs with `--max-warnings 0`, so a warning fails the check too, and a disable comment that no longer hides anything is an error.
+- The coverage settings are in `pyproject.toml` (pytest-cov, with branches) and `frontend/vite.config.ts`. The frontend counts all of `src` except the tests, the test helpers and test fixtures.
+- ESLint's `typescript-eslint` needs TypeScript's JavaScript API, which TypeScript 7 doesn't have. npm installs TypeScript 6 at the root for it, as its peer dependency; the frontend's own TypeScript 7 does the type checking. ESLint 10 is used with `eslint-plugin-jsx-a11y-x`, the eslint-community fork of `eslint-plugin-jsx-a11y`, which supports it and has the same rules.
+- gitleaks isn't an npm or Python package. `scripts/gitleaks.mjs` downloads the official release for the computer's system into `node_modules/.cache/gitleaks/` the first time, checked against its SHA-256. It scans every commit, then the files on disk except those git ignores, such as `.env`, the database and the installed libraries, which are never committed. Findings are shown with the secret hidden.
 
 ### 3.9 Performance
 

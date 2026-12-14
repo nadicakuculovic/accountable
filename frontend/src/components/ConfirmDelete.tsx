@@ -49,7 +49,9 @@ export function ConfirmDelete({ opened, onClose, title, message, messageKey, onC
   return (
     <Modal opened={opened} onClose={close} title={title} size="md">
       <Text mb="lg" mih={42}>
-        {loaded.isError ? 'Couldn’t load what this delete affects. Try again.' : (text ?? 'Checking the linked records…')}
+        {loaded.isError
+          ? 'Couldn’t load what this delete affects. Try again.'
+          : (text ?? 'Checking the linked records…')}
       </Text>
       {error ? (
         <Text c="var(--raspberry-ink)" size="sm" mb="md" role="alert">

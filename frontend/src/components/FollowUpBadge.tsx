@@ -16,9 +16,17 @@ const STYLES = {
 /** Overdue in Raspberry, due soon in Cerulean, later in Slate, done in Sea Green. */
 export function FollowUpBadge({ date, today, done = false }: Props) {
   if (done) {
-    return <span className="tag" style={STYLES.done}>Done</span>;
+    return (
+      <span className="tag" style={STYLES.done}>
+        Done
+      </span>
+    );
   }
   const days = daysFrom(today, date);
   const style = days < 0 ? STYLES.overdue : days <= 6 ? STYLES.soon : STYLES.later;
-  return <span className="tag" style={style}>{followUpLabel(date, today)}</span>;
+  return (
+    <span className="tag" style={style}>
+      {followUpLabel(date, today)}
+    </span>
+  );
 }

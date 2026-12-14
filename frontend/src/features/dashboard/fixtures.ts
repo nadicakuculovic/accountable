@@ -1,7 +1,12 @@
 import type { Activity } from '../activities/api';
 import type { Dashboard } from './api';
 
-export function followUp(id: number, description: string, followUpDate: string, fields: Partial<Activity> = {}): Activity {
+/** A note logged on Maya Chen, with no follow-up. */
+export function activity(
+  id: number,
+  description: string,
+  fields: Partial<Activity> = {},
+): Activity {
   return {
     id,
     type: 'note',
@@ -12,7 +17,7 @@ export function followUp(id: number, description: string, followUpDate: string, 
     contact_name: 'Maya Chen',
     deal_id: null,
     deal_name: null,
-    follow_up_date: followUpDate,
+    follow_up_date: null,
     done: false,
     from_stage: null,
     to_stage: null,
@@ -20,6 +25,15 @@ export function followUp(id: number, description: string, followUpDate: string, 
     updated_at: '2026-12-01T10:00:00Z',
     ...fields,
   };
+}
+
+export function followUp(
+  id: number,
+  description: string,
+  followUpDate: string,
+  fields: Partial<Activity> = {},
+): Activity {
+  return activity(id, description, { follow_up_date: followUpDate, ...fields });
 }
 
 export const DASHBOARD: Dashboard = {
@@ -53,10 +67,17 @@ export const DASHBOARD: Dashboard = {
   ],
   follow_ups: {
     overdue: [
-      followUp(1, 'Check in after the site visit', '2026-11-26', { deal_id: 31, deal_name: 'Telehealth pilot', logged_on: 'deal' }),
+      followUp(1, 'Check in after the site visit', '2026-11-26', {
+        deal_id: 31,
+        deal_name: 'Telehealth pilot',
+        logged_on: 'deal',
+      }),
       followUp(2, 'Send the revised quote', '2026-12-10'),
     ],
-    due_soon: [followUp(3, 'Book the kickoff meeting', '2026-12-11'), followUp(4, 'Send the training plan', '2026-12-14')],
+    due_soon: [
+      followUp(3, 'Book the kickoff meeting', '2026-12-11'),
+      followUp(4, 'Send the training plan', '2026-12-14'),
+    ],
   },
   recent_activity: [],
 };

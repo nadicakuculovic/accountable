@@ -1,10 +1,9 @@
 from datetime import UTC, date, datetime, timedelta
 
 import pytest
-from fastapi.testclient import TestClient
-
 from accountable import clock, db, tables
 from accountable.main import create_app
+from fastapi.testclient import TestClient
 
 TODAY = date(2026, 12, 11)  # a Friday
 # 10:00 local time on that day, stored as naive UTC.
@@ -26,7 +25,9 @@ class FakeClock:
         self.now_value += timedelta(**kwargs)
 
     def set_today(self, value: date) -> None:
-        self.now_value += datetime.combine(value, datetime.min.time()) - datetime.combine(self.today_value, datetime.min.time())
+        self.now_value += datetime.combine(value, datetime.min.time()) - datetime.combine(
+            self.today_value, datetime.min.time()
+        )
         self.today_value = value
 
 
@@ -91,7 +92,9 @@ class Make:
     def activity(self, **fields) -> dict:
         body = {"type": "note", "description": self._name("Note"), **fields}
         if "logged_on" not in body:
-            body["logged_on"] = "deal" if "deal_id" in fields and "contact_id" not in fields else "contact"
+            body["logged_on"] = (
+                "deal" if "deal_id" in fields and "contact_id" not in fields else "contact"
+            )
         return self._post("/api/activities", body)
 
 

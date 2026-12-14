@@ -13,9 +13,24 @@ type Props = {
 };
 
 /** A form in a dialog. Esc or Cancel closes it without saving; Save is disabled while saving. */
-export function FormDialog({ opened, onClose, title, onSubmit, saving, saveLabel = 'Save', children, size = 'lg' }: Props) {
+export function FormDialog({
+  opened,
+  onClose,
+  title,
+  onSubmit,
+  saving,
+  saveLabel = 'Save',
+  children,
+  size = 'lg',
+}: Props) {
   return (
-    <Modal opened={opened} onClose={() => !saving && onClose()} title={title} size={size} closeButtonProps={{ 'aria-label': 'Close' }}>
+    <Modal
+      opened={opened}
+      onClose={() => !saving && onClose()}
+      title={title}
+      size={size}
+      closeButtonProps={{ 'aria-label': 'Close' }}
+    >
       <form onSubmit={onSubmit} noValidate>
         <Stack gap="md">{children}</Stack>
         <Group justify="flex-end" gap="sm" mt="xl">

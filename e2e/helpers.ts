@@ -19,7 +19,11 @@ export function isoDay(offset = 0): string {
 
 /** Today as the app shows it, such as "Dec 11, 2026". */
 export function todayText(): string {
-  return new Date().toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' });
+  return new Date().toLocaleDateString('en-US', {
+    month: 'short',
+    day: 'numeric',
+    year: 'numeric',
+  });
 }
 
 type Ref = { id: number; name: string };
@@ -49,18 +53,29 @@ export class Api {
   }
 
   deal(organizationId: number, name = unique('Deal'), extra: object = {}) {
-    return this.post<Ref>('/api/deals', { name, organization_id: organizationId, stage: 'new', value: 10000, ...extra });
+    return this.post<Ref>('/api/deals', {
+      name,
+      organization_id: organizationId,
+      stage: 'new',
+      value: 10000,
+      ...extra,
+    });
   }
 
   activity(body: object) {
-    return this.post<{ id: number }>('/api/activities', { type: 'note', description: 'Checked in about the order', ...body });
+    return this.post<{ id: number }>('/api/activities', {
+      type: 'note',
+      description: 'Checked in about the order',
+      ...body,
+    });
   }
 
   timeline(scope: { deal_id: number } | { contact_id: number }) {
     const [key, id] = Object.entries(scope)[0];
-    return this.get<{ items: { id: number; type: string; from_stage: string | null; to_stage: string | null }[]; total: number }>(
-      `/api/activities?${key}=${id}`,
-    );
+    return this.get<{
+      items: { id: number; type: string; from_stage: string | null; to_stage: string | null }[];
+      total: number;
+    }>(`/api/activities?${key}=${id}`);
   }
 }
 
@@ -85,7 +100,9 @@ export async function pick(page: Page, field: string, option: string) {
 
 export async function search(page: Page, plural: string, text: string) {
   await page.getByRole('textbox', { name: `Search ${plural}` }).fill(text);
-  await expect(page).toHaveURL(new RegExp(`[?&]q=${encodeURIComponent(text).replace(/%20/g, '(\\+|%20)')}`));
+  await expect(page).toHaveURL(
+    new RegExp(`[?&]q=${encodeURIComponent(text).replace(/%20/g, '(\\+|%20)')}`),
+  );
 }
 
 export function rows(page: Page): Locator {

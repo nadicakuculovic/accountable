@@ -9,7 +9,12 @@ def field_errors(response) -> dict:
 def test_create_trims_and_stores_empty_as_none(client):
     response = client.post(
         "/api/organizations",
-        json={"name": "  Northwind Logistics  ", "website": "  ", "industry": " Logistics ", "notes": ""},
+        json={
+            "name": "  Northwind Logistics  ",
+            "website": "  ",
+            "industry": " Logistics ",
+            "notes": "",
+        },
     )
     assert response.status_code == 201
     org = response.json()
@@ -23,7 +28,9 @@ def test_create_trims_and_stores_empty_as_none(client):
 
 @pytest.mark.parametrize("name", ["", "   ", None])
 def test_name_required(client, name):
-    assert field_errors(client.post("/api/organizations", json={"name": name})) == {"name": "Enter a name"}
+    assert field_errors(client.post("/api/organizations", json={"name": name})) == {
+        "name": "Enter a name"
+    }
 
 
 def test_length_limits(client):
@@ -54,14 +61,18 @@ def test_get_with_counts(client, make):
 def test_update_changes_only_sent_fields(client, make, fake_clock):
     org = make.org(name="Acme", industry="Retail", website="acme.test")
     fake_clock.advance(minutes=5)
-    response = client.patch(f"/api/organizations/{org['id']}", json={"industry": "Software", "website": None})
+    response = client.patch(
+        f"/api/organizations/{org['id']}", json={"industry": "Software", "website": None}
+    )
     assert response.status_code == 200
     updated = response.json()
     assert updated["name"] == "Acme"
     assert updated["industry"] == "Software"
     assert updated["website"] is None
     assert updated["updated_at"] > org["updated_at"]
-    assert field_errors(client.patch(f"/api/organizations/{org['id']}", json={"name": " "})) == {"name": "Enter a name"}
+    assert field_errors(client.patch(f"/api/organizations/{org['id']}", json={"name": " "})) == {
+        "name": "Enter a name"
+    }
 
 
 def test_404s(client):
@@ -80,7 +91,9 @@ def test_search_name_industry_website_ignoring_case(client, make):
     make.org(name="Northwind Logistics", industry="Logistics")
     make.org(name="Brightfold", website="https://ACME.example")
     make.org(name="Pinecrest", industry="Healthcare")
-    assert names(client.get("/api/organizations", params={"q": "northWIND"})) == ["Northwind Logistics"]
+    assert names(client.get("/api/organizations", params={"q": "northWIND"})) == [
+        "Northwind Logistics"
+    ]
     assert names(client.get("/api/organizations", params={"q": "acme"})) == ["Brightfold"]
     assert names(client.get("/api/organizations", params={"q": "health"})) == ["Pinecrest"]
     assert names(client.get("/api/organizations", params={"q": "nothing like it"})) == []
@@ -99,7 +112,7 @@ def test_percent_and_underscore_are_plain_text(client, make):
 def test_every_sort_key_both_ways_with_empty_last(client, make, sort):
     a = make.org(name="alpha", industry="Software", website="a.test")
     b = make.org(name="Bravo", industry="education", website="b.test")
-    c = make.org(name="charlie")  # no industry, no website
+    make.org(name="charlie")  # no industry, no website
     for _ in range(2):
         make.contact(organization_id=a["id"])
     make.contact(organization_id=b["id"])
@@ -115,8 +128,24 @@ def test_every_sort_key_both_ways_with_empty_last(client, make, sort):
         "deal_count": ["charlie", "alpha", "Bravo"],
     }[sort]
     keep = {"alpha", "Bravo", "charlie"}
-    asc = [n for n in names(client.get("/api/organizations", params={"sort": sort, "order": "asc", "page_size": 100})) if n in keep]
-    desc = [n for n in names(client.get("/api/organizations", params={"sort": sort, "order": "desc", "page_size": 100})) if n in keep]
+    asc = [
+        n
+        for n in names(
+            client.get(
+                "/api/organizations", params={"sort": sort, "order": "asc", "page_size": 100}
+            )
+        )
+        if n in keep
+    ]
+    desc = [
+        n
+        for n in names(
+            client.get(
+                "/api/organizations", params={"sort": sort, "order": "desc", "page_size": 100}
+            )
+        )
+        if n in keep
+    ]
     assert asc == expected_asc
     if sort in ("industry", "website"):
         # Empty values go last both ways.
@@ -137,7 +166,9 @@ def test_paging_total_with_no_row_repeated_or_skipped(client, make):
         make.org(name="Same name", industry=None if i % 3 else "Retail")
     seen = []
     for page in (1, 2, 3):
-        body = client.get("/api/organizations", params={"sort": "industry", "page": page, "page_size": 25}).json()
+        body = client.get(
+            "/api/organizations", params={"sort": "industry", "page": page, "page_size": 25}
+        ).json()
         assert body["total"] == 60
         assert body["page"] == page and body["page_size"] == 25
         seen += [item["id"] for item in body["items"]]

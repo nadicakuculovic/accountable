@@ -9,7 +9,9 @@ describe('KpiTiles', () => {
     renderWithProviders(<KpiTiles kpis={DASHBOARD.kpis} today={DASHBOARD.today} />);
     const tile = (name: string) => within(screen.getByRole('region', { name }));
     expect(tile('Revenue won this month').getByText('$125,700')).toBeInTheDocument();
-    expect(tile('Revenue won this month').getByText(/November/)).toHaveTextContent('November $116,300');
+    expect(tile('Revenue won this month').getByText(/November/)).toHaveTextContent(
+      'November $116,300',
+    );
     expect(tile('Deals won this month').getByText('3')).toBeInTheDocument();
     expect(tile('Deals won this month').getByText('November 2')).toBeInTheDocument();
     expect(tile('Open pipeline').getByText('$2,760,200')).toBeInTheDocument();
@@ -19,6 +21,8 @@ describe('KpiTiles', () => {
 
   it('names last month from the server’s today, across a year boundary', () => {
     renderWithProviders(<KpiTiles kpis={DASHBOARD.kpis} today="2027-01-03" />);
-    expect(within(screen.getByRole('region', { name: 'Deals won this month' })).getByText('December 2')).toBeInTheDocument();
+    expect(
+      within(screen.getByRole('region', { name: 'Deals won this month' })).getByText('December 2'),
+    ).toBeInTheDocument();
   });
 });

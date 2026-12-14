@@ -7,10 +7,14 @@ const card = (page: Page, id: number) => page.locator(`[data-deal-id="${id}"]`);
 const idsIn = (page: Page, name: string) =>
   column(page, name)
     .locator('[data-deal-id]')
-    .evaluateAll((cards) => cards.map((element) => Number((element as HTMLElement).dataset.dealId)));
+    .evaluateAll((cards) =>
+      cards.map((element) => Number((element as HTMLElement).dataset.dealId)),
+    );
 const money = (text: string) => Number(text.replace(/[$,]/g, ''));
-const figure = async (page: Page, name: 'count' | 'value' | 'expected') => money(await page.locator(`[data-figure="${name}"]`).innerText());
-const columnValue = async (page: Page, name: string) => money(await column(page, name).locator('.col-sum-top .num').innerText());
+const figure = async (page: Page, name: 'count' | 'value' | 'expected') =>
+  money(await page.locator(`[data-figure="${name}"]`).innerText());
+const columnValue = async (page: Page, name: string) =>
+  money(await column(page, name).locator('.col-sum-top .num').innerText());
 
 /** Drags with the mouse in small steps, which dnd-kit's pointer sensor needs (R2). */
 async function drag(page: Page, source: Locator, target: Locator, where: 'top' | 'bottom' = 'top') {
@@ -29,7 +33,11 @@ async function drag(page: Page, source: Locator, target: Locator, where: 'top' |
 }
 
 function waitForMove(page: Page, dealId: number) {
-  return page.waitForResponse((response) => response.url().endsWith(`/api/deals/${dealId}/move`) && response.request().method() === 'POST');
+  return page.waitForResponse(
+    (response) =>
+      response.url().endsWith(`/api/deals/${dealId}/move`) &&
+      response.request().method() === 'POST',
+  );
 }
 
 async function setup(page: Page, api: Api) {
@@ -37,10 +45,16 @@ async function setup(page: Page, api: Api) {
   return { org };
 }
 
-test('dragging a card to another column changes its stage and probability, and the totals at once', async ({ page, request }) => {
+test('dragging a card to another column changes its stage and probability, and the totals at once', async ({
+  page,
+  request,
+}) => {
   const api = new Api(request);
   const { org } = await setup(page, api);
-  const deal = await api.deal(org.id, unique('Trail cameras'), { stage: 'qualified', value: 40000 });
+  const deal = await api.deal(org.id, unique('Trail cameras'), {
+    stage: 'qualified',
+    value: 40000,
+  });
 
   // Hold the server's answer back, to show the board doesn't wait for it.
   await page.route('**/api/deals/*/move', async (route) => {
@@ -50,7 +64,11 @@ test('dragging a card to another column changes its stage and probability, and t
   await page.goto('/pipeline');
   await expect(card(page, deal.id)).toBeVisible();
   const firstInProposal = (await idsIn(page, 'Proposal'))[0];
-  const before = { count: await figure(page, 'count'), value: await figure(page, 'value'), expected: await figure(page, 'expected') };
+  const before = {
+    count: await figure(page, 'count'),
+    value: await figure(page, 'value'),
+    expected: await figure(page, 'expected'),
+  };
   const proposalBefore = await columnValue(page, 'Proposal');
   const qualifiedBefore = await columnValue(page, 'Qualified');
 
@@ -67,7 +85,10 @@ test('dragging a card to another column changes its stage and probability, and t
   expect(await figure(page, 'value')).toBe(before.value);
 
   const response = await moved;
-  expect(response.request().postDataJSON()).toEqual({ stage: 'proposal', before_deal_id: firstInProposal });
+  expect(response.request().postDataJSON()).toEqual({
+    stage: 'proposal',
+    before_deal_id: firstInProposal,
+  });
   expect(response.ok()).toBe(true);
 
   await page.goto('/deals');
@@ -76,7 +97,10 @@ test('dragging a card to another column changes its stage and probability, and t
   await expect(row(page, deal.name)).toContainText('40%');
 });
 
-test('dragging within a column, including to the bottom, keeps the order after a refresh', async ({ page, request }) => {
+test('dragging within a column, including to the bottom, keeps the order after a refresh', async ({
+  page,
+  request,
+}) => {
   const api = new Api(request);
   const { org } = await setup(page, api);
   // Lost shows only deals closed in the last 30 days, so the column is short enough to reach its bottom.
@@ -100,7 +124,10 @@ test('dragging within a column, including to the bottom, keeps the order after a
   await drag(page, card(page, first.id), card(page, next), 'bottom');
   response = await moved;
   const reordered = [next, first.id, ...atBottom.slice(2)];
-  expect(response.request().postDataJSON()).toEqual({ stage: 'lost', before_deal_id: reordered[2] });
+  expect(response.request().postDataJSON()).toEqual({
+    stage: 'lost',
+    before_deal_id: reordered[2],
+  });
   await expect.poll(() => idsIn(page, 'Lost')).toEqual(reordered);
 
   await page.reload();
@@ -120,7 +147,9 @@ test('the keyboard moves a card: Space, arrows, Space', async ({ page, request }
   await page.keyboard.press('ArrowRight');
   await expect(column(page, 'Proposal').locator(`[data-deal-id="${deal.id}"]`)).toBeVisible();
   await page.keyboard.press('Space');
-  await expect(page.getByRole('status').filter({ hasText: 'was dropped in Proposal' })).toBeAttached();
+  await expect(
+    page.getByRole('status').filter({ hasText: 'was dropped in Proposal' }),
+  ).toBeAttached();
   const response = await moved;
   expect(response.request().postDataJSON()).toMatchObject({ stage: 'proposal' });
   await expect(column(page, 'Proposal').locator(`[data-deal-id="${deal.id}"]`)).toBeVisible();
@@ -129,7 +158,32 @@ test('the keyboard moves a card: Space, arrows, Space', async ({ page, request }
   await expect(column(page, 'Proposal').locator(`[data-deal-id="${deal.id}"]`)).toBeVisible();
 });
 
-test('holding a card in the gap between two columns causes no errors', async ({ page, request }) => {
+test('Enter opens a card, and drops it while it is held', async ({ page, request }) => {
+  const api = new Api(request);
+  const { org } = await setup(page, api);
+  const deal = await api.deal(org.id, unique('Tow bar'), { stage: 'qualified' });
+  await page.goto('/pipeline');
+
+  await card(page, deal.id).focus();
+  await page.keyboard.press('Space');
+  await expect(card(page, deal.id)).toHaveAttribute('aria-pressed', 'true');
+  await page.keyboard.press('Enter');
+  await expect(
+    page.getByRole('status').filter({ hasText: 'was dropped in Qualified' }),
+  ).toBeAttached();
+  await expect(card(page, deal.id)).not.toHaveAttribute('aria-pressed', 'true');
+  await expect(page).toHaveURL(/\/pipeline$/);
+
+  await card(page, deal.id).focus();
+  await page.keyboard.press('Enter');
+  await expect(page).toHaveURL(new RegExp(`/deals/${deal.id}$`));
+  await expect(page.getByRole('heading', { name: deal.name })).toBeVisible();
+});
+
+test('holding a card in the gap between two columns causes no errors', async ({
+  page,
+  request,
+}) => {
   // Here the card overlaps both columns. Comparing the overlap used to move it back and
   // forth without end, until React stopped with "Maximum update depth exceeded".
   const api = new Api(request);
@@ -151,14 +205,19 @@ test('holding a card in the gap between two columns causes no errors', async ({ 
   }
 });
 
-test('"Add deal" in a column adds the deal at that stage, at the top', async ({ page, request }) => {
+test('"Add deal" in a column adds the deal at that stage, at the top', async ({
+  page,
+  request,
+}) => {
   const api = new Api(request);
   const { org } = await setup(page, api);
   const name = unique('Bike lockers');
   await page.goto('/pipeline');
   await page.getByRole('button', { name: 'Add deal to Negotiation' }).click();
   await expect(dialog(page).getByRole('combobox', { name: 'Stage' })).toHaveValue('Negotiation');
-  await expect(dialog(page).getByRole('textbox', { name: 'Probability of close' })).toHaveValue('70%');
+  await expect(dialog(page).getByRole('textbox', { name: 'Probability of close' })).toHaveValue(
+    '70%',
+  );
   await dialog(page).getByRole('textbox', { name: 'Name' }).fill(name);
   await choose(page, 'Organization', org.name);
   await dialog(page).getByRole('textbox', { name: 'Value' }).fill('23000');
@@ -167,13 +226,28 @@ test('"Add deal" in a column adds the deal at that stage, at the top', async ({ 
   await expect(column(page, 'Negotiation').locator('[data-deal-id]').first()).toContainText(name);
 });
 
-test('late cards show the badge, and Won and Lost show only the last 30 days', async ({ page, request }) => {
+test('late cards show the badge, and Won and Lost show only the last 30 days', async ({
+  page,
+  request,
+}) => {
   const api = new Api(request);
   const { org } = await setup(page, api);
-  const late = await api.deal(org.id, unique('Ranger radios'), { stage: 'qualified', close_date: isoDay(-2) });
-  const onTime = await api.deal(org.id, unique('Ranger radios'), { stage: 'qualified', close_date: isoDay(5) });
-  const recent = await api.deal(org.id, unique('Cabin booking'), { stage: 'won', close_date: isoDay(-10) });
-  const older = await api.deal(org.id, unique('Cabin booking'), { stage: 'won', close_date: isoDay(-45) });
+  const late = await api.deal(org.id, unique('Ranger radios'), {
+    stage: 'qualified',
+    close_date: isoDay(-2),
+  });
+  const onTime = await api.deal(org.id, unique('Ranger radios'), {
+    stage: 'qualified',
+    close_date: isoDay(5),
+  });
+  const recent = await api.deal(org.id, unique('Cabin booking'), {
+    stage: 'won',
+    close_date: isoDay(-10),
+  });
+  const older = await api.deal(org.id, unique('Cabin booking'), {
+    stage: 'won',
+    close_date: isoDay(-45),
+  });
 
   await page.goto('/pipeline');
   await expect(card(page, late.id).getByText('Late', { exact: true })).toBeVisible();
@@ -193,14 +267,24 @@ test.describe('a failed move', () => {
   test('puts the card back and says so', async ({ page, request }) => {
     const api = new Api(request);
     const { org } = await setup(page, api);
-    const deal = await api.deal(org.id, unique('Canoe storage'), { stage: 'qualified', value: 30000 });
-    await page.route('**/api/deals/*/move', (route) => route.fulfill({ status: 500, body: 'Internal Server Error' }));
+    const deal = await api.deal(org.id, unique('Canoe storage'), {
+      stage: 'qualified',
+      value: 30000,
+    });
+    await page.route('**/api/deals/*/move', (route) =>
+      route.fulfill({ status: 500, body: 'Internal Server Error' }),
+    );
     await page.goto('/pipeline');
     const proposalBefore = await columnValue(page, 'Proposal');
     const expectedBefore = await figure(page, 'expected');
 
     const moved = waitForMove(page, deal.id);
-    await drag(page, card(page, deal.id), column(page, 'Proposal').locator('[data-deal-id]').first(), 'top');
+    await drag(
+      page,
+      card(page, deal.id),
+      column(page, 'Proposal').locator('[data-deal-id]').first(),
+      'top',
+    );
     await moved;
     await expect(notification(page, 'Couldn’t move the deal. Try again.')).toBeVisible();
     await expect(column(page, 'Qualified').locator(`[data-deal-id="${deal.id}"]`)).toBeVisible();

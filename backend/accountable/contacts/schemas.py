@@ -1,17 +1,19 @@
-from typing import Literal
+from typing import Annotated, Literal
 
-from pydantic import BaseModel
+from pydantic import MISSING, BaseModel
 
 from accountable.fields import Name, OptionalEmail, UtcTimeOut, optional_text
 
 Status = Literal["lead", "qualified", "customer"]
+Phone = Annotated[str | None, optional_text(50)]
+JobTitle = Annotated[str | None, optional_text(200)]
 
 
 class ContactIn(BaseModel):
     name: Name
     email: OptionalEmail = None
-    phone: optional_text(50) = None
-    job_title: optional_text(200) = None
+    phone: Phone = None
+    job_title: JobTitle = None
     organization_id: int | None = None
     status: Status = "lead"
 
@@ -19,12 +21,13 @@ class ContactIn(BaseModel):
 class ContactUpdate(BaseModel):
     """Only the fields that are sent change."""
 
-    name: Name = None  # type: ignore[assignment]
+    # MISSING: a field that can't be empty may be left out, but not sent as null.
+    name: Name | MISSING = MISSING
     email: OptionalEmail = None
-    phone: optional_text(50) = None
-    job_title: optional_text(200) = None
+    phone: Phone = None
+    job_title: JobTitle = None
     organization_id: int | None = None
-    status: Status = None  # type: ignore[assignment]
+    status: Status | MISSING = MISSING
 
 
 class Contact(BaseModel):

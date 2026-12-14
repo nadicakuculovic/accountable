@@ -1,5 +1,16 @@
 import { test, expect } from './fixtures';
-import { Api, choose, column, dialog, notification, row, rows, search, sortBy, unique } from './helpers';
+import {
+  Api,
+  choose,
+  column,
+  dialog,
+  notification,
+  row,
+  rows,
+  search,
+  sortBy,
+  unique,
+} from './helpers';
 
 test('add, find, edit and keep an organization', async ({ page }) => {
   const name = unique('Quillon Works');
@@ -56,7 +67,10 @@ test('sort by name both ways and page forward', async ({ page, request }) => {
   expect(second[0] >= up[24]).toBe(true);
 });
 
-test("an organization's page shows its records, and deleting it keeps them", async ({ page, request }) => {
+test("an organization's page shows its records, and deleting it keeps them", async ({
+  page,
+  request,
+}) => {
   const api = new Api(request);
   const org = await api.organization(unique('Brindle Mills'), { industry: 'Manufacturing' });
   const ana = await api.contact(unique('Ana Ruiz'), { organization_id: org.id });
@@ -68,10 +82,14 @@ test("an organization's page shows its records, and deleting it keeps them", asy
   const contacts = page.getByRole('region', { name: 'Contacts' });
   await expect(contacts.getByRole('link', { name: ana.name })).toBeVisible();
   await expect(contacts.getByRole('link', { name: ben.name })).toBeVisible();
-  await expect(page.getByRole('region', { name: 'Deals' }).getByRole('link', { name: deal.name })).toBeVisible();
+  await expect(
+    page.getByRole('region', { name: 'Deals' }).getByRole('link', { name: deal.name }),
+  ).toBeVisible();
 
   await page.getByRole('button', { name: 'Delete', exact: true }).click();
-  await expect(dialog(page)).toContainText(`Delete ${org.name}? Its 2 contacts and 1 deal will stay, without an organization.`);
+  await expect(dialog(page)).toContainText(
+    `Delete ${org.name}? Its 2 contacts and 1 deal will stay, without an organization.`,
+  );
   await dialog(page).getByRole('button', { name: 'Delete' }).click();
   await expect(page).toHaveURL(/\/organizations$/);
 
@@ -98,5 +116,7 @@ test('the contact form can pick an organization by searching', async ({ page, re
   await dialog(page).getByRole('button', { name: 'Save' }).click();
   await expect(notification(page, 'Contact added')).toBeVisible();
   await page.goto(`/organizations/${org.id}`);
-  await expect(page.getByRole('region', { name: 'Contacts' }).getByRole('link', { name })).toBeVisible();
+  await expect(
+    page.getByRole('region', { name: 'Contacts' }).getByRole('link', { name }),
+  ).toBeVisible();
 });

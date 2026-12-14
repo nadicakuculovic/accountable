@@ -1,7 +1,6 @@
 from datetime import date, datetime
 
 import pytest
-
 from accountable.dashboard.service import month_starts
 
 
@@ -19,7 +18,11 @@ def test_month_starts():
     starts = month_starts(date(2026, 12, 11))
     assert starts[0] == date(2026, 1, 1) and starts[-1] == date(2026, 12, 1) and len(starts) == 12
     starts = month_starts(date(2027, 1, 31))
-    assert starts[0] == date(2026, 2, 1) and starts[-2] == date(2026, 12, 1) and starts[-1] == date(2027, 1, 1)
+    assert (
+        starts[0] == date(2026, 2, 1)
+        and starts[-2] == date(2026, 12, 1)
+        and starts[-1] == date(2027, 1, 1)
+    )
 
 
 def test_this_month_last_month_and_monthly(client, make):
@@ -114,8 +117,18 @@ def test_open_by_stage_and_open_kpis(client, make):
     data = dashboard(client)
     by_stage = {row["stage"]: row for row in data["open_by_stage"]}
     assert list(by_stage) == ["new", "qualified", "proposal", "negotiation"]
-    assert by_stage["new"] == {"stage": "new", "value": 11_010, "expected_revenue": 551, "count": 2}  # 550.5 rounds up
-    assert by_stage["qualified"] == {"stage": "qualified", "value": 0, "expected_revenue": 0, "count": 0}
+    assert by_stage["new"] == {
+        "stage": "new",
+        "value": 11_010,
+        "expected_revenue": 551,
+        "count": 2,
+    }  # 550.5 rounds up
+    assert by_stage["qualified"] == {
+        "stage": "qualified",
+        "value": 0,
+        "expected_revenue": 0,
+        "count": 0,
+    }
     assert by_stage["proposal"]["expected_revenue"] == 1_013
     kpis = data["kpis"]
     assert kpis["open_value"] == 13_035
@@ -124,7 +137,9 @@ def test_open_by_stage_and_open_kpis(client, make):
 
 
 def follow_up(make, contact_id, follow_up_date, **fields):
-    return make.activity(logged_on="contact", contact_id=contact_id, follow_up_date=follow_up_date, **fields)
+    return make.activity(
+        logged_on="contact", contact_id=contact_id, follow_up_date=follow_up_date, **fields
+    )
 
 
 def test_follow_up_windows_and_order(client, make):
@@ -151,8 +166,18 @@ def test_follow_up_windows_and_order(client, make):
 def test_recent_activity_ten_newest_none_in_the_future(client, make, fake_clock):
     contact = make.contact()
     for day in range(1, 13):
-        make.activity(logged_on="contact", contact_id=contact["id"], description=f"Day {day}", occurred_at=f"2026-11-{day:02d}T12:00:00Z")
-    make.activity(logged_on="contact", contact_id=contact["id"], description="Future", occurred_at="2026-12-25T12:00:00Z")
+        make.activity(
+            logged_on="contact",
+            contact_id=contact["id"],
+            description=f"Day {day}",
+            occurred_at=f"2026-11-{day:02d}T12:00:00Z",
+        )
+    make.activity(
+        logged_on="contact",
+        contact_id=contact["id"],
+        description="Future",
+        occurred_at="2026-12-25T12:00:00Z",
+    )
     deal = make.deal(stage="new", contact_id=contact["id"])
     client.patch(f"/api/deals/{deal['id']}", json={"stage": "qualified"})
     recent = dashboard(client)["recent_activity"]
@@ -163,7 +188,9 @@ def test_recent_activity_ten_newest_none_in_the_future(client, make, fake_clock)
 
 def test_winning_a_deal_today_changes_this_months_figures(client, make):
     contact = make.contact()
-    deal = make.deal(stage="negotiation", value=25_000, contact_id=contact["id"], close_date="2027-01-15")
+    deal = make.deal(
+        stage="negotiation", value=25_000, contact_id=contact["id"], close_date="2027-01-15"
+    )
     before = dashboard(client)["kpis"]
     client.patch(f"/api/deals/{deal['id']}", json={"stage": "won"})
     after = dashboard(client)["kpis"]

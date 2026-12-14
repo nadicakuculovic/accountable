@@ -36,7 +36,9 @@ export function StageControl({ deal }: { deal: Deal }) {
             onClick={() => move(stage.key)}
             style={current ? { background: stage.fill, color: stage.onFill } : undefined}
           >
-            {current ? null : <span className="dot" style={{ background: stage.fill }} aria-hidden />}
+            {current ? null : (
+              <span className="dot" style={{ background: stage.fill }} aria-hidden />
+            )}
             {stage.name}
           </button>
         );

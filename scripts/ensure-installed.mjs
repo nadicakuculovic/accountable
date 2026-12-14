@@ -26,7 +26,7 @@ if (existsSync(join(root, 'node_modules')) && stamp === currentHash()) {
   process.exit(0);
 }
 
-console.log('Installing the app\'s libraries. The first time takes a few minutes.');
+console.log("Installing the app's libraries. The first time takes a few minutes.");
 // One command string with a shell: Windows needs the shell to find npm.cmd,
 // and Node warns when separate arguments are passed with shell: true.
 const result = spawnSync('npm install --no-audit --no-fund', {

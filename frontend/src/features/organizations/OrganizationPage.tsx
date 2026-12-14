@@ -71,9 +71,16 @@ export function OrganizationPage() {
   const [addingDeal, setAddingDeal] = useState(false);
 
   if (!Number.isInteger(id) || isNotFound(query.error)) {
-    return <RecordMissing noun="organization" backTo="/organizations" backLabel="Back to organizations" />;
+    return (
+      <RecordMissing
+        noun="organization"
+        backTo="/organizations"
+        backLabel="Back to organizations"
+      />
+    );
   }
-  if (isUnreachable(query.error)) return <ServerUnreachable onRetry={() => query.refetch()} retrying={query.isFetching} />;
+  if (isUnreachable(query.error))
+    return <ServerUnreachable onRetry={() => query.refetch()} retrying={query.isFetching} />;
   const org = query.data;
   if (!org) return <PageHeader title=" " sub="Loading…" />;
   const ref = { id: org.id, name: org.name };
@@ -85,10 +92,18 @@ export function OrganizationPage() {
         sub={org.industry ?? 'Organization'}
         actions={
           <>
-            <Button variant="default" leftSection={<IconPencil size={16} />} onClick={() => setEditing(true)}>
+            <Button
+              variant="default"
+              leftSection={<IconPencil size={16} />}
+              onClick={() => setEditing(true)}
+            >
               Edit
             </Button>
-            <Button color="danger" leftSection={<IconTrash size={16} />} onClick={() => setDeleting(true)}>
+            <Button
+              color="danger"
+              leftSection={<IconTrash size={16} />}
+              onClick={() => setDeleting(true)}
+            >
               Delete
             </Button>
           </>
@@ -105,7 +120,9 @@ export function OrganizationPage() {
                 </a>
               ) : null}
             </Fact>
-            <Fact label="Notes">{org.notes ? <span className="notes">{org.notes}</span> : null}</Fact>
+            <Fact label="Notes">
+              {org.notes ? <span className="notes">{org.notes}</span> : null}
+            </Fact>
           </dl>
         </Section>
         <div className="record-main">
@@ -113,7 +130,11 @@ export function OrganizationPage() {
             title="Contacts"
             sub={`${org.contact_count} ${org.contact_count === 1 ? 'contact' : 'contacts'}`}
             action={
-              <Button size="sm" leftSection={<IconPlus size={16} stroke={2} />} onClick={() => setAddingContact(true)}>
+              <Button
+                size="sm"
+                leftSection={<IconPlus size={16} stroke={2} />}
+                onClick={() => setAddingContact(true)}
+              >
                 Add contact
               </Button>
             }
@@ -124,7 +145,11 @@ export function OrganizationPage() {
             title="Deals"
             sub={`${org.deal_count} ${org.deal_count === 1 ? 'deal' : 'deals'}`}
             action={
-              <Button size="sm" leftSection={<IconPlus size={16} stroke={2} />} onClick={() => setAddingDeal(true)}>
+              <Button
+                size="sm"
+                leftSection={<IconPlus size={16} stroke={2} />}
+                onClick={() => setAddingDeal(true)}
+              >
                 Add deal
               </Button>
             }
@@ -134,8 +159,16 @@ export function OrganizationPage() {
         </div>
       </div>
       <OrganizationForm opened={editing} onClose={() => setEditing(false)} organization={org} />
-      <ContactForm opened={addingContact} onClose={() => setAddingContact(false)} organization={ref} />
-      <DealForm opened={addingDeal} onClose={() => setAddingDeal(false)} defaults={{ organization: ref }} />
+      <ContactForm
+        opened={addingContact}
+        onClose={() => setAddingContact(false)}
+        organization={ref}
+      />
+      <DealForm
+        opened={addingDeal}
+        onClose={() => setAddingDeal(false)}
+        defaults={{ organization: ref }}
+      />
       <ConfirmDelete
         opened={deleting}
         onClose={() => setDeleting(false)}

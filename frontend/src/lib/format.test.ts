@@ -1,5 +1,19 @@
-import { describe, expect, it } from 'vitest';
-import { date, dateTime, followUpLabel, money, moneyShort, parseDate, percent, websiteHref } from './format';
+import { afterEach, describe, expect, it, vi } from 'vitest';
+import {
+  date,
+  dateTime,
+  followUpLabel,
+  money,
+  moneyShort,
+  parseDate,
+  percent,
+  todayString,
+  websiteHref,
+} from './format';
+
+afterEach(() => {
+  vi.useRealTimers();
+});
 
 describe('money', () => {
   it('shows whole dollars with the $', () => {
@@ -17,6 +31,12 @@ describe('money', () => {
     expect(moneyShort(2_500)).toBe('$2.5K');
     expect(moneyShort(0)).toBe('$0');
   });
+
+  it('keeps the minus sign in front of the $ on chart axes', () => {
+    expect(moneyShort(-120_000)).toBe('-$120K');
+    expect(moneyShort(-1_500_000)).toBe('-$1.5M');
+    expect(moneyShort(-40)).toBe('-$40');
+  });
 });
 
 describe('percent', () => {
@@ -31,12 +51,20 @@ describe('dates', () => {
     expect(date('2026-12-11')).toBe('Dec 11, 2026');
     expect(date('')).toBe('');
     expect(date(null)).toBe('');
+    expect(date(new Date(2026, 11, 11, 23, 30))).toBe('Dec 11, 2026');
   });
 
   it('shows a date and time in local time', () => {
     expect(dateTime(new Date(2026, 11, 11, 14, 30))).toBe('Dec 11, 2026, 2:30 PM');
     const utc = new Date(Date.UTC(2026, 11, 11, 14, 30));
     expect(dateTime(utc.toISOString())).toBe(dateTime(utc));
+    expect(dateTime(null)).toBe('');
+  });
+
+  it("gives today as the computer's local date", () => {
+    // Late in the evening, local time: the UTC date may already be tomorrow.
+    vi.useFakeTimers({ toFake: ['Date'], now: new Date(2026, 11, 11, 23, 30) });
+    expect(todayString()).toBe('2026-12-11');
   });
 
   it('reads date-only strings as local dates', () => {

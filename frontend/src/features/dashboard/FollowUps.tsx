@@ -28,7 +28,13 @@ function FollowUp({ activity, today }: { activity: Activity; today: string }) {
 
   return (
     <li className="fu">
-      <Checkbox aria-label={`Mark done: ${activity.description}`} title="Mark done" checked={checked} disabled={checked} onChange={markDone} />
+      <Checkbox
+        aria-label={`Mark done: ${activity.description}`}
+        title="Mark done"
+        checked={checked}
+        disabled={checked}
+        onChange={markDone}
+      />
       <div className="fu-main">
         <p className="fu-text">{activity.description}</p>
         {link.name ? (
@@ -66,7 +72,15 @@ function Group({ title, items, today }: { title: string; items: Activity[]; toda
 }
 
 /** Overdue, oldest first, and due in the next 7 days, soonest first. */
-export function FollowUps({ overdue, dueSoon, today }: { overdue: Activity[]; dueSoon: Activity[]; today: string }) {
+export function FollowUps({
+  overdue,
+  dueSoon,
+  today,
+}: {
+  overdue: Activity[];
+  dueSoon: Activity[];
+  today: string;
+}) {
   return (
     <>
       <Group title="Overdue" items={overdue} today={today} />

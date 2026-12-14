@@ -1,11 +1,10 @@
 import asyncio
 import json
 
-from fastapi.testclient import TestClient
-from sqlalchemy import func, select, text
-
 from accountable import db, tables
 from accountable.main import create_app
+from fastapi.testclient import TestClient
+from sqlalchemy import func, select, text
 
 
 def test_foreign_keys_and_wal_are_on(engine):
@@ -45,7 +44,11 @@ def test_an_existing_file_is_not_reseeded(client, make):
 
 def test_data_survives_a_new_engine_on_the_same_file(db_file, engine):
     with engine.begin() as conn:
-        conn.execute(tables.organizations.insert().values(name="Kept", created_at=func.now(), updated_at=func.now()))
+        conn.execute(
+            tables.organizations.insert().values(
+                name="Kept", created_at=func.now(), updated_at=func.now()
+            )
+        )
     engine.dispose()
     reopened = db.make_engine(db_file)
     with reopened.connect() as conn:
@@ -56,7 +59,10 @@ def test_data_survives_a_new_engine_on_the_same_file(db_file, engine):
 def test_a_failed_request_rolls_back(client, make):
     org = make.org()
     # A 422 raised after part of the change ran: nothing is kept.
-    response = client.patch(f"/api/deals/{make.deal(organization_id=org['id'])['id']}", json={"name": "Changed", "contact_id": 999})
+    response = client.patch(
+        f"/api/deals/{make.deal(organization_id=org['id'])['id']}",
+        json={"name": "Changed", "contact_id": 999},
+    )
     assert response.status_code == 422
     assert client.get("/api/deals", params={"q": "Changed"}).json()["total"] == 0
 
@@ -80,7 +86,9 @@ def test_a_write_is_committed_before_its_response_is_sent(client, engine):
             if message["type"] == "http.response.start":
                 # What any other request would see at this moment.
                 with engine.connect() as conn:
-                    count = conn.execute(select(func.count()).select_from(tables.organizations)).scalar_one()
+                    count = conn.execute(
+                        select(func.count()).select_from(tables.organizations)
+                    ).scalar_one()
                 seen_when_response_started.append((message["status"], count))
             elif not message.get("more_body"):
                 done.set()
@@ -95,7 +103,10 @@ def test_a_write_is_committed_before_its_response_is_sent(client, engine):
             "raw_path": b"/api/organizations",
             "query_string": b"",
             "root_path": "",
-            "headers": [(b"content-type", b"application/json"), (b"content-length", str(len(body)).encode())],
+            "headers": [
+                (b"content-type", b"application/json"),
+                (b"content-length", str(len(body)).encode()),
+            ],
             "client": ("127.0.0.1", 50000),
             "server": ("127.0.0.1", 8000),
         }

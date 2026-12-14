@@ -11,9 +11,13 @@ import { useUpdateActivity, type Activity, type TimelineScope } from './api';
 /** The record on the other side: the deal on a contact's timeline, the contact on a deal's. */
 function otherRecord(activity: Activity, scope: TimelineScope) {
   if (scope.kind === 'contact') {
-    return activity.deal_id ? { to: `/deals/${activity.deal_id}`, name: activity.deal_name ?? 'Deal' } : null;
+    return activity.deal_id
+      ? { to: `/deals/${activity.deal_id}`, name: activity.deal_name ?? 'Deal' }
+      : null;
   }
-  return activity.contact_id ? { to: `/contacts/${activity.contact_id}`, name: activity.contact_name ?? 'Contact' } : null;
+  return activity.contact_id
+    ? { to: `/contacts/${activity.contact_id}`, name: activity.contact_name ?? 'Contact' }
+    : null;
 }
 
 type Props = {
@@ -79,7 +83,11 @@ export function TimelineEntry({ activity, scope, today, onEdit, onDelete }: Prop
             <Menu.Item leftSection={<IconPencil size={15} />} onClick={() => onEdit(activity)}>
               Edit
             </Menu.Item>
-            <Menu.Item leftSection={<IconTrash size={15} />} color="danger" onClick={() => onDelete(activity)}>
+            <Menu.Item
+              leftSection={<IconTrash size={15} />}
+              color="danger"
+              onClick={() => onDelete(activity)}
+            >
               Delete
             </Menu.Item>
           </Menu.Dropdown>

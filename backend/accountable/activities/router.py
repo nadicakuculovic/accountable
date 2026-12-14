@@ -11,7 +11,9 @@ router = APIRouter(prefix="/api/activities", tags=["activities"])
 
 @router.get("", response_model=Page[Activity])
 def list_activities(
-    contact_id: int | None = None, deal_id: int | None = None, page: int = 1,
+    contact_id: int | None = None,
+    deal_id: int | None = None,
+    page: int = 1,
     conn: Connection = TRANSACTION,
 ):
     return service.timeline(conn, contact_id=contact_id, deal_id=deal_id, page=page)

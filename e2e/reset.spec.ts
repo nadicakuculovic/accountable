@@ -20,7 +20,9 @@ test('reset brings the sample data back while the app runs', async ({ page, requ
     env: { ...process.env, ACCOUNTABLE_DB_PATH: dbPath },
     encoding: 'utf-8',
   });
-  expect(output).toContain('to the sample data: 20 organizations, 60 contacts, 80 deals and 250 activities');
+  expect(output).toContain(
+    'to the sample data: 20 organizations, 60 contacts, 80 deals and 250 activities',
+  );
 
   await page.reload();
   await expect(page.getByText(`No organizations match “${name}”`)).toBeVisible();

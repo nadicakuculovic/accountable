@@ -13,7 +13,8 @@ export const keys = {
     all: ['contacts'] as const,
     list: (params: object) => ['contacts', 'list', params] as const,
     detail: (id: number) => ['contacts', 'detail', id] as const,
-    search: (q: string, organizationId?: number | null) => ['contacts', 'search', q, organizationId ?? null] as const,
+    search: (q: string, organizationId?: number | null) =>
+      ['contacts', 'search', q, organizationId ?? null] as const,
   },
   deals: {
     all: ['deals'] as const,
@@ -22,7 +23,8 @@ export const keys = {
   },
   activities: {
     all: ['activities'] as const,
-    timeline: (scope: { contactId?: number; dealId?: number }) => ['activities', 'timeline', scope] as const,
+    timeline: (scope: { contactId?: number; dealId?: number }) =>
+      ['activities', 'timeline', scope] as const,
   },
   pipeline: ['pipeline'] as const,
   dashboard: ['dashboard'] as const,

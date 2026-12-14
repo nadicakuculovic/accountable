@@ -3,7 +3,15 @@ from sqlalchemy import Connection
 
 from accountable.db import TRANSACTION
 from accountable.deals import board, service
-from accountable.deals.schemas import Deal, DealChanged, DealDetail, DealIn, DealUpdate, Move, Pipeline
+from accountable.deals.schemas import (
+    Deal,
+    DealChanged,
+    DealDetail,
+    DealIn,
+    DealUpdate,
+    Move,
+    Pipeline,
+)
 from accountable.listing import Page
 
 router = APIRouter(tags=["deals"])
@@ -11,13 +19,24 @@ router = APIRouter(tags=["deals"])
 
 @router.get("/api/deals", response_model=Page[Deal])
 def list_deals(
-    q: str = "", sort: str = "name", order: str = "asc", page: int = 1, page_size: int = 25,
-    organization_id: int | None = None, contact_id: int | None = None,
+    q: str = "",
+    sort: str = "name",
+    order: str = "asc",
+    page: int = 1,
+    page_size: int = 25,
+    organization_id: int | None = None,
+    contact_id: int | None = None,
     conn: Connection = TRANSACTION,
 ):
     return service.list_(
-        conn, q=q, sort=sort, order=order, page=page, page_size=page_size,
-        organization_id=organization_id, contact_id=contact_id,
+        conn,
+        q=q,
+        sort=sort,
+        order=order,
+        page=page,
+        page_size=page_size,
+        organization_id=organization_id,
+        contact_id=contact_id,
     )
 
 

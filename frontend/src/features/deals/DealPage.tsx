@@ -30,7 +30,8 @@ export function DealPage() {
   if (!Number.isInteger(id) || isNotFound(query.error)) {
     return <RecordMissing noun="deal" backTo="/deals" backLabel="Back to deals" />;
   }
-  if (isUnreachable(query.error)) return <ServerUnreachable onRetry={() => query.refetch()} retrying={query.isFetching} />;
+  if (isUnreachable(query.error))
+    return <ServerUnreachable onRetry={() => query.refetch()} retrying={query.isFetching} />;
   const deal = query.data;
   if (!deal) return <PageHeader title=" " sub="Loading…" />;
 
@@ -48,16 +49,28 @@ export function DealPage() {
         }
         sub={
           <span className="sub-links">
-            {deal.organization_id ? <Link to={`/organizations/${deal.organization_id}`}>{deal.organization_name}</Link> : null}
-            {deal.contact_id ? <Link to={`/contacts/${deal.contact_id}`}>{deal.contact_name}</Link> : null}
+            {deal.organization_id ? (
+              <Link to={`/organizations/${deal.organization_id}`}>{deal.organization_name}</Link>
+            ) : null}
+            {deal.contact_id ? (
+              <Link to={`/contacts/${deal.contact_id}`}>{deal.contact_name}</Link>
+            ) : null}
           </span>
         }
         actions={
           <>
-            <Button variant="default" leftSection={<IconPencil size={16} />} onClick={() => setEditing(true)}>
+            <Button
+              variant="default"
+              leftSection={<IconPencil size={16} />}
+              onClick={() => setEditing(true)}
+            >
               Edit
             </Button>
-            <Button color="danger" leftSection={<IconTrash size={16} />} onClick={() => setDeleting(true)}>
+            <Button
+              color="danger"
+              leftSection={<IconTrash size={16} />}
+              onClick={() => setDeleting(true)}
+            >
               Delete
             </Button>
           </>
@@ -70,10 +83,14 @@ export function DealPage() {
         <Section title="Details">
           <dl className="facts">
             <Fact label="Organization">
-              {deal.organization_id ? <Link to={`/organizations/${deal.organization_id}`}>{deal.organization_name}</Link> : null}
+              {deal.organization_id ? (
+                <Link to={`/organizations/${deal.organization_id}`}>{deal.organization_name}</Link>
+              ) : null}
             </Fact>
             <Fact label="Main contact">
-              {deal.contact_id ? <Link to={`/contacts/${deal.contact_id}`}>{deal.contact_name}</Link> : null}
+              {deal.contact_id ? (
+                <Link to={`/contacts/${deal.contact_id}`}>{deal.contact_name}</Link>
+              ) : null}
             </Fact>
             <Fact label="Stage">
               <StageBadge value={deal.stage} />
@@ -95,7 +112,9 @@ export function DealPage() {
             scope={{
               kind: 'deal',
               dealId: deal.id,
-              mainContact: deal.contact_id ? { id: deal.contact_id, name: deal.contact_name ?? '' } : null,
+              mainContact: deal.contact_id
+                ? { id: deal.contact_id, name: deal.contact_name ?? '' }
+                : null,
             }}
           />
         </div>

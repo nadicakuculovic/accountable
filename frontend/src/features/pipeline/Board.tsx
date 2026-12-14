@@ -5,6 +5,7 @@ import {
   DndContext,
   DragOverlay,
   getFirstCollision,
+  KeyboardCode,
   KeyboardSensor,
   MeasuringStrategy,
   PointerSensor,
@@ -23,7 +24,15 @@ import { arrayMove, sortableKeyboardCoordinates } from '@dnd-kit/sortable';
 import { stage as stageInfo, type StageKey } from '../../lib/stages';
 import { useMoveDeal } from './api';
 import { BoardColumn, isColumnId, stageOfColumnId } from './BoardColumn';
-import { arrangement, moveFor, place, stageOf, type Arrangement, type Card, type Pipeline } from './boardState';
+import {
+  arrangement,
+  moveFor,
+  place,
+  stageOf,
+  type Arrangement,
+  type Card,
+  type Pipeline,
+} from './boardState';
 import { DealCard } from './DealCard';
 import './board.css';
 
@@ -33,6 +42,13 @@ type Drag = {
   base: Pipeline;
   /** The card being dragged, or null after a drop while the board catches up. */
   activeId: number | null;
+};
+
+// dnd-kit picks a card up on Enter too, but here Enter opens the deal. Enter still drops it.
+const KEYBOARD_CODES = {
+  start: [KeyboardCode.Space],
+  cancel: [KeyboardCode.Esc],
+  end: [KeyboardCode.Space, KeyboardCode.Enter, KeyboardCode.Tab],
 };
 
 const INSTRUCTIONS =
@@ -49,8 +65,12 @@ export function Board({ board, onAdd }: { board: Pipeline; onAdd: (stage: StageK
   if (drag && drag.activeId === null && board !== drag.base) setDrag(null);
 
   const items = drag?.items ?? arrangement(board);
-  const cards = useMemo(() => new Map(board.columns.flatMap((column) => column.cards).map((card) => [card.id, card])), [board]);
-  const activeCard = drag?.activeId ? cards.get(drag.activeId) : undefined;
+  const activeId = drag?.activeId ?? null;
+  const cards = useMemo(
+    () => new Map(board.columns.flatMap((column) => column.cards).map((card) => [card.id, card])),
+    [board],
+  );
+  const activeCard = activeId ? cards.get(activeId) : undefined;
 
   const containerOf = (id: UniqueIdentifier, from: Arrangement): StageKey | null =>
     isColumnId(id) ? stageOfColumnId(id) : stageOf(from, Number(id));
@@ -58,7 +78,10 @@ export function Board({ board, onAdd }: { board: Pipeline; onAdd: (stage: StageK
   const sensors = useSensors(
     // A click still opens the card: a drag starts only after 5 px.
     useSensor(PointerSensor, { activationConstraint: { distance: 5 } }),
-    useSensor(KeyboardSensor, { coordinateGetter: sortableKeyboardCoordinates }),
+    useSensor(KeyboardSensor, {
+      coordinateGetter: sortableKeyboardCoordinates,
+      keyboardCodes: KEYBOARD_CODES,
+    }),
   );
 
   useEffect(() => {
@@ -93,10 +116,10 @@ export function Board({ board, onAdd }: { board: Pipeline; onAdd: (stage: StageK
         return [{ id: overId }];
       }
       // Moving to a new column shifts the layout; stay on the card until it settles.
-      if (movedToNewColumn.current && drag?.activeId) lastOverId.current = drag.activeId;
+      if (movedToNewColumn.current && activeId) lastOverId.current = activeId;
       return lastOverId.current ? [{ id: lastOverId.current }] : [];
     },
-    [items, drag?.activeId],
+    [items, activeId],
   );
 
   const onDragStart = ({ active }: DragStartEvent) => {
@@ -151,14 +174,21 @@ export function Board({ board, onAdd }: { board: Pipeline; onAdd: (stage: StageK
   const where = (id: UniqueIdentifier) => {
     const stage = containerOf(id, items);
     if (!stage) return 'the board';
-    return isColumnId(id) ? `the ${stageInfo(stage).name} column` : `${name(id)}, in ${stageInfo(stage).name}`;
+    return isColumnId(id)
+      ? `the ${stageInfo(stage).name} column`
+      : `${name(id)}, in ${stageInfo(stage).name}`;
   };
   const announcements: Announcements = {
     onDragStart: ({ active }) => `Picked up ${name(active.id)}.`,
-    onDragOver: ({ active, over }) => (over ? `${name(active.id)} is over ${where(over.id)}.` : `${name(active.id)} is not over a column.`),
+    onDragOver: ({ active, over }) =>
+      over
+        ? `${name(active.id)} is over ${where(over.id)}.`
+        : `${name(active.id)} is not over a column.`,
     onDragEnd: ({ active, over }) => {
       const stage = over ? containerOf(over.id, items) : null;
-      return stage ? `${name(active.id)} was dropped in ${stageInfo(stage).name}.` : `${name(active.id)} was put back.`;
+      return stage
+        ? `${name(active.id)} was dropped in ${stageInfo(stage).name}.`
+        : `${name(active.id)} was put back.`;
     },
     onDragCancel: ({ active }) => `Moving ${name(active.id)} was cancelled.`,
   };
@@ -179,7 +209,9 @@ export function Board({ board, onAdd }: { board: Pipeline; onAdd: (stage: StageK
           <BoardColumn
             key={column.stage}
             column={column}
-            cards={(items[column.stage] ?? []).map((id) => cards.get(id)).filter((card): card is Card => card !== undefined)}
+            cards={(items[column.stage] ?? [])
+              .map((id) => cards.get(id))
+              .filter((card): card is Card => card !== undefined)}
             onAdd={onAdd}
             onOpen={(id) => navigate(`/deals/${id}`)}
           />

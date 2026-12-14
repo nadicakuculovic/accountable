@@ -2,7 +2,18 @@
 
 from datetime import date
 
-from sqlalchemy import ColumnElement, Connection, and_, case, delete, func, insert, literal, select, update
+from sqlalchemy import (
+    ColumnElement,
+    Connection,
+    and_,
+    case,
+    delete,
+    func,
+    insert,
+    literal,
+    select,
+    update,
+)
 
 from accountable import clock, listing, stages
 from accountable.activities import service as activities_service
@@ -71,7 +82,9 @@ def get(conn: Connection, deal_id: int) -> dict:
         raise NotFound("Deal")
     deal = _row(row)
     deal["logged_activity_count"] = conn.scalar(
-        select(func.count()).where(activities.c.logged_on == "deal", activities.c.deal_id == deal_id)
+        select(func.count()).where(
+            activities.c.logged_on == "deal", activities.c.deal_id == deal_id
+        )
     )
     return deal
 
@@ -106,7 +119,8 @@ def create(conn: Connection, data: dict) -> dict:
         close_date = clock.today()
     now = clock.now()
     new_id = conn.execute(
-        insert(deals).values(
+        insert(deals)
+        .values(
             name=data["name"],
             organization_id=data["organization_id"],
             contact_id=data.get("contact_id"),
@@ -119,8 +133,11 @@ def create(conn: Connection, data: dict) -> dict:
             created_at=now,
             updated_at=now,
         )
-    ).inserted_primary_key[0]
-    new_customer = contacts_service.make_customer(conn, data.get("contact_id")) if stage == "won" else None
+        .returning(deals.c.id)
+    ).scalar_one()
+    new_customer = (
+        contacts_service.make_customer(conn, data.get("contact_id")) if stage == "won" else None
+    )
     return {**get(conn, new_id), "new_customer": new_customer}
 
 
@@ -142,7 +159,9 @@ def change_stage(
     values: dict = {
         # 2. The probability given, or else the stage's usual one.
         "stage": new_stage,
-        "probability": probability if probability is not None else stages.USUAL_PROBABILITY[new_stage],
+        "probability": probability
+        if probability is not None
+        else stages.USUAL_PROBABILITY[new_stage],
         # 4. Raise furthest_stage. Lost never raises it.
         "furthest_stage": stages.furthest(current["furthest_stage"], new_stage),
         # 7. The top of its new column.
@@ -163,7 +182,11 @@ def change_stage(
 
 def update_(conn: Connection, deal_id: int, changes: dict) -> dict:
     current = get(conn, deal_id)
-    if "organization_id" in changes and changes["organization_id"] is None and current["organization_id"] is not None:
+    if (
+        "organization_id" in changes
+        and changes["organization_id"] is None
+        and current["organization_id"] is not None
+    ):
         raise Invalid("organization_id", "Choose an organization")
     _check_links(conn, changes)
     new_stage = changes.pop("stage", None)
@@ -171,10 +194,14 @@ def update_(conn: Connection, deal_id: int, changes: dict) -> dict:
     probability = changes.pop("probability", None) if stage_changes else None
     # The other fields first, so the stage-change entry links to the new main contact.
     if changes:
-        conn.execute(update(deals).where(deals.c.id == deal_id).values(**changes, updated_at=clock.now()))
+        conn.execute(
+            update(deals).where(deals.c.id == deal_id).values(**changes, updated_at=clock.now())
+        )
     new_customer = None
     if stage_changes:
-        new_customer = change_stage(conn, deal_id, new_stage, probability=probability, close_date=changes.get("close_date"))
+        new_customer = change_stage(
+            conn, deal_id, new_stage, probability=probability, close_date=changes.get("close_date")
+        )
     return {**get(conn, deal_id), "new_customer": new_customer}
 
 
@@ -199,8 +226,13 @@ def list_(
     if found is not None:
         query = query.where(found)
     result = listing.fetch_page(
-        conn, query, sort_expression=SORT_KEYS[sort], order=order,
-        id_column=deals.c.id, page=page, page_size=page_size,
+        conn,
+        query,
+        sort_expression=SORT_KEYS[sort],
+        order=order,
+        id_column=deals.c.id,
+        page=page,
+        page_size=page_size,
     )
     result["items"] = [_row(item) for item in result["items"]]
     return result
@@ -210,5 +242,7 @@ def delete_(conn: Connection, deal_id: int) -> None:
     """Activities logged on the deal go, stage changes included. Activities logged on a
     contact and tied to the deal stay, untied by the SET NULL foreign key."""
     get(conn, deal_id)
-    conn.execute(delete(activities).where(activities.c.logged_on == "deal", activities.c.deal_id == deal_id))
+    conn.execute(
+        delete(activities).where(activities.c.logged_on == "deal", activities.c.deal_id == deal_id)
+    )
     conn.execute(delete(deals).where(deals.c.id == deal_id))

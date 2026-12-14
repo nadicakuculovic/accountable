@@ -11,7 +11,11 @@ router = APIRouter(prefix="/api/organizations", tags=["organizations"])
 
 @router.get("", response_model=Page[Organization])
 def list_organizations(
-    q: str = "", sort: str = "name", order: str = "asc", page: int = 1, page_size: int = 25,
+    q: str = "",
+    sort: str = "name",
+    order: str = "asc",
+    page: int = 1,
+    page_size: int = 25,
     conn: Connection = TRANSACTION,
 ):
     return service.list_(conn, q=q, sort=sort, order=order, page=page, page_size=page_size)
@@ -33,7 +37,9 @@ def get_organization(organization_id: int, conn: Connection = TRANSACTION):
 
 
 @router.patch("/{organization_id}", response_model=Organization)
-def update_organization(organization_id: int, body: OrganizationUpdate, conn: Connection = TRANSACTION):
+def update_organization(
+    organization_id: int, body: OrganizationUpdate, conn: Connection = TRANSACTION
+):
     return service.update_(conn, organization_id, body.model_dump(exclude_unset=True))
 
 

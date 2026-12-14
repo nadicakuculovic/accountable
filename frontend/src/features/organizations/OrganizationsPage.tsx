@@ -22,7 +22,12 @@ export function OrganizationsPage() {
 
   const columns: DataColumn<Organization>[] = useMemo(
     () => [
-      { id: 'name', header: 'Name', sortKey: 'name', cell: (org) => <Link to={`/organizations/${org.id}`}>{org.name}</Link> },
+      {
+        id: 'name',
+        header: 'Name',
+        sortKey: 'name',
+        cell: (org) => <Link to={`/organizations/${org.id}`}>{org.name}</Link>,
+      },
       { id: 'industry', header: 'Industry', sortKey: 'industry', cell: (org) => org.industry },
       {
         id: 'website',
@@ -35,8 +40,20 @@ export function OrganizationsPage() {
             </a>
           ) : null,
       },
-      { id: 'contacts', header: 'Contacts', sortKey: 'contact_count', align: 'right', cell: (org) => <span className="num">{org.contact_count}</span> },
-      { id: 'deals', header: 'Deals', sortKey: 'deal_count', align: 'right', cell: (org) => <span className="num">{org.deal_count}</span> },
+      {
+        id: 'contacts',
+        header: 'Contacts',
+        sortKey: 'contact_count',
+        align: 'right',
+        cell: (org) => <span className="num">{org.contact_count}</span>,
+      },
+      {
+        id: 'deals',
+        header: 'Deals',
+        sortKey: 'deal_count',
+        align: 'right',
+        cell: (org) => <span className="num">{org.deal_count}</span>,
+      },
     ],
     [],
   );
@@ -69,7 +86,11 @@ export function OrganizationsPage() {
         addLabel="Add organization"
       />
       <OrganizationForm opened={adding} onClose={() => setAdding(false)} />
-      <OrganizationForm opened={editing !== null} onClose={() => setEditing(null)} organization={editing} />
+      <OrganizationForm
+        opened={editing !== null}
+        onClose={() => setEditing(null)}
+        organization={editing}
+      />
       <ConfirmDelete
         opened={deleting !== null}
         onClose={() => setDeleting(null)}

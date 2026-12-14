@@ -14,8 +14,10 @@ Each change has a folder, `docs/changes/<branch name>/`, with its `intent.md` an
 
 Update `docs/STATUS.md` when you finish a piece of work
 
-## Testing
+## Testing and checks
 
-- `npm test` runs every test: the backend unit tests (pytest), the frontend unit tests (Vitest) and the end-to-end tests (Playwright with Chrome). It runs all three even if one fails, and exits with an error if any test fails.
-- Run `npm test` before calling a piece of work finished, and fix failures until it passes. If only md files are changed, do not run tests.
+- `npm test` runs every test: the backend unit tests (pytest), the frontend unit tests (Vitest) and the end-to-end tests (Playwright with Chrome). It runs all three even if one fails, and exits with an error if any test fails or if unit test coverage is below 80%.
+- `npm run check` runs every check, then `npm test`: Prettier and ESLint for the frontend, ruff format and ruff check for the backend, a complexity limit of 15 per function, tsc and ty for types, and gitleaks for secrets. It runs them all even if one fails, and exits with an error if any fails. `npm run check:quick` is the same without the end-to-end tests, and `npm run format` fixes the formatting.
+- Run `npm run check` before calling a piece of work finished, and fix what it finds until it passes. If only md files are changed, do not run it.
+- Fix the code, not the rules: no `eslint-disable`, `noqa` or `type: ignore` comments, no coverage-ignore comments, and no config changes that loosen a check. If a rule doesn't suit the project, ask the user first.
 - A test marked `.only` makes the run fail, since it would skip the others.

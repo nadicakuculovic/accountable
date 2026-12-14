@@ -1,24 +1,37 @@
 :root {
-  --midnight: #073B4C;
-  --sea-mist: #CDD8DB;
-  --page: #F0F4F5;
-  --white: #FFFFFF;
-  --grid: #E3EAEC;
-  --line: #E3EAEC;
+  --midnight: #073b4c;
+  --sea-mist: #cdd8db;
+  --page: #f0f4f5;
+  --white: #ffffff;
+  --grid: #e3eaec;
+  --line: #e3eaec;
 
-  --sea-green: #06D6A0;  --sea-green-ink: #057A5C;  --sea-green-tint: #E1FAF4;
-  --marigold: #FFC145;   --marigold-ink: #8A5A00;   --marigold-tint: #FFF8E9;
-  --coral: #F78C6B;      --coral-ink: #A65A3C;      --coral-tint: #FEF1ED;
-  --cerulean: #118AB2;   --cerulean-ink: #0B6F90;   --cerulean-tint: #E2F1F6;
-  --raspberry: #EF476F;  --raspberry-ink: #BE2A52;  --raspberry-tint: #FDE9EE;
-  --slate: #5A7882;      --slate-ink: #4F6E78;      --slate-tint: #EBEFF0;
+  --sea-green: #06d6a0;
+  --sea-green-ink: #057a5c;
+  --sea-green-tint: #e1faf4;
+  --marigold: #ffc145;
+  --marigold-ink: #8a5a00;
+  --marigold-tint: #fff8e9;
+  --coral: #f78c6b;
+  --coral-ink: #a65a3c;
+  --coral-tint: #fef1ed;
+  --cerulean: #118ab2;
+  --cerulean-ink: #0b6f90;
+  --cerulean-tint: #e2f1f6;
+  --raspberry: #ef476f;
+  --raspberry-ink: #be2a52;
+  --raspberry-tint: #fde9ee;
+  --slate: #5a7882;
+  --slate-ink: #4f6e78;
+  --slate-tint: #ebeff0;
 
   --sans: 'Instrument Sans', system-ui, sans-serif;
   --serif: 'Instrument Serif', Georgia, serif;
   --mono: 'JetBrains Mono', ui-monospace, monospace;
 }
 
-html, body {
+html,
+body {
   margin: 0;
   background: var(--page);
   color: var(--midnight);
@@ -32,10 +45,20 @@ body {
   line-height: 1.45;
 }
 
-h1, h2, h3, p { margin: 0; }
+h1,
+h2,
+h3,
+p {
+  margin: 0;
+}
 
-a { color: var(--cerulean-ink); text-decoration: none; }
-a:hover { text-decoration: underline; }
+a {
+  color: var(--cerulean-ink);
+  text-decoration: none;
+}
+a:hover {
+  text-decoration: underline;
+}
 
 :focus-visible {
   outline: 2px solid var(--cerulean);
@@ -56,16 +79,23 @@ a:hover { text-decoration: underline; }
   --input-bd-focus: var(--mantine-color-gray-4);
 }
 /* A segmented control draws its ring on the label beside the focused input. */
-.mantine-SegmentedControl-input[data-focus-ring]:focus:focus-visible + .mantine-SegmentedControl-label {
+.mantine-SegmentedControl-input[data-focus-ring]:focus:focus-visible
+  + .mantine-SegmentedControl-label {
   --segmented-control-outline: 2px solid var(--cerulean);
 }
 
 /* Buttons as in the Signal mockup: the same 16px on both sides with an icon, and 8px between icon and label. */
-.mantine-Button-root[data-with-left-section] { padding-inline-start: var(--button-padding-x); }
-.mantine-Button-section[data-position='left'] { margin-inline-end: 8px; }
+.mantine-Button-root[data-with-left-section] {
+  padding-inline-start: var(--button-padding-x);
+}
+.mantine-Button-section[data-position='left'] {
+  margin-inline-end: 8px;
+}
 
 /* An empty checkbox has a Slate edge, as in the mockup. Mantine's light gray is only 1.5:1 on white. */
-.mantine-Checkbox-input:not(:checked) { border-color: var(--slate); }
+.mantine-Checkbox-input:not(:checked) {
+  border-color: var(--slate);
+}
 
 .num {
   font-family: var(--mono);
@@ -73,8 +103,13 @@ a:hover { text-decoration: underline; }
   letter-spacing: -0.02em;
 }
 
-.muted { color: var(--slate-ink); }
-.serif { font-family: var(--serif); font-weight: 400; }
+.muted {
+  color: var(--slate-ink);
+}
+.serif {
+  font-family: var(--serif);
+  font-weight: 400;
+}
 
 .panel {
   background: var(--white);
@@ -114,8 +149,16 @@ a:hover { text-decoration: underline; }
 }
 
 @media (prefers-reduced-motion: reduce) {
-  * { transition: none !important; animation: none !important; }
+  * {
+    transition: none !important;
+    animation: none !important;
+  }
 }
 
 /* The icon for an activity, on timelines and the dashboard. */
-.activity-icon { display: inline-grid; place-items: center; flex: none; border-radius: 10px; }
+.activity-icon {
+  display: inline-grid;
+  place-items: center;
+  flex: none;
+  border-radius: 10px;
+}

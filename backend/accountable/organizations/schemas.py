@@ -1,22 +1,29 @@
-from pydantic import BaseModel
+from typing import Annotated
+
+from pydantic import MISSING, BaseModel
 
 from accountable.fields import Name, UtcTimeOut, optional_text
+
+Website = Annotated[str | None, optional_text(500)]
+Industry = Annotated[str | None, optional_text(100)]
+Notes = Annotated[str | None, optional_text(5000)]
 
 
 class OrganizationIn(BaseModel):
     name: Name
-    website: optional_text(500) = None
-    industry: optional_text(100) = None
-    notes: optional_text(5000) = None
+    website: Website = None
+    industry: Industry = None
+    notes: Notes = None
 
 
 class OrganizationUpdate(BaseModel):
     """Only the fields that are sent change."""
 
-    name: Name = None  # type: ignore[assignment]
-    website: optional_text(500) = None
-    industry: optional_text(100) = None
-    notes: optional_text(5000) = None
+    # MISSING: the name can't be empty, so it may be left out, but not sent as null.
+    name: Name | MISSING = MISSING
+    website: Website = None
+    industry: Industry = None
+    notes: Notes = None
 
 
 class Organization(BaseModel):

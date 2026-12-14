@@ -1,11 +1,11 @@
 from datetime import date
-from typing import Literal
+from typing import Annotated, Literal
 
-from pydantic import BaseModel
+from pydantic import MISSING, BaseModel
 
 from accountable.fields import UtcTimeIn, UtcTimeOut, required_text
 
-Description = required_text(5000, "Enter a description")
+Description = Annotated[str, required_text(5000, "Enter a description")]
 LoggedType = Literal["note", "call", "email"]
 
 
@@ -22,11 +22,12 @@ class ActivityIn(BaseModel):
 class ActivityUpdate(BaseModel):
     """Only the fields that are sent change. The record it was logged on can't change."""
 
-    type: LoggedType = None  # type: ignore[assignment]
-    description: Description = None  # type: ignore[assignment]
-    occurred_at: UtcTimeIn = None  # type: ignore[assignment]
+    # MISSING: a field that can't be empty may be left out, but not sent as null.
+    type: LoggedType | MISSING = MISSING
+    description: Description | MISSING = MISSING
+    occurred_at: UtcTimeIn | MISSING = MISSING
     follow_up_date: date | None = None
-    done: bool = None  # type: ignore[assignment]
+    done: bool | MISSING = MISSING
     deal_id: int | None = None
 
 

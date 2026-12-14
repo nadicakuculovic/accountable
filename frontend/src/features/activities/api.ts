@@ -51,14 +51,20 @@ const BASE = '/api/activities';
 
 export const listTimeline = (scope: TimelineScope, page: number) =>
   api<Page<Activity>>(BASE, {
-    params: scope.kind === 'contact' ? { contact_id: scope.contactId, page } : { deal_id: scope.dealId, page },
+    params:
+      scope.kind === 'contact'
+        ? { contact_id: scope.contactId, page }
+        : { deal_id: scope.dealId, page },
   });
 export const logActivity = (body: ActivityInput) => api<Activity>(BASE, { method: 'POST', body });
-export const updateActivity = (id: number, body: ActivityUpdate) => api<Activity>(`${BASE}/${id}`, { method: 'PATCH', body });
+export const updateActivity = (id: number, body: ActivityUpdate) =>
+  api<Activity>(`${BASE}/${id}`, { method: 'PATCH', body });
 export const deleteActivity = (id: number) => api<void>(`${BASE}/${id}`, { method: 'DELETE' });
 
 function timelineKey(scope: TimelineScope) {
-  return keys.activities.timeline(scope.kind === 'contact' ? { contactId: scope.contactId } : { dealId: scope.dealId });
+  return keys.activities.timeline(
+    scope.kind === 'contact' ? { contactId: scope.contactId } : { dealId: scope.dealId },
+  );
 }
 
 /** A timeline, newest first, 50 entries at a time. */
@@ -67,7 +73,8 @@ export function useTimeline(scope: TimelineScope) {
     queryKey: timelineKey(scope),
     queryFn: ({ pageParam }) => listTimeline(scope, pageParam),
     initialPageParam: 1,
-    getNextPageParam: (last) => (last.page * last.page_size < last.total ? last.page + 1 : undefined),
+    getNextPageParam: (last) =>
+      last.page * last.page_size < last.total ? last.page + 1 : undefined,
   });
 }
 

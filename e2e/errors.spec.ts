@@ -17,24 +17,34 @@ test("a deal that doesn't exist says so, with a link back", async ({ page }) => 
   await expect(page.getByRole('heading', { name: 'Deals', level: 1 })).toBeVisible();
 });
 
-test('when the server is out of reach, the message and Retry appear, and Retry recovers', async ({ page }) => {
+test('when the server is out of reach, the message and Retry appear, and Retry recovers', async ({
+  page,
+}) => {
   await page.route(API, (route) => route.abort('connectionrefused'));
   await page.goto('/organizations');
-  await expect(page.getByText("Can't reach the Accountable server. Check that it's running, then try again.")).toBeVisible();
+  await expect(
+    page.getByText("Can't reach the Accountable server. Check that it's running, then try again."),
+  ).toBeVisible();
   const retry = page.getByRole('button', { name: 'Retry' });
   await retry.click();
-  await expect(page.getByText("Can't reach the Accountable server.", { exact: false })).toBeVisible();
+  await expect(
+    page.getByText("Can't reach the Accountable server.", { exact: false }),
+  ).toBeVisible();
 
   await page.unroute(API);
   await retry.click();
   await expect(page.locator('table tbody tr').first()).toBeVisible();
-  await expect(page.getByText("Can't reach the Accountable server.", { exact: false })).toHaveCount(0);
+  await expect(page.getByText("Can't reach the Accountable server.", { exact: false })).toHaveCount(
+    0,
+  );
 });
 
 test('the dashboard says so too, and recovers', async ({ page }) => {
   await page.route(API, (route) => route.abort('connectionrefused'));
   await page.goto('/');
-  await expect(page.getByText("Can't reach the Accountable server.", { exact: false })).toBeVisible();
+  await expect(
+    page.getByText("Can't reach the Accountable server.", { exact: false }),
+  ).toBeVisible();
   await page.unroute(API);
   await page.getByRole('button', { name: 'Retry' }).click();
   await expect(page.locator('[data-kpi="revenue"]')).toBeVisible();

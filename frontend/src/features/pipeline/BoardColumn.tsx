@@ -30,7 +30,13 @@ export function BoardColumn({ column, cards, onAdd, onOpen }: Props) {
     <section className="board-col" aria-label={info.name}>
       <div className="col-block" style={{ background: info.fill, color: info.onFill }}>
         <h2 className="col-name">{info.name}</h2>
-        <button type="button" className="col-add" aria-label={`Add deal to ${info.name}`} title="Add deal" onClick={() => onAdd(column.stage)}>
+        <button
+          type="button"
+          className="col-add"
+          aria-label={`Add deal to ${info.name}`}
+          title="Add deal"
+          onClick={() => onAdd(column.stage)}
+        >
           <IconPlus size={18} stroke={2.25} />
         </button>
       </div>
@@ -42,9 +48,15 @@ export function BoardColumn({ column, cards, onAdd, onOpen }: Props) {
         <div>
           Expected <span className="num">{money(column.expected_revenue)}</span>
         </div>
-        <div>{info.open ? `Usual probability ${info.probability}%` : 'Closed in the last 30 days'}</div>
+        <div>
+          {info.open ? `Usual probability ${info.probability}%` : 'Closed in the last 30 days'}
+        </div>
       </div>
-      <SortableContext id={column.stage} items={cards.map((card) => card.id)} strategy={verticalListSortingStrategy}>
+      <SortableContext
+        id={column.stage}
+        items={cards.map((card) => card.id)}
+        strategy={verticalListSortingStrategy}
+      >
         <div ref={setNodeRef} className="cards" data-stage={column.stage}>
           {cards.map((card) => (
             <SortableDealCard key={card.id} card={card} onOpen={onOpen} />

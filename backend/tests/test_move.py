@@ -4,7 +4,9 @@ def column_ids(client, stage: str) -> list[int]:
 
 
 def move(client, deal_id: int, stage: str, before: int | None):
-    return client.post(f"/api/deals/{deal_id}/move", json={"stage": stage, "before_deal_id": before})
+    return client.post(
+        f"/api/deals/{deal_id}/move", json={"stage": stage, "before_deal_id": before}
+    )
 
 
 def entries(client, deal_id: int) -> list[dict]:
@@ -37,7 +39,9 @@ def test_within_a_column_changes_only_the_order(client, make):
 
 def test_across_columns_applies_every_stage_rule(client, make):
     contact = make.contact(status="lead")
-    deal = make.deal(stage="negotiation", contact_id=contact["id"], probability=80, close_date="2027-01-01")
+    deal = make.deal(
+        stage="negotiation", contact_id=contact["id"], probability=80, close_date="2027-01-01"
+    )
     x, y = make_column(make, "won", 2)
 
     response = move(client, deal["id"], "won", y["id"])

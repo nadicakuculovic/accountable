@@ -5,7 +5,11 @@ import { useDeals } from './api';
 import { CloseDate } from './DealsPage';
 
 /** The deals of an organization or a main contact, for their pages. */
-export function DealList({ filter }: { filter: { organization_id: number } | { contact_id: number } }) {
+export function DealList({
+  filter,
+}: {
+  filter: { organization_id: number } | { contact_id: number };
+}) {
   const params = { ...filter, sort: 'close_date', order: 'desc', page_size: 100 };
   const query = useDeals(params);
   const deals = query.data?.items ?? [];

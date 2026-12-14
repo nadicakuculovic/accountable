@@ -21,12 +21,17 @@ export function DealCard({ card, overlay = false }: { card: Card; overlay?: bool
 
 /** A card that can be dragged, or opened with a click or Enter. */
 export function SortableDealCard({ card, onOpen }: { card: Card; onOpen: (id: number) => void }) {
-  const { attributes, listeners, setNodeRef, transform, transition, isDragging } = useSortable({ id: card.id });
+  const { attributes, listeners, setNodeRef, transform, transition, isDragging } = useSortable({
+    id: card.id,
+  });
   const onKeyDown = (event: KeyboardEvent<HTMLDivElement>) => {
     listeners?.onKeyDown?.(event);
-    if (event.key === 'Enter' && !event.defaultPrevented) onOpen(card.id);
+    // While the card is held, Enter drops it. dnd-kit hears the key after this handler does.
+    if (event.key === 'Enter' && !isDragging) onOpen(card.id);
   };
   return (
+    // A <button> can't hold the card's paragraphs, so this div acts as one, reachable with Tab.
+    // dnd-kit's attributes add the pressed state and the drag instructions.
     <div
       ref={setNodeRef}
       className={`card-slot${isDragging ? ' is-dragging' : ''}`}
@@ -34,6 +39,8 @@ export function SortableDealCard({ card, onOpen }: { card: Card; onOpen: (id: nu
       data-deal-id={card.id}
       {...attributes}
       {...listeners}
+      role="button"
+      tabIndex={0}
       onKeyDown={onKeyDown}
       onClick={() => onOpen(card.id)}
     >

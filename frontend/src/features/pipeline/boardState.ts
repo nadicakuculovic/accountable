@@ -51,7 +51,9 @@ export function openTotals(columns: readonly Column[]): Totals {
 }
 
 export function arrangement(board: Pipeline): Arrangement {
-  return Object.fromEntries(board.columns.map((column) => [column.stage, column.cards.map((card) => card.id)]));
+  return Object.fromEntries(
+    board.columns.map((column) => [column.stage, column.cards.map((card) => card.id)]),
+  );
 }
 
 export function stageOf(items: Arrangement, dealId: number): StageKey | null {
@@ -62,7 +64,12 @@ export function stageOf(items: Arrangement, dealId: number): StageKey | null {
 }
 
 /** Puts a card at `index` in a column, taking it out of wherever it was. */
-export function place(items: Arrangement, dealId: number, stage: StageKey, index: number): Arrangement {
+export function place(
+  items: Arrangement,
+  dealId: number,
+  stage: StageKey,
+  index: number,
+): Arrangement {
   const next: Arrangement = {};
   for (const [key, ids] of Object.entries(items) as [StageKey, number[]][]) {
     next[key] = ids.filter((id) => id !== dealId);
@@ -114,7 +121,8 @@ export function applyMove(board: Pipeline, move: Move): Pipeline {
     if (column.stage !== from.stage && column.stage !== move.stage) return column;
     let cards = column.cards.filter((c) => c.id !== move.dealId);
     if (column.stage === move.stage) {
-      const found = move.beforeDealId === null ? -1 : cards.findIndex((c) => c.id === move.beforeDealId);
+      const found =
+        move.beforeDealId === null ? -1 : cards.findIndex((c) => c.id === move.beforeDealId);
       const at = found < 0 ? cards.length : found;
       cards = [...cards.slice(0, at), card, ...cards.slice(at)];
     }

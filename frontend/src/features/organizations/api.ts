@@ -24,9 +24,11 @@ export type OrganizationInput = {
 
 const BASE = '/api/organizations';
 
-export const listOrganizations = (params: Record<string, string | number>) => api<Page<Organization>>(BASE, { params });
+export const listOrganizations = (params: Record<string, string | number>) =>
+  api<Page<Organization>>(BASE, { params });
 export const getOrganization = (id: number) => api<Organization>(`${BASE}/${id}`);
-export const createOrganization = (body: OrganizationInput) => api<Organization>(BASE, { method: 'POST', body });
+export const createOrganization = (body: OrganizationInput) =>
+  api<Organization>(BASE, { method: 'POST', body });
 export const updateOrganization = (id: number, body: Partial<OrganizationInput>) =>
   api<Organization>(`${BASE}/${id}`, { method: 'PATCH', body });
 export const deleteOrganization = (id: number) => api<void>(`${BASE}/${id}`, { method: 'DELETE' });
@@ -34,16 +36,26 @@ export const listIndustries = () => api<string[]>(`${BASE}/industries`);
 
 export async function searchOrganizations(q: string): Promise<OptionGroup[]> {
   const page = await listOrganizations({ q, page_size: 25 });
-  return [{ group: '', items: page.items.map((org) => ({ value: String(org.id), label: org.name })) }];
+  return [
+    { group: '', items: page.items.map((org) => ({ value: String(org.id), label: org.name })) },
+  ];
 }
 
 export function useOrganizations(params: Record<string, string | number>) {
-  return useQuery({ queryKey: keys.organizations.list(params), queryFn: () => listOrganizations(params), placeholderData: keepPreviousData });
+  return useQuery({
+    queryKey: keys.organizations.list(params),
+    queryFn: () => listOrganizations(params),
+    placeholderData: keepPreviousData,
+  });
 }
 
 /** Turn it off (enabled false) just before deleting the record, so nothing refetches it. */
 export function useOrganization(id: number, enabled = true) {
-  return useQuery({ queryKey: keys.organizations.detail(id), queryFn: () => getOrganization(id), enabled: enabled && Number.isInteger(id) });
+  return useQuery({
+    queryKey: keys.organizations.detail(id),
+    queryFn: () => getOrganization(id),
+    enabled: enabled && Number.isInteger(id),
+  });
 }
 
 export function useIndustries(enabled = true) {

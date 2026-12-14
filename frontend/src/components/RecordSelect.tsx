@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from 'react';
+import { useMemo, useState } from 'react';
 import { Select, type ComboboxData } from '@mantine/core';
 import { useDebouncedValue } from '@mantine/hooks';
 import { keepPreviousData, useQuery } from '@tanstack/react-query';
@@ -38,11 +38,12 @@ export function RecordSelect({
 }: Props) {
   const [searchValue, setSearchValue] = useState(valueLabel ?? '');
   const [focused, setFocused] = useState(false);
+  const [shownLabel, setShownLabel] = useState(valueLabel);
   // When the form sets the value itself, show the new record's name.
-  useEffect(() => {
+  if (valueLabel !== shownLabel) {
+    setShownLabel(valueLabel);
     if (!focused) setSearchValue(valueLabel ?? '');
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [valueLabel]);
+  }
   // While the field shows the chosen record's name, search for everything.
   const typed = focused && searchValue !== (valueLabel ?? '') ? searchValue : '';
   const [q] = useDebouncedValue(typed, 250);
@@ -57,7 +58,10 @@ export function RecordSelect({
   const data: ComboboxData = useMemo(() => {
     const groups = (results.data ?? []).filter((group) => group.items.length > 0);
     const seen = new Set(groups.flatMap((group) => group.items.map((item) => item.value)));
-    const chosen = value != null && valueLabel && !seen.has(String(value)) ? [{ value: String(value), label: valueLabel }] : [];
+    const chosen =
+      value != null && valueLabel && !seen.has(String(value))
+        ? [{ value: String(value), label: valueLabel }]
+        : [];
     if (groups.length === 1 && !groups[0].group) return [...chosen, ...groups[0].items];
     return chosen.length ? [{ group: 'Chosen', items: chosen }, ...groups] : groups;
   }, [results.data, value, valueLabel]);

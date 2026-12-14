@@ -13,14 +13,35 @@
     "seed": "uv run python -m accountable.seed",
     "pretest": "node scripts/ensure-installed.mjs",
     "test": "concurrently --max-processes 1 --success all --timings -n api,web,e2e \"npm:test:api\" \"npm:test:web\" \"npm:test:e2e\"",
-    "test:api": "uv run pytest",
+    "test:api": "uv run pytest --cov",
     "test:web": "npm run test --workspace frontend",
-    "test:e2e": "playwright test -c e2e/playwright.config.ts"
+    "test:e2e": "playwright test -c e2e/playwright.config.ts",
+    "precheck": "node scripts/ensure-installed.mjs",
+    "check": "concurrently --max-processes 1 --success all --timings -n static,test \"npm:check:static\" \"npm:test\"",
+    "precheck:quick": "node scripts/ensure-installed.mjs",
+    "check:quick": "concurrently --max-processes 1 --success all --timings -n static,api,web \"npm:check:static\" \"npm:test:api\" \"npm:test:web\"",
+    "check:static": "concurrently --max-processes 1 --success all --timings -n prettier,eslint,tsc,ruff-format,ruff-check,ty,gitleaks \"npm:format:check:web\" \"npm:lint:web\" \"npm:typecheck:web\" \"npm:format:check:api\" \"npm:lint:api\" \"npm:typecheck:api\" \"npm:secrets\"",
+    "format:check:web": "prettier --check .",
+    "lint:web": "eslint --max-warnings 0 .",
+    "typecheck:web": "npm run typecheck --workspace frontend && npm exec --workspace frontend -- tsc --noEmit -p ../e2e",
+    "format:check:api": "uv run ruff format --check",
+    "lint:api": "uv run ruff check",
+    "typecheck:api": "uv run ty check",
+    "secrets": "node scripts/gitleaks.mjs",
+    "format": "prettier --write . && uv run ruff format"
   },
   "devDependencies": {
+    "@eslint/js": "^10.0.1",
     "@playwright/test": "^1.66.0",
     "@types/node": "^26.6.12",
     "concurrently": "^10.1.0",
+    "eslint": "^10.17.0",
+    "eslint-config-prettier": "^10.2.0",
+    "eslint-plugin-jsx-a11y-x": "^0.2.1",
+    "eslint-plugin-react-hooks": "^7.1.1",
+    "globals": "^17.15.0",
+    "prettier": "^3.10.3",
+    "typescript-eslint": "^8.75.0",
     "wait-on": "^9.5.1"
   }
 }

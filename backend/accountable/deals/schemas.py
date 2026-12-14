@@ -1,14 +1,14 @@
 from datetime import date
-from typing import Literal
+from typing import Annotated, Literal
 
-from pydantic import BaseModel
+from pydantic import MISSING, BaseModel
 
 from accountable.contacts.schemas import ContactRef
 from accountable.fields import Name, UtcTimeOut, whole_number
 
 Stage = Literal["new", "qualified", "proposal", "negotiation", "won", "lost"]
-Value = whole_number(0, 1_000_000_000, "Enter a value from $0 to $1,000,000,000")
-Probability = whole_number(0, 100, "Enter a probability from 0% to 100%")
+Value = Annotated[int, whole_number(0, 1_000_000_000, "Enter a value from $0 to $1,000,000,000")]
+Probability = Annotated[int, whole_number(0, 100, "Enter a probability from 0% to 100%")]
 
 
 class DealIn(BaseModel):
@@ -24,12 +24,13 @@ class DealIn(BaseModel):
 class DealUpdate(BaseModel):
     """Only the fields that are sent change."""
 
-    name: Name = None  # type: ignore[assignment]
+    # MISSING: a field that can't be empty may be left out, but not sent as null.
+    name: Name | MISSING = MISSING
     organization_id: int | None = None
     contact_id: int | None = None
-    stage: Stage = None  # type: ignore[assignment]
-    value: Value = None  # type: ignore[assignment]
-    probability: Probability = None  # type: ignore[assignment]
+    stage: Stage | MISSING = MISSING
+    value: Value | MISSING = MISSING
+    probability: Probability | MISSING = MISSING
     close_date: date | None = None
 
 

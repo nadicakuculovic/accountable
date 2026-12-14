@@ -29,10 +29,13 @@ export function ContactPage() {
   if (!Number.isInteger(id) || isNotFound(query.error)) {
     return <RecordMissing noun="contact" backTo="/contacts" backLabel="Back to contacts" />;
   }
-  if (isUnreachable(query.error)) return <ServerUnreachable onRetry={() => query.refetch()} retrying={query.isFetching} />;
+  if (isUnreachable(query.error))
+    return <ServerUnreachable onRetry={() => query.refetch()} retrying={query.isFetching} />;
   const contact = query.data;
   if (!contact) return <PageHeader title=" " sub="Loading…" />;
-  const organization = contact.organization_id ? { id: contact.organization_id, name: contact.organization_name ?? '' } : null;
+  const organization = contact.organization_id
+    ? { id: contact.organization_id, name: contact.organization_name ?? '' }
+    : null;
 
   return (
     <>
@@ -48,15 +51,25 @@ export function ContactPage() {
         sub={
           <span className="sub-links">
             {contact.job_title ? <span>{contact.job_title}</span> : null}
-            {organization ? <Link to={`/organizations/${organization.id}`}>{organization.name}</Link> : null}
+            {organization ? (
+              <Link to={`/organizations/${organization.id}`}>{organization.name}</Link>
+            ) : null}
           </span>
         }
         actions={
           <>
-            <Button variant="default" leftSection={<IconPencil size={16} />} onClick={() => setEditing(true)}>
+            <Button
+              variant="default"
+              leftSection={<IconPencil size={16} />}
+              onClick={() => setEditing(true)}
+            >
               Edit
             </Button>
-            <Button color="danger" leftSection={<IconTrash size={16} />} onClick={() => setDeleting(true)}>
+            <Button
+              color="danger"
+              leftSection={<IconTrash size={16} />}
+              onClick={() => setDeleting(true)}
+            >
               Delete
             </Button>
           </>
@@ -69,10 +82,14 @@ export function ContactPage() {
               <StatusBadge value={contact.status} />
             </Fact>
             <Fact label="Organization">
-              {organization ? <Link to={`/organizations/${organization.id}`}>{organization.name}</Link> : null}
+              {organization ? (
+                <Link to={`/organizations/${organization.id}`}>{organization.name}</Link>
+              ) : null}
             </Fact>
             <Fact label="Job title">{contact.job_title}</Fact>
-            <Fact label="Email">{contact.email ? <a href={`mailto:${contact.email}`}>{contact.email}</a> : null}</Fact>
+            <Fact label="Email">
+              {contact.email ? <a href={`mailto:${contact.email}`}>{contact.email}</a> : null}
+            </Fact>
             <Fact label="Phone">{contact.phone}</Fact>
           </dl>
         </Section>
@@ -81,7 +98,11 @@ export function ContactPage() {
             title="Deals"
             sub="Deals where this contact is the main contact"
             action={
-              <Button size="sm" leftSection={<IconPlus size={16} stroke={2} />} onClick={() => setAddingDeal(true)}>
+              <Button
+                size="sm"
+                leftSection={<IconPlus size={16} stroke={2} />}
+                onClick={() => setAddingDeal(true)}
+              >
                 Add deal
               </Button>
             }

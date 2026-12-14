@@ -37,7 +37,11 @@ export function PipelineStrip({ parts, slim = false }: { parts: StripPart[]; sli
                 />
               }
             >
-              <div className="pstrip-seg" data-stage={part.stage} style={{ flexGrow: part.value, background: info.fill }} />
+              <div
+                className="pstrip-seg"
+                data-stage={part.stage}
+                style={{ flexGrow: part.value, background: info.fill }}
+              />
             </Tooltip>
           );
         })}

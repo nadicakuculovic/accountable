@@ -13,7 +13,13 @@ export function activityTypeName(activity: Pick<Activity, 'type'>): string {
 }
 
 /** Notes, calls and emails on a neutral tint; stage changes on the new stage's tint. */
-export function ActivityIcon({ activity, size = 32 }: { activity: Pick<Activity, 'type' | 'to_stage'>; size?: number }) {
+export function ActivityIcon({
+  activity,
+  size = 32,
+}: {
+  activity: Pick<Activity, 'type' | 'to_stage'>;
+  size?: number;
+}) {
   const isStage = activity.type === 'stage_change';
   const Icon = isStage ? IconArrowRight : LOGGED[activity.type as keyof typeof LOGGED].Icon;
   const to = isStage ? stageInfo(activity.to_stage ?? 'new') : null;

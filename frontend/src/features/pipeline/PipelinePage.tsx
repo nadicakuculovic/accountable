@@ -33,15 +33,21 @@ export function PipelinePage() {
               <>
                 <div className="bfig">
                   <small>Open deals</small>
-                  <span className="num" data-figure="count">{board.open.count}</span>
+                  <span className="num" data-figure="count">
+                    {board.open.count}
+                  </span>
                 </div>
                 <div className="bfig">
                   <small>Total value</small>
-                  <span className="num" data-figure="value">{money(board.open.value)}</span>
+                  <span className="num" data-figure="value">
+                    {money(board.open.value)}
+                  </span>
                 </div>
                 <div className="bfig">
                   <small>Expected revenue</small>
-                  <span className="num" data-figure="expected">{money(board.open.expected_revenue)}</span>
+                  <span className="num" data-figure="expected">
+                    {money(board.open.expected_revenue)}
+                  </span>
                 </div>
               </>
             ) : null}
@@ -60,7 +66,12 @@ export function PipelinePage() {
               slim
               parts={board.columns
                 .filter((column) => isOpen(column.stage))
-                .map((column) => ({ stage: column.stage, value: column.value, count: column.count, expected_revenue: column.expected_revenue }))}
+                .map((column) => ({
+                  stage: column.stage,
+                  value: column.value,
+                  count: column.count,
+                  expected_revenue: column.expected_revenue,
+                }))}
             />
           </section>
           <Board board={board} onAdd={add} />

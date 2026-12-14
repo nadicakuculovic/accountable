@@ -11,7 +11,17 @@ export function Fact({ label, children }: { label: string; children: ReactNode }
 }
 
 /** A white panel with a heading and an optional action, such as "Add deal". */
-export function Section({ title, sub, action, children }: { title: string; sub?: ReactNode; action?: ReactNode; children: ReactNode }) {
+export function Section({
+  title,
+  sub,
+  action,
+  children,
+}: {
+  title: string;
+  sub?: ReactNode;
+  action?: ReactNode;
+  children: ReactNode;
+}) {
   return (
     <section className="panel section" aria-label={title}>
       <div className="section-head">

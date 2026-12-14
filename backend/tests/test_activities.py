@@ -54,15 +54,25 @@ def test_tied_to_one_of_their_deals_only(client, make):
     assert tied["deal_name"] == their_deal["name"]
     assert ids(timeline(client, deal_id=their_deal["id"])) == [tied["id"]]
     assert ids(timeline(client, contact_id=contact["id"])) == [tied["id"]]
-    body = {"logged_on": "contact", "contact_id": contact["id"], "deal_id": other_deal["id"], "type": "note", "description": "x"}
-    assert field_errors(client.post("/api/activities", json=body)) == {"deal_id": "Choose one of this contact's deals"}
+    body = {
+        "logged_on": "contact",
+        "contact_id": contact["id"],
+        "deal_id": other_deal["id"],
+        "type": "note",
+        "description": "x",
+    }
+    assert field_errors(client.post("/api/activities", json=body)) == {
+        "deal_id": "Choose one of this contact's deals"
+    }
 
 
 def test_log_on_a_deal_copies_its_main_contact(client, make):
     first = make.contact()
     second = make.contact()
     deal = make.deal(contact_id=first["id"])
-    early = make.activity(logged_on="deal", deal_id=deal["id"], contact_id=second["id"])  # contact_id is ignored
+    early = make.activity(
+        logged_on="deal", deal_id=deal["id"], contact_id=second["id"]
+    )  # contact_id is ignored
     assert early["contact_id"] == first["id"]
     client.patch(f"/api/deals/{deal['id']}", json={"contact_id": second["id"]})
     late = make.activity(logged_on="deal", deal_id=deal["id"])
@@ -98,7 +108,12 @@ def test_newest_first_with_ties_newest_created_first(client, make, fake_clock):
     fake_clock.advance(seconds=1)
     tie_b = make.activity(**base, occurred_at="2026-12-05T09:00:00Z")
     new = make.activity(**base, occurred_at="2026-12-09T09:00:00Z")
-    assert ids(timeline(client, contact_id=contact["id"])) == [new["id"], tie_b["id"], tie_a["id"], old["id"]]
+    assert ids(timeline(client, contact_id=contact["id"])) == [
+        new["id"],
+        tie_b["id"],
+        tie_a["id"],
+        old["id"],
+    ]
 
 
 def test_fifty_a_page(client, make, fake_clock):
@@ -124,7 +139,12 @@ def test_edit_keeps_the_record_it_was_logged_on(client, make):
     on_contact = make.activity(logged_on="contact", contact_id=contact["id"])
     edited = client.patch(
         f"/api/activities/{on_contact['id']}",
-        json={"type": "email", "description": "Sent the quote", "deal_id": deal["id"], "follow_up_date": "2026-12-20"},
+        json={
+            "type": "email",
+            "description": "Sent the quote",
+            "deal_id": deal["id"],
+            "follow_up_date": "2026-12-20",
+        },
     ).json()
     assert edited["type"] == "email"
     assert edited["description"] == "Sent the quote"
@@ -136,15 +156,22 @@ def test_edit_keeps_the_record_it_was_logged_on(client, make):
 
     on_deal = make.activity(logged_on="deal", deal_id=deal["id"])
     other = make.deal(contact_id=contact["id"])
-    assert field_errors(client.patch(f"/api/activities/{on_deal['id']}", json={"deal_id": other["id"]}))["deal_id"]
-    assert client.patch(f"/api/activities/{on_deal['id']}", json={"deal_id": deal["id"]}).status_code == 200
+    assert field_errors(
+        client.patch(f"/api/activities/{on_deal['id']}", json={"deal_id": other["id"]})
+    )["deal_id"]
+    assert (
+        client.patch(f"/api/activities/{on_deal['id']}", json={"deal_id": deal["id"]}).status_code
+        == 200
+    )
 
 
 def test_stage_entries_cannot_be_edited_or_deleted(client, make):
     deal = make.deal(stage="new")
     client.patch(f"/api/deals/{deal['id']}", json={"stage": "proposal"})
     [entry] = timeline(client, deal_id=deal["id"])
-    assert client.patch(f"/api/activities/{entry['id']}", json={"description": "x"}).status_code == 409
+    assert (
+        client.patch(f"/api/activities/{entry['id']}", json={"description": "x"}).status_code == 409
+    )
     assert client.patch(f"/api/activities/{entry['id']}", json={"done": True}).status_code == 409
     response = client.delete(f"/api/activities/{entry['id']}")
     assert response.status_code == 409
@@ -152,9 +179,17 @@ def test_stage_entries_cannot_be_edited_or_deleted(client, make):
 
 
 def test_done_and_not_done(client, make):
-    activity = make.activity(logged_on="contact", contact_id=make.contact()["id"], follow_up_date="2026-12-12")
-    assert client.patch(f"/api/activities/{activity['id']}", json={"done": True}).json()["done"] is True
-    assert client.patch(f"/api/activities/{activity['id']}", json={"done": False}).json()["done"] is False
+    activity = make.activity(
+        logged_on="contact", contact_id=make.contact()["id"], follow_up_date="2026-12-12"
+    )
+    assert (
+        client.patch(f"/api/activities/{activity['id']}", json={"done": True}).json()["done"]
+        is True
+    )
+    assert (
+        client.patch(f"/api/activities/{activity['id']}", json={"done": False}).json()["done"]
+        is False
+    )
 
 
 def test_delete(client, make):
@@ -175,19 +210,38 @@ def test_delete(client, make):
 )
 def test_required_description_and_type(client, make, change, field):
     contact = make.contact()
-    body = {"logged_on": "contact", "contact_id": contact["id"], "type": "note", "description": "x", **change}
+    body = {
+        "logged_on": "contact",
+        "contact_id": contact["id"],
+        "type": "note",
+        "description": "x",
+        **change,
+    }
     assert field in field_errors(client.post("/api/activities", json=body))
 
 
 def test_description_message(client, make):
-    body = {"logged_on": "contact", "contact_id": make.contact()["id"], "type": "note", "description": ""}
-    assert field_errors(client.post("/api/activities", json=body)) == {"description": "Enter a description"}
+    body = {
+        "logged_on": "contact",
+        "contact_id": make.contact()["id"],
+        "type": "note",
+        "description": "",
+    }
+    assert field_errors(client.post("/api/activities", json=body)) == {
+        "description": "Enter a description"
+    }
 
 
 def test_logged_on_record_must_exist(client):
-    assert field_errors(client.post("/api/activities", json={"logged_on": "contact", "contact_id": 9, "type": "note", "description": "x"})) == {
-        "contact_id": "Choose a contact"
-    }
-    assert field_errors(client.post("/api/activities", json={"logged_on": "deal", "deal_id": 9, "type": "note", "description": "x"})) == {
-        "deal_id": "Choose a deal"
-    }
+    assert field_errors(
+        client.post(
+            "/api/activities",
+            json={"logged_on": "contact", "contact_id": 9, "type": "note", "description": "x"},
+        )
+    ) == {"contact_id": "Choose a contact"}
+    assert field_errors(
+        client.post(
+            "/api/activities",
+            json={"logged_on": "deal", "deal_id": 9, "type": "note", "description": "x"},
+        )
+    ) == {"deal_id": "Choose a deal"}

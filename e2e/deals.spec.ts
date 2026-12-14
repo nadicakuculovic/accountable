@@ -1,9 +1,26 @@
 import { test, expect } from './fixtures';
-import { Api, choose, column, dialog, isoDay, notification, pick, row, search, sortBy, timeline, todayText, unique } from './helpers';
+import {
+  Api,
+  choose,
+  column,
+  dialog,
+  isoDay,
+  notification,
+  pick,
+  row,
+  search,
+  sortBy,
+  timeline,
+  todayText,
+  unique,
+} from './helpers';
 
 const RANK = ['New', 'Qualified', 'Proposal', 'Negotiation', 'Won', 'Lost'];
 
-test('the deal form needs an organization and sets the probability from the stage', async ({ page, request }) => {
+test('the deal form needs an organization and sets the probability from the stage', async ({
+  page,
+  request,
+}) => {
   const org = await new Api(request).organization(unique('Marlow Freight'));
   const name = unique('Yard cameras');
   await page.goto('/deals');
@@ -27,11 +44,20 @@ test('the deal form needs an organization and sets the probability from the stag
   await expect(row(page, name)).toContainText('$19,200');
 });
 
-test('a late deal shows the Late badge, and the table sorts by stage and by value', async ({ page, request }) => {
+test('a late deal shows the Late badge, and the table sorts by stage and by value', async ({
+  page,
+  request,
+}) => {
   const api = new Api(request);
   const org = await api.organization(unique('Pellow Foods'));
-  const late = await api.deal(org.id, unique('Cold room monitors'), { stage: 'qualified', close_date: isoDay(-3) });
-  const onTime = await api.deal(org.id, unique('Cold room monitors'), { stage: 'qualified', close_date: isoDay(3) });
+  const late = await api.deal(org.id, unique('Cold room monitors'), {
+    stage: 'qualified',
+    close_date: isoDay(-3),
+  });
+  const onTime = await api.deal(org.id, unique('Cold room monitors'), {
+    stage: 'qualified',
+    close_date: isoDay(3),
+  });
 
   await page.goto('/deals');
   await search(page, 'deals', org.name);
@@ -44,7 +70,8 @@ test('a late deal shows the Late badge, and the table sorts by stage and by valu
   expect(stages).not.toContain(-1);
   expect(stages).toEqual([...stages].sort((a, b) => a - b));
 
-  const values = async () => (await column(page, 5)).map((text) => Number(text.replace(/[$,]/g, '')));
+  const values = async () =>
+    (await column(page, 5)).map((text) => Number(text.replace(/[$,]/g, '')));
   await sortBy(page, 'Value', 'ascending');
   const up = await values();
   expect(up).toEqual([...up].sort((a, b) => a - b));
@@ -71,33 +98,61 @@ test('edit and delete a deal', async ({ page, request }) => {
   await expect(row(page, deal.name)).toContainText('$25,000');
 
   await page.getByRole('button', { name: `Delete ${deal.name}` }).click();
-  await expect(dialog(page)).toContainText(`Delete ${deal.name}? The 3 activities logged on this deal will be deleted.`);
+  await expect(dialog(page)).toContainText(
+    `Delete ${deal.name}? The 3 activities logged on this deal will be deleted.`,
+  );
   await dialog(page).getByRole('button', { name: 'Delete' }).click();
   await expect(page.getByText(`No deals match “${deal.name}”`)).toBeVisible();
 });
 
-test("the stage control moves a deal, and winning sets today's close date and makes the contact a customer", async ({ page, request }) => {
+test("the stage control moves a deal, and winning sets today's close date and makes the contact a customer", async ({
+  page,
+  request,
+}) => {
   const api = new Api(request);
   const org = await api.organization(unique('Hollin Rail'));
-  const contact = await api.contact(unique('Sana Iqbal'), { organization_id: org.id, status: 'lead' });
-  const deal = await api.deal(org.id, unique('Depot scanners'), { contact_id: contact.id, stage: 'proposal' });
+  const contact = await api.contact(unique('Sana Iqbal'), {
+    organization_id: org.id,
+    status: 'lead',
+  });
+  const deal = await api.deal(org.id, unique('Depot scanners'), {
+    contact_id: contact.id,
+    stage: 'proposal',
+  });
 
   await page.goto(`/deals/${deal.id}`);
   const control = page.getByRole('group', { name: 'Stage' });
-  await expect(control.getByRole('button', { name: 'Proposal' })).toHaveAttribute('aria-pressed', 'true');
+  await expect(control.getByRole('button', { name: 'Proposal' })).toHaveAttribute(
+    'aria-pressed',
+    'true',
+  );
 
   await control.getByRole('button', { name: 'Negotiation' }).click();
-  await expect(control.getByRole('button', { name: 'Negotiation' })).toHaveAttribute('aria-pressed', 'true');
+  await expect(control.getByRole('button', { name: 'Negotiation' })).toHaveAttribute(
+    'aria-pressed',
+    'true',
+  );
   await expect(notification(page, 'Moved to Negotiation')).toBeVisible();
-  await expect(timeline(page).getByRole('listitem').first()).toContainText('Moved from Proposal to Negotiation');
+  await expect(timeline(page).getByRole('listitem').first()).toContainText(
+    'Moved from Proposal to Negotiation',
+  );
 
   await control.getByRole('button', { name: 'Won' }).click();
-  await expect(control.getByRole('button', { name: 'Won' })).toHaveAttribute('aria-pressed', 'true');
+  await expect(control.getByRole('button', { name: 'Won' })).toHaveAttribute(
+    'aria-pressed',
+    'true',
+  );
   await expect(notification(page, `${contact.name} is now a customer.`)).toBeVisible();
   const details = page.getByRole('region', { name: 'Details' });
-  await expect(details.locator('.fact').filter({ hasText: 'Close date' })).toContainText(todayText());
-  await expect(details.locator('.fact').filter({ hasText: 'Probability of close' })).toContainText('100%');
+  await expect(details.locator('.fact').filter({ hasText: 'Close date' })).toContainText(
+    todayText(),
+  );
+  await expect(details.locator('.fact').filter({ hasText: 'Probability of close' })).toContainText(
+    '100%',
+  );
 
   await page.goto(`/contacts/${contact.id}`);
-  await expect(page.getByRole('region', { name: 'Details' }).locator('.fact').filter({ hasText: 'Status' })).toContainText('Customer');
+  await expect(
+    page.getByRole('region', { name: 'Details' }).locator('.fact').filter({ hasText: 'Status' }),
+  ).toContainText('Customer');
 });

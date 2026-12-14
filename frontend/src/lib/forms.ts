@@ -9,7 +9,8 @@ export function requiredName(value: string): string | null {
 }
 
 export function maxLength(limit: number) {
-  return (value: string) => (value.trim().length > limit ? `Use ${limit.toLocaleString('en-US')} characters or fewer` : null);
+  return (value: string) =>
+    value.trim().length > limit ? `Use ${limit.toLocaleString('en-US')} characters or fewer` : null;
 }
 
 const EMAIL = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
@@ -26,7 +27,10 @@ export function textOrNull(value: string): string | null {
 }
 
 /** Only the fields that changed, for a PATCH. */
-export function changedFields<T extends Record<string, unknown>>(next: T, previous: Partial<T>): Partial<T> {
+export function changedFields<T extends Record<string, unknown>>(
+  next: T,
+  previous: Partial<T>,
+): Partial<T> {
   const changes: Partial<T> = {};
   for (const key of Object.keys(next) as (keyof T)[]) {
     if (next[key] !== previous[key]) changes[key] = next[key];
@@ -36,7 +40,9 @@ export function changedFields<T extends Record<string, unknown>>(next: T, previo
 
 /** The field errors of a failed save, so the form shows each under its field. */
 export function serverFieldErrors(error: unknown): Record<string, string> | null {
-  return error instanceof ApiError && error.kind === 'validation' && Object.keys(error.fieldErrors).length > 0
+  return error instanceof ApiError &&
+    error.kind === 'validation' &&
+    Object.keys(error.fieldErrors).length > 0
     ? error.fieldErrors
     : null;
 }

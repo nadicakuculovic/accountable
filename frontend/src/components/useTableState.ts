@@ -24,7 +24,9 @@ export type TableControls = TableState & {
 };
 
 /** A table's search, sort, page, size and filter, kept in the address: ?q=&sort=&order=&page=&size=&status= */
-export function useTableState(defaults: { sort: string; order?: 'asc' | 'desc' } = { sort: 'name' }): TableControls {
+export function useTableState(
+  defaults: { sort: string; order?: 'asc' | 'desc' } = { sort: 'name' },
+): TableControls {
   const [searchParams, setSearchParams] = useSearchParams();
   const defaultOrder = defaults.order ?? 'asc';
 
@@ -69,7 +71,11 @@ export function useTableState(defaults: { sort: string; order?: 'asc' | 'desc' }
     ...state,
     setQ: (q) => update({ q, page: 1 }),
     setSort: (sort) =>
-      update(sort === state.sort ? { order: state.order === 'asc' ? 'desc' : 'asc', page: 1 } : { sort, order: 'asc', page: 1 }),
+      update(
+        sort === state.sort
+          ? { order: state.order === 'asc' ? 'desc' : 'asc', page: 1 }
+          : { sort, order: 'asc', page: 1 },
+      ),
     setPage: (page, options) => update({ page }, options),
     setSize: (size) => update({ size, page: 1 }),
     setStatus: (status) => update({ status, page: 1 }),

@@ -1,18 +1,28 @@
-"""Pydantic field types shared by the schemas, with errors in plain words."""
+"""Pydantic field types shared by the schemas, with errors in plain words.
+
+The factories return a validator, used as `Annotated[str, required_text(...)]`,
+so the type checker sees the field's real type."""
 
 from datetime import UTC, datetime
-from typing import Annotated, Any
+from typing import Annotated, Any, LiteralString
 
 from email_validator import EmailNotValidError, validate_email
 from pydantic import AfterValidator, BeforeValidator, PlainSerializer
 from pydantic_core import PydanticCustomError
 
 
-def _error(message: str) -> PydanticCustomError:
-    return PydanticCustomError("value_error", message)
+def _error(message: LiteralString, **context: str) -> PydanticCustomError:
+    """The message is a template: pydantic fills its {placeholders} from the context."""
+    return PydanticCustomError("value_error", message, context or None)
 
 
-def required_text(max_length: int, empty_message: str):
+def _too_long(max_length: int) -> PydanticCustomError:
+    return _error("Use {max_length} characters or fewer", max_length=f"{max_length:,}")
+
+
+def required_text(max_length: int, empty_message: LiteralString) -> BeforeValidator:
+    """Trimmed, and never empty."""
+
     def check(value: Any) -> str:
         if value is None:
             raise _error(empty_message)
@@ -22,13 +32,13 @@ def required_text(max_length: int, empty_message: str):
         if not value:
             raise _error(empty_message)
         if len(value) > max_length:
-            raise _error(f"Use {max_length:,} characters or fewer")
+            raise _too_long(max_length)
         return value
 
-    return Annotated[str, BeforeValidator(check)]
+    return BeforeValidator(check)
 
 
-def optional_text(max_length: int):
+def optional_text(max_length: int) -> BeforeValidator:
     """Trimmed. An empty value is stored as empty (None), not as a blank string."""
 
     def check(value: Any) -> str | None:
@@ -40,10 +50,10 @@ def optional_text(max_length: int):
         if not value:
             return None
         if len(value) > max_length:
-            raise _error(f"Use {max_length:,} characters or fewer")
+            raise _too_long(max_length)
         return value
 
-    return Annotated[str | None, BeforeValidator(check)]
+    return BeforeValidator(check)
 
 
 def _check_email(value: Any) -> str | None:
@@ -66,7 +76,7 @@ def _check_email(value: Any) -> str | None:
 OptionalEmail = Annotated[str | None, BeforeValidator(_check_email)]
 
 
-def whole_number(low: int, high: int, message: str):
+def whole_number(low: int, high: int, message: LiteralString) -> BeforeValidator:
     def check(value: Any) -> int:
         if isinstance(value, bool):
             raise _error(message)
@@ -76,7 +86,7 @@ def whole_number(low: int, high: int, message: str):
             raise _error(message)
         return value
 
-    return Annotated[int, BeforeValidator(check)]
+    return BeforeValidator(check)
 
 
 def _to_utc_naive(value: datetime) -> datetime:
@@ -95,7 +105,9 @@ UtcTimeIn = Annotated[datetime, AfterValidator(_to_utc_naive)]
 # For output: a stored naive UTC time, sent with its Z.
 UtcTimeOut = Annotated[
     datetime,
-    PlainSerializer(lambda value: _as_utc(value).isoformat().replace("+00:00", "Z"), return_type=str),
+    PlainSerializer(
+        lambda value: _as_utc(value).isoformat().replace("+00:00", "Z"), return_type=str
+    ),
 ]
 
-Name = required_text(200, "Enter a name")
+Name = Annotated[str, required_text(200, "Enter a name")]

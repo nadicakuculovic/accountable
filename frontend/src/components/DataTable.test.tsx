@@ -12,7 +12,12 @@ import { useTableState } from './useTableState';
 type Row = { id: number; name: string; email: string };
 
 const columns: DataColumn<Row>[] = [
-  { id: 'name', header: 'Name', sortKey: 'name', cell: (row) => <a href={`#person-${row.id}`}>{row.name}</a> },
+  {
+    id: 'name',
+    header: 'Name',
+    sortKey: 'name',
+    cell: (row) => <a href={`#person-${row.id}`}>{row.name}</a>,
+  },
   { id: 'email', header: 'Email', sortKey: 'email', cell: (row) => row.email },
 ];
 
@@ -59,11 +64,14 @@ beforeEach(() => {
       const size = Number(params.get('page_size') ?? 25);
       const count = params.get('q') === 'acme' ? 0 : total;
       const start = (page - 1) * size;
-      const items = Array.from({ length: Math.max(0, Math.min(size, count - start)) }, (_, index) => ({
-        id: start + index + 1,
-        name: `Person ${start + index + 1}`,
-        email: `p${start + index + 1}@x.test`,
-      }));
+      const items = Array.from(
+        { length: Math.max(0, Math.min(size, count - start)) },
+        (_, index) => ({
+          id: start + index + 1,
+          name: `Person ${start + index + 1}`,
+          email: `p${start + index + 1}@x.test`,
+        }),
+      );
       return HttpResponse.json({ items, total: count, page, page_size: size });
     }),
   );
@@ -84,7 +92,9 @@ describe('DataTable', () => {
 
     await waitFor(() => expect(last().get('q')).toBe('maya'));
     expect(last().get('page')).toBe('1');
-    expect(requests.filter((params) => params.has('q')).map((params) => params.get('q'))).toEqual(['maya']);
+    expect(requests.filter((params) => params.has('q')).map((params) => params.get('q'))).toEqual([
+      'maya',
+    ]);
     expect(search().get('q')).toBe('maya');
     expect(search().has('page')).toBe(false);
   });
@@ -94,7 +104,10 @@ describe('DataTable', () => {
     await screen.findByText('Person 1');
     const header = () => screen.getByRole('columnheader', { name: /Email/ });
     expect(header()).toHaveAttribute('aria-sort', 'none');
-    expect(screen.getByRole('columnheader', { name: /Name/ })).toHaveAttribute('aria-sort', 'ascending');
+    expect(screen.getByRole('columnheader', { name: /Name/ })).toHaveAttribute(
+      'aria-sort',
+      'ascending',
+    );
 
     await user.click(within(header()).getByRole('button'));
     await waitFor(() => expect(last().get('sort')).toBe('email'));
@@ -122,7 +135,9 @@ describe('DataTable', () => {
 
     await user.click(screen.getByRole('button', { name: 'Page 13' }));
     await screen.findByText('Person 312');
-    expect(screen.getByText(/of/, { selector: '.table-range' })).toHaveTextContent('301–312 of 312');
+    expect(screen.getByText(/of/, { selector: '.table-range' })).toHaveTextContent(
+      '301–312 of 312',
+    );
   });
 
   it('while the next page loads, says so and keeps the line in step with the rows shown', async () => {
@@ -157,15 +172,13 @@ describe('DataTable', () => {
 
   it('moves to the last page when its own page has no rows left, such as after a delete', async () => {
     total = 80;
-    let navigation = '';
-    function NavigationSpy() {
-      navigation = useNavigationType();
-      return null;
+    function NavigationType() {
+      return <span data-testid="navigation-type">{useNavigationType()}</span>;
     }
     const { queryClient, search } = renderWithProviders(
       <>
         <Harness />
-        <NavigationSpy />
+        <NavigationType />
       </>,
       { route: '/contacts?page=4' },
     );
@@ -179,16 +192,27 @@ describe('DataTable', () => {
     expect(search().get('page')).toBe('3');
     expect(screen.getByText(/of/, { selector: '.table-range' })).toHaveTextContent('51–75 of 75');
     // Replaced, not added, so Back doesn't lead to the empty page again.
-    expect(navigation).toBe('REPLACE');
+    expect(screen.getByTestId('navigation-type')).toHaveTextContent('REPLACE');
   });
 
   it('reads its state from the address', async () => {
-    renderWithProviders(<Harness />, { route: '/contacts?q=chen&sort=email&order=desc&page=2&size=50' });
+    renderWithProviders(<Harness />, {
+      route: '/contacts?q=chen&sort=email&order=desc&page=2&size=50',
+    });
     await screen.findByText('Person 51');
     const params = requests[0];
-    expect(Object.fromEntries(params)).toMatchObject({ q: 'chen', sort: 'email', order: 'desc', page: '2', page_size: '50' });
+    expect(Object.fromEntries(params)).toMatchObject({
+      q: 'chen',
+      sort: 'email',
+      order: 'desc',
+      page: '2',
+      page_size: '50',
+    });
     expect(screen.getByLabelText('Search contacts')).toHaveValue('chen');
-    expect(screen.getByRole('columnheader', { name: /Email/ })).toHaveAttribute('aria-sort', 'descending');
+    expect(screen.getByRole('columnheader', { name: /Email/ })).toHaveAttribute(
+      'aria-sort',
+      'descending',
+    );
   });
 
   it('says when there are no records yet', async () => {

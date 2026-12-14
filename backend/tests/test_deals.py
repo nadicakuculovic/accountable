@@ -5,10 +5,10 @@ import pytest
 # The rounding cases shared with boardState.test.ts (F10): value, probability, expected revenue.
 ROUNDING_CASES = [
     (2025, 50, 1013),  # 1012.5 rounds up; Python's round() would give 1012
-    (1, 50, 1),        # 0.5
-    (50, 5, 3),        # 2.5
-    (30, 5, 2),        # 1.5
-    (333, 15, 50),     # 49.95
+    (1, 50, 1),  # 0.5
+    (50, 5, 3),  # 2.5
+    (30, 5, 2),  # 1.5
+    (333, 15, 50),  # 49.95
     (12500, 40, 5000),
     (0, 70, 0),
 ]
@@ -39,10 +39,23 @@ def test_probability_starts_at_usual_or_keeps_given(make):
     assert make.deal(stage="qualified", probability=35)["probability"] == 35
 
 
-@pytest.mark.parametrize("value, ok", [(0, True), (1_000_000_000, True), (-1, False), (1_000_000_001, False), (12.5, False), ("100", False)])
+@pytest.mark.parametrize(
+    "value, ok",
+    [
+        (0, True),
+        (1_000_000_000, True),
+        (-1, False),
+        (1_000_000_001, False),
+        (12.5, False),
+        ("100", False),
+    ],
+)
 def test_value_range(client, make, value, ok):
     org = make.org()
-    response = client.post("/api/deals", json={"name": "D", "organization_id": org["id"], "stage": "new", "value": value})
+    response = client.post(
+        "/api/deals",
+        json={"name": "D", "organization_id": org["id"], "stage": "new", "value": value},
+    )
     if ok:
         assert response.status_code == 201
     else:
@@ -51,8 +64,16 @@ def test_value_range(client, make, value, ok):
 
 def test_probability_range(client, make):
     org = make.org()
-    body = {"name": "D", "organization_id": org["id"], "stage": "new", "value": 1, "probability": 101}
-    assert field_errors(client.post("/api/deals", json=body)) == {"probability": "Enter a probability from 0% to 100%"}
+    body = {
+        "name": "D",
+        "organization_id": org["id"],
+        "stage": "new",
+        "value": 1,
+        "probability": 101,
+    }
+    assert field_errors(client.post("/api/deals", json=body)) == {
+        "probability": "Enter a probability from 0% to 100%"
+    }
 
 
 def test_new_deal_goes_to_the_top_of_its_column(client, make):
@@ -83,7 +104,9 @@ def test_created_at_lost_keeps_a_given_close_date(make):
 
 def test_stage_change_by_patch(client, make, fake_clock):
     contact = make.contact()
-    deal = make.deal(stage="proposal", contact_id=contact["id"], probability=55, close_date="2027-01-20")
+    deal = make.deal(
+        stage="proposal", contact_id=contact["id"], probability=55, close_date="2027-01-20"
+    )
     other = make.deal(stage="negotiation")
     fake_clock.advance(minutes=1)
 
@@ -107,13 +130,17 @@ def test_stage_change_by_patch(client, make, fake_clock):
 
 def test_stage_change_keeps_a_probability_sent_with_it(client, make):
     deal = make.deal(stage="new")
-    changed = client.patch(f"/api/deals/{deal['id']}", json={"stage": "proposal", "probability": 55}).json()
+    changed = client.patch(
+        f"/api/deals/{deal['id']}", json={"stage": "proposal", "probability": 55}
+    ).json()
     assert changed["probability"] == 55
 
 
 def test_patch_without_a_stage_change_adds_no_entry(client, make):
     deal = make.deal(stage="proposal")
-    client.patch(f"/api/deals/{deal['id']}", json={"stage": "proposal", "value": 5, "probability": 33})
+    client.patch(
+        f"/api/deals/{deal['id']}", json={"stage": "proposal", "value": 5, "probability": 33}
+    )
     after = client.get(f"/api/deals/{deal['id']}").json()
     assert after["probability"] == 33 and after["value"] == 5
     assert timeline(client, deal_id=deal["id"]) == []
@@ -129,12 +156,17 @@ def test_won_sets_close_date_and_makes_customer_once(client, make):
     assert won["new_customer"] == {"id": contact["id"], "name": contact["name"]}
     # A second deal won with the same contact doesn't report it again.
     second = make.deal(stage="proposal", contact_id=contact["id"])
-    assert client.patch(f"/api/deals/{second['id']}", json={"stage": "won"}).json()["new_customer"] is None
+    assert (
+        client.patch(f"/api/deals/{second['id']}", json={"stage": "won"}).json()["new_customer"]
+        is None
+    )
 
 
 def test_won_or_lost_keeps_a_close_date_sent_with_it(client, make):
     deal = make.deal(stage="proposal")
-    lost = client.patch(f"/api/deals/{deal['id']}", json={"stage": "lost", "close_date": "2026-12-03"}).json()
+    lost = client.patch(
+        f"/api/deals/{deal['id']}", json={"stage": "lost", "close_date": "2026-12-03"}
+    ).json()
     assert lost["close_date"] == "2026-12-03"
     assert lost["probability"] == 0
     assert lost["furthest_stage"] == "proposal"  # Lost never raises it
@@ -155,7 +187,9 @@ def test_entry_links_to_the_new_main_contact_in_the_same_patch(client, make):
     old_contact = make.contact()
     new_contact = make.contact()
     deal = make.deal(stage="new", contact_id=old_contact["id"])
-    changed = client.patch(f"/api/deals/{deal['id']}", json={"stage": "won", "contact_id": new_contact["id"]}).json()
+    changed = client.patch(
+        f"/api/deals/{deal['id']}", json={"stage": "won", "contact_id": new_contact["id"]}
+    ).json()
     assert changed["new_customer"]["id"] == new_contact["id"]
     assert timeline(client, deal_id=deal["id"])[0]["contact_id"] == new_contact["id"]
     assert client.get(f"/api/contacts/{old_contact['id']}").json()["status"] == "lead"
@@ -164,11 +198,13 @@ def test_entry_links_to_the_new_main_contact_in_the_same_patch(client, make):
 def test_organization_cannot_be_cleared_but_empty_can_stay_empty(client, make):
     org = make.org()
     deal = make.deal(organization_id=org["id"])
-    assert field_errors(client.patch(f"/api/deals/{deal['id']}", json={"organization_id": None})) == {
-        "organization_id": "Choose an organization"
-    }
+    assert field_errors(
+        client.patch(f"/api/deals/{deal['id']}", json={"organization_id": None})
+    ) == {"organization_id": "Choose an organization"}
     client.delete(f"/api/organizations/{org['id']}")
-    response = client.patch(f"/api/deals/{deal['id']}", json={"organization_id": None, "name": "Renamed"})
+    response = client.patch(
+        f"/api/deals/{deal['id']}", json={"organization_id": None, "name": "Renamed"}
+    )
     assert response.status_code == 200
     assert response.json()["organization_id"] is None
     assert response.json()["name"] == "Renamed"
@@ -212,18 +248,53 @@ def test_sort_by_stage_follows_the_pipeline(client, make):
     org = make.org()
     for stage in ["lost", "won", "new", "negotiation", "qualified", "proposal"]:
         make.deal(name=f"{stage} deal", stage=stage, organization_id=org["id"])
-    items = client.get("/api/deals", params={"sort": "stage", "organization_id": org["id"]}).json()["items"]
-    assert [item["stage"] for item in items] == ["new", "qualified", "proposal", "negotiation", "won", "lost"]
-    items = client.get("/api/deals", params={"sort": "stage", "order": "desc", "organization_id": org["id"]}).json()["items"]
-    assert [item["stage"] for item in items] == ["lost", "won", "negotiation", "proposal", "qualified", "new"]
+    items = client.get("/api/deals", params={"sort": "stage", "organization_id": org["id"]}).json()[
+        "items"
+    ]
+    assert [item["stage"] for item in items] == [
+        "new",
+        "qualified",
+        "proposal",
+        "negotiation",
+        "won",
+        "lost",
+    ]
+    items = client.get(
+        "/api/deals", params={"sort": "stage", "order": "desc", "organization_id": org["id"]}
+    ).json()["items"]
+    assert [item["stage"] for item in items] == [
+        "lost",
+        "won",
+        "negotiation",
+        "proposal",
+        "qualified",
+        "new",
+    ]
 
 
-@pytest.mark.parametrize("sort", ["name", "organization", "contact", "value", "probability", "expected_revenue", "close_date"])
+@pytest.mark.parametrize(
+    "sort",
+    ["name", "organization", "contact", "value", "probability", "expected_revenue", "close_date"],
+)
 def test_other_sort_keys(client, make, sort):
     a_org, b_org = make.org(name="Alpha"), make.org(name="bravo")
     a_contact, b_contact = make.contact(name="Ann"), make.contact(name="bob")
-    make.deal(name="a deal", organization_id=a_org["id"], contact_id=a_contact["id"], value=100, probability=10, close_date="2027-01-01")
-    make.deal(name="B deal", organization_id=b_org["id"], contact_id=b_contact["id"], value=200, probability=20, close_date="2027-02-01")
+    make.deal(
+        name="a deal",
+        organization_id=a_org["id"],
+        contact_id=a_contact["id"],
+        value=100,
+        probability=10,
+        close_date="2027-01-01",
+    )
+    make.deal(
+        name="B deal",
+        organization_id=b_org["id"],
+        contact_id=b_contact["id"],
+        value=200,
+        probability=20,
+        close_date="2027-02-01",
+    )
     items = client.get("/api/deals", params={"sort": sort}).json()["items"]
     assert [item["name"] for item in items] == ["a deal", "B deal"]
     items = client.get("/api/deals", params={"sort": sort, "order": "desc"}).json()["items"]
@@ -236,9 +307,15 @@ def test_search_by_organization_and_contact_name(client, make):
     make.deal(name="Fleet rollout", organization_id=org["id"])
     make.deal(name="Kiosks", contact_id=contact["id"])
     make.deal(name="Other")
-    assert [d["name"] for d in client.get("/api/deals", params={"q": "harrow"}).json()["items"]] == ["Fleet rollout"]
-    assert [d["name"] for d in client.get("/api/deals", params={"q": "maya"}).json()["items"]] == ["Kiosks"]
-    assert [d["name"] for d in client.get("/api/deals", params={"q": "FLEET"}).json()["items"]] == ["Fleet rollout"]
+    assert [
+        d["name"] for d in client.get("/api/deals", params={"q": "harrow"}).json()["items"]
+    ] == ["Fleet rollout"]
+    assert [d["name"] for d in client.get("/api/deals", params={"q": "maya"}).json()["items"]] == [
+        "Kiosks"
+    ]
+    assert [d["name"] for d in client.get("/api/deals", params={"q": "FLEET"}).json()["items"]] == [
+        "Fleet rollout"
+    ]
 
 
 def test_list_includes_names_and_filters(client, make):
@@ -250,7 +327,10 @@ def test_list_includes_names_and_filters(client, make):
     assert [item["id"] for item in items] == [deal["id"]]
     assert items[0]["organization_name"] == "Northwind"
     assert items[0]["contact_name"] == "Maya"
-    assert [i["id"] for i in client.get("/api/deals", params={"organization_id": org["id"]}).json()["items"]] == [deal["id"]]
+    assert [
+        i["id"]
+        for i in client.get("/api/deals", params={"organization_id": org["id"]}).json()["items"]
+    ] == [deal["id"]]
 
 
 def test_detail_counts_logged_activities(client, make):

@@ -38,25 +38,37 @@ export type DealInput = {
 
 const BASE = '/api/deals';
 
-export const listDeals = (params: Record<string, string | number>) => api<Page<Deal>>(BASE, { params });
+export const listDeals = (params: Record<string, string | number>) =>
+  api<Page<Deal>>(BASE, { params });
 export const getDeal = (id: number) => api<DealDetail>(`${BASE}/${id}`);
 export const createDeal = (body: DealInput) => api<DealChanged>(BASE, { method: 'POST', body });
-export const updateDeal = (id: number, body: Partial<DealInput>) => api<DealChanged>(`${BASE}/${id}`, { method: 'PATCH', body });
+export const updateDeal = (id: number, body: Partial<DealInput>) =>
+  api<DealChanged>(`${BASE}/${id}`, { method: 'PATCH', body });
 export const deleteDeal = (id: number) => api<void>(`${BASE}/${id}`, { method: 'DELETE' });
 
 export function useDeals(params: Record<string, string | number>, enabled = true) {
-  return useQuery({ queryKey: keys.deals.list(params), queryFn: () => listDeals(params), placeholderData: keepPreviousData, enabled });
+  return useQuery({
+    queryKey: keys.deals.list(params),
+    queryFn: () => listDeals(params),
+    placeholderData: keepPreviousData,
+    enabled,
+  });
 }
 
 /** Turn it off (enabled false) just before deleting the record, so nothing refetches it. */
 export function useDeal(id: number, enabled = true) {
-  return useQuery({ queryKey: keys.deals.detail(id), queryFn: () => getDeal(id), enabled: enabled && Number.isInteger(id) });
+  return useQuery({
+    queryKey: keys.deals.detail(id),
+    queryFn: () => getDeal(id),
+    enabled: enabled && Number.isInteger(id),
+  });
 }
 
 export function useSaveDeal() {
   const queryClient = useQueryClient();
   return useMutation({
-    mutationFn: ({ id, body }: { id?: number; body: Partial<DealInput> }) => (id ? updateDeal(id, body) : createDeal(body as DealInput)),
+    mutationFn: ({ id, body }: { id?: number; body: Partial<DealInput> }) =>
+      id ? updateDeal(id, body) : createDeal(body as DealInput),
     onSuccess: () => refresh(queryClient, refreshes.dealSaved),
   });
 }

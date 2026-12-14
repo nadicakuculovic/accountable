@@ -45,7 +45,10 @@ export function DashboardPage() {
       ) : (
         <div className="dashboard">
           <KpiTiles kpis={data.kpis} today={data.today} />
-          <Section title="Open pipeline by stage" sub={`Where the value of the ${plural(data.kpis.open_count, 'open deal')} sits today`}>
+          <Section
+            title="Open pipeline by stage"
+            sub={`Where the value of the ${plural(data.kpis.open_count, 'open deal')} sits today`}
+          >
             <PipelineStrip parts={data.open_by_stage} />
           </Section>
           <Section
@@ -62,7 +65,10 @@ export function DashboardPage() {
           </Section>
           <div className="row-b">
             <div className="col-stack">
-              <Section title="Funnel" sub="Deals created in the last 12 months, by the furthest stage reached">
+              <Section
+                title="Funnel"
+                sub="Deals created in the last 12 months, by the furthest stage reached"
+              >
                 <Funnel stages={data.funnel} />
               </Section>
               <Section title="Deals won by month" sub="Last 12 months, by close date">
@@ -70,7 +76,11 @@ export function DashboardPage() {
               </Section>
             </div>
             <Section title="Follow-ups" sub="Overdue, and due in the next 7 days">
-              <FollowUps overdue={data.follow_ups.overdue} dueSoon={data.follow_ups.due_soon} today={data.today} />
+              <FollowUps
+                overdue={data.follow_ups.overdue}
+                dueSoon={data.follow_ups.due_soon}
+                today={data.today}
+              />
             </Section>
           </div>
           <Section title="Recent activity">

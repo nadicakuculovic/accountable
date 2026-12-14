@@ -1,4 +1,4 @@
-import { useEffect } from 'react';
+import { useEffect, useEffectEvent } from 'react';
 import { Group, NumberInput, Select, TextInput } from '@mantine/core';
 import { DateInput } from '@mantine/dates';
 import { useForm } from '@mantine/form';
@@ -93,25 +93,32 @@ export function DealForm({ opened, onClose, deal, defaults, onSaved }: Props) {
     initialValues: valuesOf(deal, defaults),
     validate: {
       name: requiredName,
-      organization_id: (value) => (organizationRequired && value === null ? 'Choose an organization' : null),
+      organization_id: (value) =>
+        organizationRequired && value === null ? 'Choose an organization' : null,
       value: (value) => {
         if (value === '' || value === null) return 'Enter a value';
         const number = Number(value);
-        return Number.isInteger(number) && number >= 0 && number <= MAX_VALUE ? null : 'Enter a value from $0 to $1,000,000,000';
+        return Number.isInteger(number) && number >= 0 && number <= MAX_VALUE
+          ? null
+          : 'Enter a value from $0 to $1,000,000,000';
       },
       probability: (value) => {
         const number = Number(value);
-        return value !== '' && Number.isInteger(number) && number >= 0 && number <= 100 ? null : 'Enter a probability from 0% to 100%';
+        return value !== '' && Number.isInteger(number) && number >= 0 && number <= 100
+          ? null
+          : 'Enter a probability from 0% to 100%';
       },
     },
   });
 
+  // Start afresh each time the dialog opens, so a cancelled edit doesn't linger. Reading the
+  // props from an Effect Event keeps a parent's re-render from wiping what's being typed.
+  const resetForm = useEffectEvent(() => {
+    form.setValues(valuesOf(deal, defaults));
+    form.clearErrors();
+  });
   useEffect(() => {
-    if (opened) {
-      form.setValues(valuesOf(deal, defaults));
-      form.clearErrors();
-    }
-    // eslint-disable-next-line react-hooks/exhaustive-deps
+    if (opened) resetForm();
   }, [opened, deal?.id]);
 
   const chooseStage = (stage: StageKey) => {
@@ -154,10 +161,18 @@ export function DealForm({ opened, onClose, deal, defaults, onSaved }: Props) {
   });
 
   const organization =
-    form.values.organization_id !== null ? { id: form.values.organization_id, name: form.values.organization_name ?? '' } : null;
+    form.values.organization_id !== null
+      ? { id: form.values.organization_id, name: form.values.organization_name ?? '' }
+      : null;
 
   return (
-    <FormDialog opened={opened} onClose={onClose} title={deal ? 'Edit deal' : 'Add deal'} onSubmit={submit} saving={save.isPending}>
+    <FormDialog
+      opened={opened}
+      onClose={onClose}
+      title={deal ? 'Edit deal' : 'Add deal'}
+      onSubmit={submit}
+      saving={save.isPending}
+    >
       <TextInput label="Name" withAsterisk data-autofocus {...form.getInputProps('name')} />
       <RecordSelect
         label="Organization"

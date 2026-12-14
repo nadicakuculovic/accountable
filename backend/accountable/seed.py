@@ -30,7 +30,11 @@ ORGANIZATIONS = [
     ("Brightfold Analytics", "Software", "Long-time customer. Renewal each January."),
     ("Quillstone Systems", "Software", None),
     ("Northgale Software", "Software", None),
-    ("Ironvale Fabrication", "Manufacturing", "Two plants. The second one is still on spreadsheets."),
+    (
+        "Ironvale Fabrication",
+        "Manufacturing",
+        "Two plants. The second one is still on spreadsheets.",
+    ),
     ("Ostrander Tool Works", "Manufacturing", None),
     ("Copperbend Plastics", "Manufacturing", None),
     ("Pinecrest Clinics", "Healthcare", "Eight clinics across the county."),
@@ -50,45 +54,167 @@ ORGANIZATIONS = [
 ]
 
 PEOPLE = [
-    "Maya Chen", "Priya Raman", "Grace Lindqvist", "Elena Duarte", "Tom Okafor", "Marcus Webb",
-    "Daniel Reyes", "Hannah Brooks", "Samir Haddad", "Lucy Whitford", "Owen Gallagher", "Nadia Petrova",
-    "Jonah Ellery", "Rosa Delgado", "Felix Navarro", "Imogen Hartley", "Kwame Asante", "Ingrid Solberg",
-    "Theo Marchetti", "Aisha Karimi", "Ben Calloway", "Clara Visser", "Diego Paredes", "Freya Lund",
-    "Hugo Brennan", "Iris Nakamura", "Jasper Quinn", "Leah Morrow", "Mateo Ibarra", "Nora Fitzwilliam",
-    "Oscar Lindgren", "Paloma Ruiz", "Rafael Costa", "Sana Mirza", "Tobias Kern", "Uma Varghese",
-    "Victor Ames", "Wren Holloway", "Yusuf Demir", "Zara Pemberton", "Alma Kowalski", "Bruno Ferreira",
-    "Celine Moreau", "Dev Malhotra", "Esme Thornton", "Farah Siddiqui", "Gideon Price", "Hazel Ortega",
-    "Ivan Sokolov", "June Adeyemi", "Kofi Mensah", "Lena Hoffmann", "Milo Prescott", "Noor Haddad",
-    "Petra Novak", "Quentin Shaw", "Ruby Castellanos", "Stellan Berg", "Tessa Galloway", "Vera Lindholm",
+    "Maya Chen",
+    "Priya Raman",
+    "Grace Lindqvist",
+    "Elena Duarte",
+    "Tom Okafor",
+    "Marcus Webb",
+    "Daniel Reyes",
+    "Hannah Brooks",
+    "Samir Haddad",
+    "Lucy Whitford",
+    "Owen Gallagher",
+    "Nadia Petrova",
+    "Jonah Ellery",
+    "Rosa Delgado",
+    "Felix Navarro",
+    "Imogen Hartley",
+    "Kwame Asante",
+    "Ingrid Solberg",
+    "Theo Marchetti",
+    "Aisha Karimi",
+    "Ben Calloway",
+    "Clara Visser",
+    "Diego Paredes",
+    "Freya Lund",
+    "Hugo Brennan",
+    "Iris Nakamura",
+    "Jasper Quinn",
+    "Leah Morrow",
+    "Mateo Ibarra",
+    "Nora Fitzwilliam",
+    "Oscar Lindgren",
+    "Paloma Ruiz",
+    "Rafael Costa",
+    "Sana Mirza",
+    "Tobias Kern",
+    "Uma Varghese",
+    "Victor Ames",
+    "Wren Holloway",
+    "Yusuf Demir",
+    "Zara Pemberton",
+    "Alma Kowalski",
+    "Bruno Ferreira",
+    "Celine Moreau",
+    "Dev Malhotra",
+    "Esme Thornton",
+    "Farah Siddiqui",
+    "Gideon Price",
+    "Hazel Ortega",
+    "Ivan Sokolov",
+    "June Adeyemi",
+    "Kofi Mensah",
+    "Lena Hoffmann",
+    "Milo Prescott",
+    "Noor Haddad",
+    "Petra Novak",
+    "Quentin Shaw",
+    "Ruby Castellanos",
+    "Stellan Berg",
+    "Tessa Galloway",
+    "Vera Lindholm",
 ]
 
 JOB_TITLES = [
-    "Operations Director", "Head of Finance", "IT Manager", "Procurement Lead", "Chief Operating Officer",
-    "Office Manager", "Head of Sales", "Facilities Manager", "Practice Manager", "Store Operations Lead",
-    "Fleet Manager", "Head of Digital", "Finance Controller", "General Manager", "Project Manager",
+    "Operations Director",
+    "Head of Finance",
+    "IT Manager",
+    "Procurement Lead",
+    "Chief Operating Officer",
+    "Office Manager",
+    "Head of Sales",
+    "Facilities Manager",
+    "Practice Manager",
+    "Store Operations Lead",
+    "Fleet Manager",
+    "Head of Digital",
+    "Finance Controller",
+    "General Manager",
+    "Project Manager",
 ]
 
 DEAL_NAMES = [
-    "Patient portal add-on", "Warehouse scanner refresh", "Loyalty data audit", "Spring catalog analytics",
-    "Campus Wi-Fi survey", "Guest feedback kiosks", "Data warehouse migration", "Shop floor sensors",
-    "Front desk tablets", "Member onboarding app", "Tutoring scheduler", "Returns portal",
-    "Route planning licenses", "Clinic intake kiosks", "Kitchen display pilot", "Point-of-sale upgrade",
-    "Quality inspection software", "Fleet telematics rollout", "ERP integration", "Annual analytics renewal",
-    "Security assessment", "Branch kiosk refresh", "Online store relaunch", "Payroll connector",
-    "Event booking system", "Dock scheduling", "Learning portal", "Badge printers",
-    "Inventory robotics study", "Staff rostering tool", "Customer survey platform", "Energy monitoring",
-    "Mobile banking refresh", "Document scanning", "Lab results integration", "Gift card program",
-    "Shipment tracking portal", "Exam scheduling", "Room service ordering", "Machine uptime dashboard",
-    "Supplier portal", "Loan origination workflow", "Telehealth pilot", "Store traffic counters",
-    "Cold chain sensors", "Alumni giving platform", "Housekeeping app", "Tool crib tracking",
-    "Fraud alerts upgrade", "Appointment reminders", "Price label printers", "Yard management",
-    "Library checkout kiosks", "Spa booking widget", "Predictive maintenance pilot", "Member statements redesign",
-    "Pharmacy stock alerts", "Click and collect lockers", "Driver app rollout", "Student records cleanup",
-    "Conference room displays", "CNC scheduling", "Branch queue system", "Ward tablets",
-    "Seasonal staffing tool", "Customs paperwork automation", "Campus parking permits", "Minibar sensors",
-    "Plant safety training", "Credit card rewards revamp", "Billing system migration", "Self-checkout pilot",
-    "Pallet labeling", "Course feedback survey", "Wedding booking portal", "Assembly line cameras",
-    "Mortgage document portal", "Referral tracking", "Shelf-edge displays", "Freight audit service",
+    "Patient portal add-on",
+    "Warehouse scanner refresh",
+    "Loyalty data audit",
+    "Spring catalog analytics",
+    "Campus Wi-Fi survey",
+    "Guest feedback kiosks",
+    "Data warehouse migration",
+    "Shop floor sensors",
+    "Front desk tablets",
+    "Member onboarding app",
+    "Tutoring scheduler",
+    "Returns portal",
+    "Route planning licenses",
+    "Clinic intake kiosks",
+    "Kitchen display pilot",
+    "Point-of-sale upgrade",
+    "Quality inspection software",
+    "Fleet telematics rollout",
+    "ERP integration",
+    "Annual analytics renewal",
+    "Security assessment",
+    "Branch kiosk refresh",
+    "Online store relaunch",
+    "Payroll connector",
+    "Event booking system",
+    "Dock scheduling",
+    "Learning portal",
+    "Badge printers",
+    "Inventory robotics study",
+    "Staff rostering tool",
+    "Customer survey platform",
+    "Energy monitoring",
+    "Mobile banking refresh",
+    "Document scanning",
+    "Lab results integration",
+    "Gift card program",
+    "Shipment tracking portal",
+    "Exam scheduling",
+    "Room service ordering",
+    "Machine uptime dashboard",
+    "Supplier portal",
+    "Loan origination workflow",
+    "Telehealth pilot",
+    "Store traffic counters",
+    "Cold chain sensors",
+    "Alumni giving platform",
+    "Housekeeping app",
+    "Tool crib tracking",
+    "Fraud alerts upgrade",
+    "Appointment reminders",
+    "Price label printers",
+    "Yard management",
+    "Library checkout kiosks",
+    "Spa booking widget",
+    "Predictive maintenance pilot",
+    "Member statements redesign",
+    "Pharmacy stock alerts",
+    "Click and collect lockers",
+    "Driver app rollout",
+    "Student records cleanup",
+    "Conference room displays",
+    "CNC scheduling",
+    "Branch queue system",
+    "Ward tablets",
+    "Seasonal staffing tool",
+    "Customs paperwork automation",
+    "Campus parking permits",
+    "Minibar sensors",
+    "Plant safety training",
+    "Credit card rewards revamp",
+    "Billing system migration",
+    "Self-checkout pilot",
+    "Pallet labeling",
+    "Course feedback survey",
+    "Wedding booking portal",
+    "Assembly line cameras",
+    "Mortgage document portal",
+    "Referral tracking",
+    "Shelf-edge displays",
+    "Freight audit service",
 ]
 
 NOTES = [
@@ -197,7 +323,9 @@ class Builder:
         return min(stamp, (self.now - timedelta(minutes=5)).replace(microsecond=0))
 
     def business_time(self, day: date) -> datetime:
-        return self.at(day, self.rng.randint(8, 16), self.rng.choice([0, 5, 10, 15, 20, 30, 40, 45, 50]))
+        return self.at(
+            day, self.rng.randint(8, 16), self.rng.choice([0, 5, 10, 15, 20, 30, 40, 45, 50])
+        )
 
     def days_ago(self, days: int) -> date:
         return self.today - timedelta(days=days)
@@ -217,7 +345,9 @@ class Builder:
                 "created_at": created,
                 "updated_at": created,
             }
-            row["id"] = self.conn.execute(insert(tables.organizations).values(**row)).inserted_primary_key[0]
+            row["id"] = self.conn.execute(
+                insert(tables.organizations).values(**row).returning(tables.organizations.c.id)
+            ).scalar_one()
             row["slug"] = slug
             orgs.append(row)
         return orgs
@@ -244,7 +374,9 @@ class Builder:
                 "created_at": created,
                 "updated_at": created,
             }
-            row["id"] = self.conn.execute(insert(tables.contacts).values(**row)).inserted_primary_key[0]
+            row["id"] = self.conn.execute(
+                insert(tables.contacts).values(**row).returning(tables.contacts.c.id)
+            ).scalar_one()
             contacts.append(row)
         return contacts
 
@@ -267,27 +399,73 @@ class Builder:
         for days in WON_RECENT + WON_OLDER:
             close = self.days_ago(days)
             created = self.business_time(close - timedelta(days=self.rng.randint(25, 110)))
-            planned.append(PlannedDeal("won", self.won_path(), close, created, self.rng.choice(customers), self.value(), 100))
+            planned.append(
+                PlannedDeal(
+                    "won",
+                    self.won_path(),
+                    close,
+                    created,
+                    self.rng.choice(customers),
+                    self.value(),
+                    100,
+                )
+            )
 
         for days in LOST_RECENT + LOST_OLDER:
             close = self.days_ago(days)
             created = self.business_time(close - timedelta(days=self.rng.randint(20, 90)))
             reached = stages.OPEN[: self.rng.randint(1, 4)]
-            planned.append(PlannedDeal("lost", [*reached, "lost"], close, created, self.rng.choice(with_org), self.value(), 0))
+            planned.append(
+                PlannedDeal(
+                    "lost",
+                    [*reached, "lost"],
+                    close,
+                    created,
+                    self.rng.choice(with_org),
+                    self.value(),
+                    0,
+                )
+            )
 
         for stage, count in OPEN_COUNTS.items():
             path = list(stages.OPEN[: stages.RANK[stage] + 1])
             for index in range(count):
                 late = index < LATE[stage]
-                close = self.days_ago(self.rng.randint(3, 20)) if late else self.today + timedelta(days=self.rng.randint(30, 120))
-                created = self.business_time(self.days_ago(self.rng.randint(25 if late else 5, 160)))
-                planned.append(PlannedDeal(stage, path, close, created, self.rng.choice(with_org), self.value(), stages.USUAL_PROBABILITY[stage]))
+                close = (
+                    self.days_ago(self.rng.randint(3, 20))
+                    if late
+                    else self.today + timedelta(days=self.rng.randint(30, 120))
+                )
+                created = self.business_time(
+                    self.days_ago(self.rng.randint(25 if late else 5, 160))
+                )
+                planned.append(
+                    PlannedDeal(
+                        stage,
+                        path,
+                        close,
+                        created,
+                        self.rng.choice(with_org),
+                        self.value(),
+                        stages.USUAL_PROBABILITY[stage],
+                    )
+                )
 
         for stage, count in NO_CLOSE_DATE.items():
             path = list(stages.OPEN[: stages.RANK[stage] + 1])
             for _ in range(count):
                 created = self.business_time(self.days_ago(self.rng.randint(2, 40)))
-                planned.append(PlannedDeal(stage, path, None, created, self.rng.choice(with_org), self.value(), stages.USUAL_PROBABILITY[stage]))
+                planned.append(
+                    PlannedDeal(
+                        stage,
+                        path,
+                        None,
+                        created,
+                        self.rng.choice(with_org),
+                        self.value(),
+                        stages.USUAL_PROBABILITY[stage],
+                    )
+                )
 
         names = DEAL_NAMES[:]
         self.rng.shuffle(names)
@@ -300,12 +478,17 @@ class Builder:
 
     def stage_steps(self, deal: PlannedDeal) -> None:
         """The stage changes along the deal's path, spread from its creation to its close or to now."""
-        end = self.at(deal.close_date, 15, 0) if deal.stage in stages.CLOSED else self.now - timedelta(hours=3)
+        closed_on = deal.close_date if deal.stage in stages.CLOSED else None
+        end = self.at(closed_on, 15, 0) if closed_on is not None else self.now - timedelta(hours=3)
         end = max(end, deal.created + timedelta(hours=1))
         changes = list(zip(deal.path, deal.path[1:]))
         span = end - deal.created
         for index, (from_stage, to_stage) in enumerate(changes, start=1):
-            moment = deal.created + span * index / len(changes) if deal.stage in stages.CLOSED else deal.created + span * index / (len(changes) + 1)
+            moment = (
+                deal.created + span * index / len(changes)
+                if deal.stage in stages.CLOSED
+                else deal.created + span * index / (len(changes) + 1)
+            )
             deal.steps.append((from_stage, to_stage, moment.replace(microsecond=0)))
         for stage in deal.path:
             deal.furthest = stages.furthest(deal.furthest, stage)
@@ -321,7 +504,8 @@ class Builder:
             self.stage_steps(deal)
             updated = deal.steps[-1][2] if deal.steps else deal.created
             deal.id = self.conn.execute(
-                insert(tables.deals).values(
+                insert(tables.deals)
+                .values(
                     name=deal.name,
                     organization_id=deal.contact["organization_id"],
                     contact_id=deal.contact["id"],
@@ -334,7 +518,8 @@ class Builder:
                     created_at=deal.created,
                     updated_at=updated,
                 )
-            ).inserted_primary_key[0]
+                .returning(tables.deals.c.id)
+            ).scalar_one()
         return ordered
 
     # Activities
@@ -361,7 +546,16 @@ class Builder:
         self.conn.execute(insert(tables.activities), rows)
         return len(rows)
 
-    def activity_row(self, deal: PlannedDeal | None, contact: dict, kind: str, description: str, occurred: datetime, follow_up: date | None = None, done: bool = False) -> dict:
+    def activity_row(
+        self,
+        deal: PlannedDeal | None,
+        contact: dict,
+        kind: str,
+        description: str,
+        occurred: datetime,
+        follow_up: date | None = None,
+        done: bool = False,
+    ) -> dict:
         logged_on_deal = deal is not None and self.rng.random() < 0.6
         tie = deal if (logged_on_deal or self.rng.random() < 0.5) else None
         return {
@@ -384,11 +578,25 @@ class Builder:
         rows = []
 
         def follow_up(due: date, done: bool = False) -> None:
-            occurred_day = min(due - timedelta(days=self.rng.randint(1, 9)), self.days_ago(self.rng.randint(0, 8)))
-            deal = self.rng.choice([d for d in open_deals if d.created.date() < occurred_day] or open_deals)
+            occurred_day = min(
+                due - timedelta(days=self.rng.randint(1, 9)), self.days_ago(self.rng.randint(0, 8))
+            )
+            deal = self.rng.choice(
+                [d for d in open_deals if d.created.date() < occurred_day] or open_deals
+            )
             occurred = max(self.business_time(occurred_day), deal.created + timedelta(hours=2))
             text = FOLLOW_UPS[len(rows) % len(FOLLOW_UPS)]
-            rows.append(self.activity_row(deal, deal.contact, self.rng.choice(["note", "call", "email"]), text, occurred, due, done))
+            rows.append(
+                self.activity_row(
+                    deal,
+                    deal.contact,
+                    self.rng.choice(["note", "call", "email"]),
+                    text,
+                    occurred,
+                    due,
+                    done,
+                )
+            )
 
         for days in OVERDUE_OFFSETS:
             follow_up(self.days_ago(days))
@@ -406,10 +614,23 @@ class Builder:
             # Most activity is recent, so the dashboard looks alive.
             days = int(self.rng.triangular(0, 150, 3))
             day = self.days_ago(days)
-            candidates = [d for d in deals if d.created.date() <= day and (d.close_date is None or d.stage in stages.OPEN or d.close_date >= day)]
+            candidates = [
+                d
+                for d in deals
+                if d.created.date() <= day
+                and (d.close_date is None or d.stage in stages.OPEN or d.close_date >= day)
+            ]
             if candidates and self.rng.random() < 0.8:
                 deal = self.rng.choice(candidates)
-                rows.append(self.activity_row(deal, deal.contact, kind, text, max(self.business_time(day), deal.created + timedelta(hours=2))))
+                rows.append(
+                    self.activity_row(
+                        deal,
+                        deal.contact,
+                        kind,
+                        text,
+                        max(self.business_time(day), deal.created + timedelta(hours=2)),
+                    )
+                )
             else:
                 contact = self.rng.choice(contacts)
                 rows.append(self.activity_row(None, contact, kind, text, self.business_time(day)))
@@ -421,7 +642,12 @@ class Builder:
         deals = self.deals(contacts)
         stage_change_count = self.stage_changes(deals)
         self.other_activities(deals, contacts, ACTIVITY_TOTAL - stage_change_count)
-        return {"organizations": len(orgs), "contacts": len(contacts), "deals": len(deals), "activities": ACTIVITY_TOTAL}
+        return {
+            "organizations": len(orgs),
+            "contacts": len(contacts),
+            "deals": len(deals),
+            "activities": ACTIVITY_TOTAL,
+        }
 
 
 def clear(conn: Connection) -> None:

@@ -1,10 +1,21 @@
-import { useEffect } from 'react';
+import { useEffect, useEffectEvent } from 'react';
 import { Autocomplete, Textarea, TextInput } from '@mantine/core';
 import { useForm } from '@mantine/form';
 import { FormDialog } from '../../components/FormDialog';
-import { changedFields, maxLength, requiredName, serverFieldErrors, textOrNull } from '../../lib/forms';
+import {
+  changedFields,
+  maxLength,
+  requiredName,
+  serverFieldErrors,
+  textOrNull,
+} from '../../lib/forms';
 import { notifyFailure, notifySaved } from '../../lib/notify';
-import { useIndustries, useSaveOrganization, type Organization, type OrganizationInput } from './api';
+import {
+  useIndustries,
+  useSaveOrganization,
+  type Organization,
+  type OrganizationInput,
+} from './api';
 
 type Props = {
   opened: boolean;
@@ -47,13 +58,15 @@ export function OrganizationForm({ opened, onClose, organization, onSaved }: Pro
     },
   });
 
+  // Start afresh each time the dialog opens, so a cancelled edit doesn't linger. Reading the
+  // props from an Effect Event keeps a parent's re-render from wiping what's being typed.
+  const resetForm = useEffectEvent(() => {
+    form.setValues(valuesOf(organization));
+    form.resetDirty(valuesOf(organization));
+    form.clearErrors();
+  });
   useEffect(() => {
-    if (opened) {
-      form.setValues(valuesOf(organization));
-      form.resetDirty(valuesOf(organization));
-      form.clearErrors();
-    }
-    // eslint-disable-next-line react-hooks/exhaustive-deps
+    if (opened) resetForm();
   }, [opened, organization?.id]);
 
   const submit = form.onSubmit(async (values) => {

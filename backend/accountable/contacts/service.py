@@ -32,9 +32,13 @@ def get(conn: Connection, contact_id: int) -> dict:
 def get_detail(conn: Connection, contact_id: int) -> dict:
     """With the counts the delete message needs."""
     contact = get(conn, contact_id)
-    contact["deal_count"] = conn.scalar(select(func.count()).where(deals.c.contact_id == contact_id))
+    contact["deal_count"] = conn.scalar(
+        select(func.count()).where(deals.c.contact_id == contact_id)
+    )
     contact["logged_activity_count"] = conn.scalar(
-        select(func.count()).where(activities.c.logged_on == "contact", activities.c.contact_id == contact_id)
+        select(func.count()).where(
+            activities.c.logged_on == "contact", activities.c.contact_id == contact_id
+        )
     )
     return contact
 
@@ -54,7 +58,9 @@ def _check_organization(conn: Connection, data: dict) -> None:
 def create(conn: Connection, data: dict) -> dict:
     _check_organization(conn, data)
     now = clock.now()
-    new_id = conn.execute(insert(contacts).values(**data, created_at=now, updated_at=now)).inserted_primary_key[0]
+    new_id = conn.execute(
+        insert(contacts).values(**data, created_at=now, updated_at=now).returning(contacts.c.id)
+    ).scalar_one()
     return get_detail(conn, new_id)
 
 
@@ -62,7 +68,11 @@ def update_(conn: Connection, contact_id: int, changes: dict) -> dict:
     get(conn, contact_id)
     _check_organization(conn, changes)
     if changes:
-        conn.execute(update(contacts).where(contacts.c.id == contact_id).values(**changes, updated_at=clock.now()))
+        conn.execute(
+            update(contacts)
+            .where(contacts.c.id == contact_id)
+            .values(**changes, updated_at=clock.now())
+        )
     return get_detail(conn, contact_id)
 
 
@@ -87,13 +97,24 @@ def list_(
         query = query.where(contacts.c.organization_id == organization_id)
     found = listing.search_filter(
         q,
-        [contacts.c.name, contacts.c.email, contacts.c.phone, contacts.c.job_title, organizations.c.name],
+        [
+            contacts.c.name,
+            contacts.c.email,
+            contacts.c.phone,
+            contacts.c.job_title,
+            organizations.c.name,
+        ],
     )
     if found is not None:
         query = query.where(found)
     return listing.fetch_page(
-        conn, query, sort_expression=SORT_KEYS[sort], order=order,
-        id_column=contacts.c.id, page=page, page_size=page_size,
+        conn,
+        query,
+        sort_expression=SORT_KEYS[sort],
+        order=order,
+        id_column=contacts.c.id,
+        page=page,
+        page_size=page_size,
     )
 
 
@@ -101,7 +122,11 @@ def delete_(conn: Connection, contact_id: int) -> None:
     """Activities logged on the contact go. Their deals, and activities logged on a deal,
     stay and are unlinked by the SET NULL foreign keys."""
     get(conn, contact_id)
-    conn.execute(delete(activities).where(activities.c.logged_on == "contact", activities.c.contact_id == contact_id))
+    conn.execute(
+        delete(activities).where(
+            activities.c.logged_on == "contact", activities.c.contact_id == contact_id
+        )
+    )
     conn.execute(delete(contacts).where(contacts.c.id == contact_id))
 
 
@@ -109,8 +134,14 @@ def make_customer(conn: Connection, contact_id: int | None) -> dict | None:
     """Makes the contact a customer. Returns {id, name} if the status changed, otherwise None."""
     if contact_id is None:
         return None
-    row = conn.execute(select(contacts.c.id, contacts.c.name, contacts.c.status).where(contacts.c.id == contact_id)).first()
+    row = conn.execute(
+        select(contacts.c.id, contacts.c.name, contacts.c.status).where(contacts.c.id == contact_id)
+    ).first()
     if row is None or row.status == "customer":
         return None
-    conn.execute(update(contacts).where(contacts.c.id == contact_id).values(status="customer", updated_at=clock.now()))
+    conn.execute(
+        update(contacts)
+        .where(contacts.c.id == contact_id)
+        .values(status="customer", updated_at=clock.now())
+    )
     return {"id": row.id, "name": row.name}

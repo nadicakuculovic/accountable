@@ -24,7 +24,16 @@ export function Funnel({ stages }: { stages: FunnelStage[] }) {
             radius={10}
             p={0}
             position="top-end"
-            label={<ChartTip title={info.name} rows={[['Value', money(row.value)], ['Deals', row.count], ['Share of New', share]]} />}
+            label={
+              <ChartTip
+                title={info.name}
+                rows={[
+                  ['Value', money(row.value)],
+                  ['Deals', row.count],
+                  ['Share of New', share],
+                ]}
+              />
+            }
           >
             <li className="hrow" data-stage={row.stage}>
               <span className="hrow-label">
@@ -40,7 +49,11 @@ export function Funnel({ stages }: { stages: FunnelStage[] }) {
               <span className="hrow-track" aria-hidden>
                 <span
                   className="hrow-bar"
-                  style={{ width: top > 0 ? `${(row.value / top) * 100}%` : 0, background: info.fill, minWidth: row.value > 0 ? 4 : 0 }}
+                  style={{
+                    width: top > 0 ? `${(row.value / top) * 100}%` : 0,
+                    background: info.fill,
+                    minWidth: row.value > 0 ? 4 : 0,
+                  }}
                 />
               </span>
             </li>

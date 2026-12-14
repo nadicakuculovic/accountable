@@ -1,10 +1,9 @@
 from datetime import timedelta
 
 import pytest
-from sqlalchemy import select
-
 from accountable import seed, stages, tables
 from conftest import TODAY
+from sqlalchemy import select
 
 
 @pytest.fixture
@@ -26,8 +25,12 @@ def test_counts(seeded):
     assert len(orgs) == 20
     assert len({o["industry"] for o in orgs}) == 8
     assert len(contacts) == 60
-    assert {s: sum(c["status"] == s for c in contacts) for s in ("lead", "qualified", "customer")} == {
-        "lead": 20, "qualified": 20, "customer": 20,
+    assert {
+        s: sum(c["status"] == s for c in contacts) for s in ("lead", "qualified", "customer")
+    } == {
+        "lead": 20,
+        "qualified": 20,
+        "customer": 20,
     }
     assert sum(c["organization_id"] is None for c in contacts) == 4
     assert len(deals) == 80
@@ -51,15 +54,25 @@ def test_recent_closed_and_late_deals(seeded):
     recent = TODAY - timedelta(days=30)
     assert sum(d["stage"] == "won" and d["close_date"] >= recent for d in deals) >= 4
     assert sum(d["stage"] == "lost" and d["close_date"] >= recent for d in deals) >= 2
-    late = [d for d in deals if d["stage"] in stages.OPEN and d["close_date"] and d["close_date"] < TODAY]
+    late = [
+        d
+        for d in deals
+        if d["stage"] in stages.OPEN and d["close_date"] and d["close_date"] < TODAY
+    ]
     assert len(late) == 5
 
 
 def test_follow_ups(seeded):
     activities = [a for a in rows(seeded, tables.activities) if a["follow_up_date"] is not None]
     overdue = [a for a in activities if not a["done"] and a["follow_up_date"] < TODAY]
-    due_soon = [a for a in activities if not a["done"] and TODAY <= a["follow_up_date"] <= TODAY + timedelta(days=6)]
-    later = [a for a in activities if not a["done"] and a["follow_up_date"] > TODAY + timedelta(days=6)]
+    due_soon = [
+        a
+        for a in activities
+        if not a["done"] and TODAY <= a["follow_up_date"] <= TODAY + timedelta(days=6)
+    ]
+    later = [
+        a for a in activities if not a["done"] and a["follow_up_date"] > TODAY + timedelta(days=6)
+    ]
     done = [a for a in activities if a["done"]]
     assert (len(overdue), len(due_soon), len(later), len(done)) == (8, 8, 10, 6)
 

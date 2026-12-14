@@ -1,5 +1,14 @@
-import { useEffect, useMemo, useState } from 'react';
-import { Button, Checkbox, Group, Input, SegmentedControl, Select, Stack, Textarea } from '@mantine/core';
+import { useEffect, useEffectEvent, useMemo, useState } from 'react';
+import {
+  Button,
+  Checkbox,
+  Group,
+  Input,
+  SegmentedControl,
+  Select,
+  Stack,
+  Textarea,
+} from '@mantine/core';
 import { DateInput, DateTimePicker } from '@mantine/dates';
 import { useForm, type UseFormReturnType } from '@mantine/form';
 import dayjs from 'dayjs';
@@ -7,7 +16,15 @@ import { FormDialog } from '../../components/FormDialog';
 import { changedFields, maxLength, serverFieldErrors } from '../../lib/forms';
 import { notifyFailure, notifySaved } from '../../lib/notify';
 import { useDeals } from '../deals/api';
-import { useLogActivity, useUpdateActivity, type Activity, type ActivityInput, type ActivityUpdate, type LoggedType, type TimelineScope } from './api';
+import {
+  useLogActivity,
+  useUpdateActivity,
+  type Activity,
+  type ActivityInput,
+  type ActivityUpdate,
+  type LoggedType,
+  type TimelineScope,
+} from './api';
 
 type Values = {
   type: LoggedType;
@@ -40,12 +57,21 @@ const dealId = (value: string | null) => (value ? Number(value) : null);
 /** The deals a contact is the main contact for: the only deals an activity on them can be tied to. */
 function DealChoice({ form, contactId }: { form: UseFormReturnType<Values>; contactId: number }) {
   const deals = useDeals({ contact_id: contactId, sort: 'name', page_size: 100 });
-  const data = (deals.data?.items ?? []).map((deal) => ({ value: String(deal.id), label: deal.name }));
+  const data = (deals.data?.items ?? []).map((deal) => ({
+    value: String(deal.id),
+    label: deal.name,
+  }));
   return (
     <Select
       label="Deal"
       description="Tie it to one of their deals, and it shows on the deal's timeline too."
-      placeholder={deals.isLoading ? 'Loading deals…' : data.length ? 'Not tied to a deal' : 'They have no deals'}
+      placeholder={
+        deals.isLoading
+          ? 'Loading deals…'
+          : data.length
+            ? 'Not tied to a deal'
+            : 'They have no deals'
+      }
       data={data}
       clearable
       searchable
@@ -78,7 +104,15 @@ function ActivityFields({ form, dealsOf, mainContact, showDone }: FieldsProps) {
           onChange={(value) => form.setFieldValue('type', value as LoggedType)}
         />
       </Input.Wrapper>
-      <Textarea label="Description" withAsterisk autosize minRows={2} maxRows={8} data-autofocus {...form.getInputProps('description')} />
+      <Textarea
+        label="Description"
+        withAsterisk
+        autosize
+        minRows={2}
+        maxRows={8}
+        data-autofocus
+        {...form.getInputProps('description')}
+      />
       <Group grow align="flex-start">
         <DateTimePicker
           label="When it happened"
@@ -95,7 +129,9 @@ function ActivityFields({ form, dealsOf, mainContact, showDone }: FieldsProps) {
           {...form.getInputProps('follow_up_date')}
         />
       </Group>
-      {showDone && form.values.follow_up_date ? <Checkbox label="Done" {...form.getInputProps('done', { type: 'checkbox' })} /> : null}
+      {showDone && form.values.follow_up_date ? (
+        <Checkbox label="Done" {...form.getInputProps('done', { type: 'checkbox' })} />
+      ) : null}
       {dealsOf !== undefined ? <DealChoice form={form} contactId={dealsOf} /> : null}
       {mainContact !== undefined ? (
         <p className="form-note">
@@ -113,15 +149,35 @@ export function ActivityForm({ scope, onClose }: { scope: TimelineScope; onClose
   const log = useLogActivity();
   const openedAt = useMemo(() => dayjs().format(LOCAL), []);
   const form = useForm<Values>({
-    initialValues: { type: 'note', description: '', occurred_at: openedAt, follow_up_date: null, deal_id: null, done: false },
+    initialValues: {
+      type: 'note',
+      description: '',
+      occurred_at: openedAt,
+      follow_up_date: null,
+      deal_id: null,
+      done: false,
+    },
     validate,
   });
 
   const submit = form.onSubmit(async (values) => {
     const body: ActivityInput =
       scope.kind === 'contact'
-        ? { logged_on: 'contact', contact_id: scope.contactId, deal_id: dealId(values.deal_id), type: values.type, description: values.description.trim(), follow_up_date: values.follow_up_date }
-        : { logged_on: 'deal', deal_id: scope.dealId, type: values.type, description: values.description.trim(), follow_up_date: values.follow_up_date };
+        ? {
+            logged_on: 'contact',
+            contact_id: scope.contactId,
+            deal_id: dealId(values.deal_id),
+            type: values.type,
+            description: values.description.trim(),
+            follow_up_date: values.follow_up_date,
+          }
+        : {
+            logged_on: 'deal',
+            deal_id: scope.dealId,
+            type: values.type,
+            description: values.description.trim(),
+            follow_up_date: values.follow_up_date,
+          };
     // Left at its default, the time is when it's saved rather than when the form opened.
     if (values.occurred_at !== openedAt) body.occurred_at = toServerTime(values.occurred_at);
     try {
@@ -167,14 +223,23 @@ function valuesOf(activity: Activity): Values {
   };
 }
 
-function EditActivityForm({ activity, opened, onClose }: { activity: Activity; opened: boolean; onClose: () => void }) {
+function EditActivityForm({
+  activity,
+  opened,
+  onClose,
+}: {
+  activity: Activity;
+  opened: boolean;
+  onClose: () => void;
+}) {
   const update = useUpdateActivity();
   const initial = useMemo(() => valuesOf(activity), [activity]);
   const form = useForm<Values>({ initialValues: initial, validate });
 
+  // Reset each time the dialog opens, so a cancelled edit doesn't linger.
+  const resetForm = useEffectEvent(() => form.reset());
   useEffect(() => {
-    // Reset each time the dialog opens, so a cancelled edit doesn't linger.
-    if (opened) form.reset();
+    if (opened) resetForm();
   }, [opened]);
 
   const submit = form.onSubmit(async (values) => {
@@ -185,7 +250,8 @@ function EditActivityForm({ activity, opened, onClose }: { activity: Activity; o
     if (changes.occurred_at) body.occurred_at = toServerTime(changes.occurred_at);
     if ('follow_up_date' in changes) body.follow_up_date = changes.follow_up_date ?? null;
     if ('done' in changes) body.done = changes.done;
-    if ('deal_id' in changes && activity.logged_on === 'contact') body.deal_id = dealId(changes.deal_id ?? null);
+    if ('deal_id' in changes && activity.logged_on === 'contact')
+      body.deal_id = dealId(changes.deal_id ?? null);
     try {
       if (Object.keys(body).length > 0) await update.mutateAsync({ id: activity.id, body });
       notifySaved('Activity saved');
@@ -197,12 +263,21 @@ function EditActivityForm({ activity, opened, onClose }: { activity: Activity; o
     }
   });
 
-  const typeName = TYPE_OPTIONS.find((option) => option.value === initial.type)?.label.toLowerCase() ?? 'activity';
+  const typeName =
+    TYPE_OPTIONS.find((option) => option.value === initial.type)?.label.toLowerCase() ?? 'activity';
   return (
-    <FormDialog opened={opened} onClose={onClose} title={`Edit ${typeName}`} onSubmit={submit} saving={update.isPending}>
+    <FormDialog
+      opened={opened}
+      onClose={onClose}
+      title={`Edit ${typeName}`}
+      onSubmit={submit}
+      saving={update.isPending}
+    >
       <ActivityFields
         form={form}
-        dealsOf={activity.logged_on === 'contact' && activity.contact_id ? activity.contact_id : undefined}
+        dealsOf={
+          activity.logged_on === 'contact' && activity.contact_id ? activity.contact_id : undefined
+        }
         showDone
       />
     </FormDialog>
@@ -210,11 +285,24 @@ function EditActivityForm({ activity, opened, onClose }: { activity: Activity; o
 }
 
 /** Editing opens in a dialog. The record it was logged on can't change. */
-export function EditActivityDialog({ activity, onClose }: { activity: Activity | null; onClose: () => void }) {
+export function EditActivityDialog({
+  activity,
+  onClose,
+}: {
+  activity: Activity | null;
+  onClose: () => void;
+}) {
   // Keep the last activity while the dialog animates closed.
   const shown = useLastDefined(activity);
   if (!shown) return null;
-  return <EditActivityForm key={`${shown.id}:${shown.updated_at}`} activity={shown} opened={activity !== null} onClose={onClose} />;
+  return (
+    <EditActivityForm
+      key={`${shown.id}:${shown.updated_at}`}
+      activity={shown}
+      opened={activity !== null}
+      onClose={onClose}
+    />
+  );
 }
 
 function useLastDefined<T>(value: T | null): T | null {

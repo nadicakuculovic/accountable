@@ -5,7 +5,10 @@ import { search } from './helpers';
 const nav = (page: Page) => page.getByRole('navigation', { name: 'Sections' });
 
 async function expectCurrent(page: Page, section: string) {
-  await expect(nav(page).getByRole('link', { name: section })).toHaveAttribute('aria-current', 'page');
+  await expect(nav(page).getByRole('link', { name: section })).toHaveAttribute(
+    'aria-current',
+    'page',
+  );
   await expect(nav(page).locator('[aria-current="page"]')).toHaveCount(1);
 }
 
@@ -19,20 +22,35 @@ test('opening the app lands on the dashboard, filled with sample data', async ({
   }
   await expect(page.locator('[data-kpi="open"] .tile-sub')).toHaveText(/^\d+ open deals$/);
   // The strip shows the four open stages.
-  await expect(page.getByRole('region', { name: 'Open pipeline by stage' }).locator('.pstrip-seg')).toHaveCount(4);
+  await expect(
+    page.getByRole('region', { name: 'Open pipeline by stage' }).locator('.pstrip-seg'),
+  ).toHaveCount(4);
   // The line chart draws a line, and the bar chart has bars.
-  await expect(page.locator('[data-chart="revenue"] .recharts-line-curve')).toHaveAttribute('d', /M.+L.+/);
-  expect(await page.locator('[data-chart="deals"] .recharts-bar-rectangle').count()).toBeGreaterThan(6);
+  await expect(page.locator('[data-chart="revenue"] .recharts-line-curve')).toHaveAttribute(
+    'd',
+    /M.+L.+/,
+  );
+  expect(
+    await page.locator('[data-chart="deals"] .recharts-bar-rectangle').count(),
+  ).toBeGreaterThan(6);
   // The funnel runs from New to Won, each with deals.
   const funnel = page.getByRole('list', { name: 'Funnel' }).getByRole('listitem');
   await expect(funnel).toHaveCount(5);
   for (const row of await funnel.all()) await expect(row).toContainText(/[1-9]\d* deals?, \d+%/);
-  await expect(page.getByRole('region', { name: 'Overdue' }).getByRole('listitem').first()).toBeVisible();
-  await expect(page.getByRole('region', { name: 'Due soon' }).getByRole('listitem').first()).toBeVisible();
-  await expect(page.getByRole('list', { name: 'Recent activity' }).getByRole('listitem')).toHaveCount(10);
+  await expect(
+    page.getByRole('region', { name: 'Overdue' }).getByRole('listitem').first(),
+  ).toBeVisible();
+  await expect(
+    page.getByRole('region', { name: 'Due soon' }).getByRole('listitem').first(),
+  ).toBeVisible();
+  await expect(
+    page.getByRole('list', { name: 'Recent activity' }).getByRole('listitem'),
+  ).toHaveCount(10);
 });
 
-test('each section shows sample records, and the navigation marks where you are', async ({ page }) => {
+test('each section shows sample records, and the navigation marks where you are', async ({
+  page,
+}) => {
   await page.goto('/');
   for (const [section, plural, sample] of [
     ['Organizations', 'organizations', 'Northgale Software'],

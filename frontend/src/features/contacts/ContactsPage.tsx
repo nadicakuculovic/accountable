@@ -23,7 +23,12 @@ export function ContactsPage() {
 
   const columns: DataColumn<Contact>[] = useMemo(
     () => [
-      { id: 'name', header: 'Name', sortKey: 'name', cell: (c) => <Link to={`/contacts/${c.id}`}>{c.name}</Link> },
+      {
+        id: 'name',
+        header: 'Name',
+        sortKey: 'name',
+        cell: (c) => <Link to={`/contacts/${c.id}`}>{c.name}</Link>,
+      },
       {
         id: 'organization',
         header: 'Organization',
@@ -38,7 +43,12 @@ export function ContactsPage() {
       { id: 'job_title', header: 'Job title', sortKey: 'job_title', cell: (c) => c.job_title },
       { id: 'email', header: 'Email', sortKey: 'email', cell: (c) => c.email },
       { id: 'phone', header: 'Phone', sortKey: 'phone', cell: (c) => c.phone },
-      { id: 'status', header: 'Status', sortKey: 'status', cell: (c) => <StatusBadge value={c.status} /> },
+      {
+        id: 'status',
+        header: 'Status',
+        sortKey: 'status',
+        cell: (c) => <StatusBadge value={c.status} />,
+      },
     ],
     [],
   );
@@ -77,7 +87,10 @@ export function ContactsPage() {
             radius={10}
             value={table.status || 'all'}
             onChange={(value) => table.setStatus(value === 'all' ? '' : value)}
-            data={[{ value: 'all', label: 'All' }, ...STATUSES.map((s) => ({ value: s.key, label: s.name }))]}
+            data={[
+              { value: 'all', label: 'All' },
+              ...STATUSES.map((s) => ({ value: s.key, label: s.name })),
+            ]}
           />
         }
       />
@@ -90,7 +103,11 @@ export function ContactsPage() {
         messageKey={['contact', deleting?.id]}
         message={async () => {
           const contact = await getContact(deleting!.id);
-          return contactDeleteMessage(contact.name, contact.deal_count, contact.logged_activity_count);
+          return contactDeleteMessage(
+            contact.name,
+            contact.deal_count,
+            contact.logged_activity_count,
+          );
         }}
         onConfirm={() => remove.mutateAsync(deleting!.id)}
       />

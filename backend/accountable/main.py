@@ -38,7 +38,11 @@ def create_app() -> FastAPI:
     async def invalid(_request: Request, error: Invalid):
         return JSONResponse(
             status_code=422,
-            content={"detail": [{"loc": ["body", error.field], "msg": error.message, "type": "value_error"}]},
+            content={
+                "detail": [
+                    {"loc": ["body", error.field], "msg": error.message, "type": "value_error"}
+                ]
+            },
         )
 
     @app.exception_handler(Conflict)
@@ -49,7 +53,13 @@ def create_app() -> FastAPI:
     def health() -> dict:
         return {"status": "ok"}
 
-    for router in (organizations_router, contacts_router, deals_router, activities_router, dashboard_router):
+    for router in (
+        organizations_router,
+        contacts_router,
+        deals_router,
+        activities_router,
+        dashboard_router,
+    ):
         app.include_router(router)
 
     return app

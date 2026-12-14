@@ -1,6 +1,5 @@
-from sqlalchemy import func, select
-
 from accountable import db, seed, tables
+from sqlalchemy import func, select
 
 
 def test_reset_while_another_connection_holds_the_file(db_file, engine, client, make):
@@ -18,6 +17,9 @@ def test_reset_while_another_connection_holds_the_file(db_file, engine, client, 
 
     assert counts == {"organizations": 20, "contacts": 60, "deals": 80, "activities": 250}
     assert client.get(f"/api/organizations/{added['id']}").status_code == 404
-    names = [o["name"] for o in client.get("/api/organizations", params={"page_size": 100}).json()["items"]]
+    names = [
+        o["name"]
+        for o in client.get("/api/organizations", params={"page_size": 100}).json()["items"]
+    ]
     assert "Added before the reset" not in names
     assert len(names) == 20

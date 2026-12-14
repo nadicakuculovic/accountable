@@ -7,8 +7,18 @@ export const LINE = '#057A5C';
 export const FILL = '#06D6A0';
 export const SLATE = '#5A7882';
 
-export const AXIS_TICK = { fontSize: 11.5, fontWeight: 500, fill: 'var(--slate-ink)', fontFamily: 'var(--mantine-font-family)' };
-export const AXIS_NUM = { fontSize: 11, fill: 'var(--slate-ink)', fontFamily: 'var(--mantine-font-family-monospace)', letterSpacing: '-0.02em' };
+export const AXIS_TICK = {
+  fontSize: 11.5,
+  fontWeight: 500,
+  fill: 'var(--slate-ink)',
+  fontFamily: 'var(--mantine-font-family)',
+};
+export const AXIS_NUM = {
+  fontSize: 11,
+  fill: 'var(--slate-ink)',
+  fontFamily: 'var(--mantine-font-family-monospace)',
+  letterSpacing: '-0.02em',
+};
 
 export type MonthPoint = Month & { label: string; title: string };
 
