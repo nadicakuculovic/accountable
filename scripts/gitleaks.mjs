@@ -1,6 +1,7 @@
 // Scans the repo for secrets with gitleaks: every commit in the git history, then the
 // files on disk that git would commit. Files git ignores, such as .env and the installed
 // libraries, are skipped: they are never committed.
+// With --staged it scans only the staged changes, for the pre-commit hook.
 // Downloads the official gitleaks release the first time, checked against its SHA-256.
 import { createHash } from 'node:crypto';
 import { spawnSync } from 'node:child_process';
@@ -26,6 +27,7 @@ const root = join(dirname(fileURLToPath(import.meta.url)), '..');
 const toolDir = join(root, 'node_modules', '.cache', 'gitleaks', VERSION);
 const binary = join(toolDir, isWindows ? 'gitleaks.exe' : 'gitleaks');
 const scanOptions = ['--no-banner', '--redact', '--verbose'];
+const STAGED_FLAG = '--staged';
 
 function releaseTarget() {
   const target = `${PLATFORM_NAMES[process.platform]}_${process.arch}`;
@@ -105,14 +107,23 @@ function scan(label, args, env = process.env) {
   return result.status === 0;
 }
 
-async function main() {
-  if (!existsSync(binary)) await install();
+function scanStaged() {
+  return scan('the staged changes', ['git', '--pre-commit', '--staged', '.']);
+}
+
+function scanHistoryAndFiles() {
   const historyClean = scan('the git history', ['git', '.']);
   const treeClean = scan('the files on disk, except those git ignores', ['dir', '.'], {
     ...process.env,
     GITLEAKS_CONFIG_TOML: workingTreeConfig(),
   });
-  process.exit(historyClean && treeClean ? 0 : 1);
+  return historyClean && treeClean;
+}
+
+async function main() {
+  if (!existsSync(binary)) await install();
+  const clean = process.argv.includes(STAGED_FLAG) ? scanStaged() : scanHistoryAndFiles();
+  process.exit(clean ? 0 : 1);
 }
 
 await main();

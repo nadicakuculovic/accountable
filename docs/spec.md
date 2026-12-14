@@ -373,6 +373,8 @@ The commands are typed in a terminal in the project folder. Three programs are i
   - types: tsc for the frontend and the end-to-end tests, ty for the backend
   - secrets: gitleaks, over the whole git history and the files git would commit
 - No check is switched off in the code: there are no `eslint-disable`, `noqa` or `type: ignore` comments.
+- `git commit` runs a pre-commit hook: it formats the staged files, then runs the linters, the type checkers and gitleaks, and stops the commit if any of them fails. It leaves out the tests, so that it stays quick.
+- In Claude Code, the coding agent, `npm run check:quick` runs when the agent finishes a turn, and what fails is sent back to it to fix, once a turn. The agent can't change `.env`.
 - The tests use their own database, so running them never changes your data.
 - An end-to-end test fails if the browser's console shows an error, an API request fails, or the page asks for anything from a host other than 127.0.0.1.
 - Passing tests is necessary, but it isn't enough. The app is also used by hand in a real browser, the way a salesperson would, with each screen checked by eye and no errors in the browser's console.
@@ -400,6 +402,11 @@ pyproject.toml, uv.lock   the Python project; installs the package `accountable`
                           settings for ruff, ty and coverage
 eslint.config.js          ESLint's rules
 .prettierrc.json          Prettier's settings; .prettierignore lists what it leaves alone
+lefthook.yml              the git pre-commit hook; `npm install` installs it
+.claude/
+  settings.json           Claude Code's permissions and hooks
+  hooks/                  protect-env.mjs blocks edits to .env; check-on-stop.mjs runs
+                          `npm run check:quick` when the agent finishes a turn
 scripts/
   ensure-installed.mjs    installs the libraries before `npm run dev` if they're missing or out of date
   gitleaks.mjs            downloads gitleaks once, then scans the history and the files on disk
@@ -785,7 +792,15 @@ The look is mockup 3, Signal, chosen from three mockups in `docs/mockups/`: 1 Le
 - ESLint runs with `--max-warnings 0`, so a warning fails the check too, and a disable comment that no longer hides anything is an error.
 - The coverage settings are in `pyproject.toml` (pytest-cov, with branches) and `frontend/vite.config.ts`. The frontend counts all of `src` except the tests, the test helpers and test fixtures.
 - ESLint's `typescript-eslint` needs TypeScript's JavaScript API, which TypeScript 7 doesn't have. npm installs TypeScript 6 at the root for it, as its peer dependency; the frontend's own TypeScript 7 does the type checking. ESLint 10 is used with `eslint-plugin-jsx-a11y-x`, the eslint-community fork of `eslint-plugin-jsx-a11y`, which supports it and has the same rules.
-- gitleaks isn't an npm or Python package. `scripts/gitleaks.mjs` downloads the official release for the computer's system into `node_modules/.cache/gitleaks/` the first time, checked against its SHA-256. It scans every commit, then the files on disk except those git ignores, such as `.env`, the database and the installed libraries, which are never committed. Findings are shown with the secret hidden.
+- gitleaks isn't an npm or Python package. `scripts/gitleaks.mjs` downloads the official release for the computer's system into `node_modules/.cache/gitleaks/` the first time, checked against its SHA-256. It scans every commit, then the files on disk except those git ignores, such as `.env`, the database and the installed libraries, which are never committed. Findings are shown with the secret hidden. With `--staged`, it scans only the staged changes, for the pre-commit hook.
+
+**Hooks**
+- The pre-commit hook is lefthook's, set in `lefthook.yml`. It formats the staged files with Prettier and ruff format and stages the result. Then it runs, side by side, ESLint and ruff check on the staged files, tsc and ty on the whole project, and gitleaks on the staged changes. A commit takes about 3 to 6 seconds.
+- `npm install` installs the hook, through the `prepare` script in `package.json`. lefthook's own install script is turned off in `allowScripts`, so there's one way the hook gets installed.
+- While the hook runs, lefthook sets aside the unstaged changes in a file that is only partly staged, and puts them back by line number afterwards. If the formatter changed the number of lines above them, they land in the wrong place. Stage whole files, or run `npm run format` first.
+- Claude Code's hooks are set in `.claude/settings.json`, with their scripts in `.claude/hooks/`:
+  - `check-on-stop.mjs`, a Stop hook, runs `npm run check:quick` when the agent finishes a turn. If it fails, the hook keeps the agent going and sends it the output of the checks that failed; the full output is in `logs/check-quick.log`. When the agent is already going on because of this hook (`stop_hook_active`), the hook lets it stop without running the checks again, so it blocks once a turn and can't loop.
+  - `protect-env.mjs`, a PreToolUse hook, blocks Edit and Write on `.env` and `.env.*`, but not `.env.example`. It also blocks any Bash or PowerShell command that names one of those files, since a command's text can't show reliably whether it writes to the file. So a command that only mentions `.env`, in a commit message, a search or text it writes to another file, is blocked too, and the agent is told to reword it.
 
 ### 3.9 Performance
 

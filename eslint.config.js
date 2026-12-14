@@ -1,4 +1,5 @@
-// Lints the frontend, the end-to-end tests and the scripts. `npm run check` runs it.
+// Lints the frontend, the end-to-end tests, the scripts and the coding agent's hooks.
+// `npm run check` runs it.
 import js from '@eslint/js';
 import prettier from 'eslint-config-prettier';
 import jsxA11y from 'eslint-plugin-jsx-a11y-x';
@@ -37,7 +38,7 @@ export default defineConfig([
     languageOptions: { globals: globals.browser },
   },
   {
-    files: ['*.js', 'scripts/**', 'e2e/**', 'frontend/vite.config.ts'],
+    files: ['*.js', 'scripts/**', '.claude/hooks/**', 'e2e/**', 'frontend/vite.config.ts'],
     languageOptions: { globals: globals.node },
   },
   // Last, so Prettier alone decides the formatting.

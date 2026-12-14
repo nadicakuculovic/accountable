@@ -21,3 +21,5 @@ Update `docs/STATUS.md` when you finish a piece of work
 - Run `npm run check` before calling a piece of work finished, and fix what it finds until it passes. If only md files are changed, do not run it.
 - Fix the code, not the rules: no `eslint-disable`, `noqa` or `type: ignore` comments, no coverage-ignore comments, and no config changes that loosen a check. If a rule doesn't suit the project, ask the user first.
 - A test marked `.only` makes the run fail, since it would skip the others.
+- `git commit` runs a pre-commit hook (`lefthook.yml`) that formats the staged files, then runs the linters, the type checkers and gitleaks. Don't skip it with `--no-verify`; fix what it finds.
+- In Claude Code, `npm run check:quick` runs when you finish a turn, and edits to `.env` are blocked (`.claude/settings.json`).
