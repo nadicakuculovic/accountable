@@ -2,6 +2,7 @@ import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { screen, waitFor, within } from '@testing-library/react';
 import { http, HttpResponse } from 'msw';
 import { keepPreviousData, useQuery } from '@tanstack/react-query';
+import { useNavigationType } from 'react-router';
 import { api, type Page } from '../api/client';
 import { server } from '../test/server';
 import { renderWithProviders } from '../test/render';
@@ -152,6 +153,33 @@ describe('DataTable', () => {
     await screen.findByText('Person 26');
     expect(range()).toHaveTextContent('26–50 of 312');
     expect(table()).not.toHaveAttribute('aria-busy');
+  });
+
+  it('moves to the last page when its own page has no rows left, such as after a delete', async () => {
+    total = 80;
+    let navigation = '';
+    function NavigationSpy() {
+      navigation = useNavigationType();
+      return null;
+    }
+    const { queryClient, search } = renderWithProviders(
+      <>
+        <Harness />
+        <NavigationSpy />
+      </>,
+      { route: '/contacts?page=4' },
+    );
+    await screen.findByText('Person 80');
+
+    // The five rows on page 4 are deleted, and the table refreshes.
+    total = 75;
+    await queryClient.invalidateQueries();
+
+    await screen.findByText('Person 51');
+    expect(search().get('page')).toBe('3');
+    expect(screen.getByText(/of/, { selector: '.table-range' })).toHaveTextContent('51–75 of 75');
+    // Replaced, not added, so Back doesn't lead to the empty page again.
+    expect(navigation).toBe('REPLACE');
   });
 
   it('reads its state from the address', async () => {

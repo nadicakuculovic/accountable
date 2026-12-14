@@ -15,7 +15,8 @@ export type TableState = {
 export type TableControls = TableState & {
   setQ: (q: string) => void;
   setSort: (sort: string) => void;
-  setPage: (page: number) => void;
+  /** With replace, the new page takes the current history entry's place. */
+  setPage: (page: number, options?: { replace?: boolean }) => void;
   setSize: (size: number) => void;
   setStatus: (status: string) => void;
   /** The list endpoint's params for this state. */
@@ -42,7 +43,7 @@ export function useTableState(defaults: { sort: string; order?: 'asc' | 'desc' }
   }, [searchParams, defaults.sort, defaultOrder]);
 
   const update = useCallback(
-    (changes: Partial<TableState>) => {
+    (changes: Partial<TableState>, { replace = false }: { replace?: boolean } = {}) => {
       setSearchParams(
         (current) => {
           const next = new URLSearchParams(current);
@@ -58,7 +59,7 @@ export function useTableState(defaults: { sort: string; order?: 'asc' | 'desc' }
           }
           return next;
         },
-        { replace: false },
+        { replace },
       );
     },
     [setSearchParams, defaults.sort, defaultOrder],
@@ -69,7 +70,7 @@ export function useTableState(defaults: { sort: string; order?: 'asc' | 'desc' }
     setQ: (q) => update({ q, page: 1 }),
     setSort: (sort) =>
       update(sort === state.sort ? { order: state.order === 'asc' ? 'desc' : 'asc', page: 1 } : { sort, order: 'asc', page: 1 }),
-    setPage: (page) => update({ page }),
+    setPage: (page, options) => update({ page }, options),
     setSize: (size) => update({ size, page: 1 }),
     setStatus: (status) => update({ status, page: 1 }),
     params: {

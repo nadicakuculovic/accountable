@@ -23,8 +23,14 @@ function OrganizationContacts({ organizationId }: { organizationId: number }) {
   const contacts = query.data?.items ?? [];
   if (query.isLoading) return <p className="muted">Loading contacts…</p>;
   if (contacts.length === 0) return <p className="serif empty-line">No contacts yet</p>;
+  const total = query.data?.total ?? contacts.length;
   return (
     <table className="mini-table">
+      {total > contacts.length ? (
+        <caption className="muted">
+          Showing {contacts.length} of {total}
+        </caption>
+      ) : null}
       <thead>
         <tr>
           <th>Name</th>

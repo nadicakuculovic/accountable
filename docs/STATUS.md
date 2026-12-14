@@ -1,4 +1,4 @@
-The MVP in `docs/plan.md` is built: all nine phases (0 to 8), with every test in its Proof section.
+The MVP in `docs/plan.md` is built: all nine phases (0 to 8), with every test in its Proof section, and the hands-on check in a real browser (criterion 8) is done.
 
 ## Install
 
@@ -18,7 +18,7 @@ If port 8000 is taken, the API can't start and `npm run dev` stops both servers.
 
 ## Tests
 
-`npm test` passes: 150 backend tests (B1 to B12), 78 frontend tests in 16 files (F1 to F11), and 33 end-to-end tests (E1 to E9). It also passed from a clean copy of the repo (no `node_modules`, `.venv` or database).
+`npm test` passes: 150 backend tests (B1 to B12), 81 frontend tests in 17 files (F1 to F11, plus `OrganizationPage.test.tsx`), and 33 end-to-end tests (E1 to E9). It also passed from a clean copy of the repo (no `node_modules`, `.venv` or database).
 
 ## Where the code differs from the plan
 
@@ -33,10 +33,6 @@ If port 8000 is taken, the API can't start and `npm run dev` stops both servers.
 - **Stage colors and the dataviz palette check:** the stage colors from the spec fail an automated palette check (Marigold too light, Slate too gray, Won and Coral close for color-blind readers). They're kept because the spec sets them. Every colored part also has a text label, parts are separated by gaps, the charts have tooltips, and the revenue chart has a table for screen readers.
 - **The current stage on a deal's page** is white bold 14px text on Cerulean (4.0:1) for Proposal and on Raspberry (3.6:1) for Lost. That meets 3.7 of the spec ("large or bold text"), but WCAG AA counts bold text as large only from 18.66px.
 
-## Open
-
-- **Criterion 8:** the hands-on check by a person, in Chrome with the console open.
-
 ## History
 
 - 2026-12-11: `docs/intent.md` clarified after an interview (delete rules, required fields, stage probabilities, timelines, Won/Lost handling, follow-up window, scale, browsers, date format, test coverage).
@@ -49,3 +45,5 @@ If port 8000 is taken, the API can't start and `npm run dev` stops both servers.
 - 2026-12-11: Fixed a flaky end-to-end test ("sort by name both ways and page forward"). While the next page loaded, the tables kept the last page's rows but already showed the next page's range ("26–34 of 34"), and the test read the rows in that moment (seen in its trace). The range now follows the rows on screen, the table is marked `aria-busy` while loading, and the e2e `column()` helper waits for that. A Vitest test holds a page's response to check the in-between state. The deals sorting test now searches by its own organization, so leftover data from earlier runs can't push its deals to page 2. Both tests passed 20 runs each in a row.
 - 2026-12-11: `npm test` now runs all three test suites even when one fails, and fails if any test fails or is marked `.only`. Checked with three throwaway tests (a failing pytest, a Vitest `it.only` and a failing Playwright test): all three suites ran, each was reported, and `npm test` exited with 1. Playwright also rejected a `test.only`. With them removed, `npm test` passes: 150, 78 and 32 tests. `AGENTS.md` now says to run `npm test` before calling work finished.
 - 2026-12-11: Compared the running app with the Signal mockup (`docs/mockups/3-signal.html`) using Playwright: matching elements on the dashboard and the board were measured in both (size, spacing, fonts, colors, rounding), and the charts and tooltips checked by position. Fixed what differed: the root font size, which shrank every Mantine part (the "Add deal" button was 32px with 13px text against the mockup's 38px and 14px); checkbox edges (Mantine's light gray, 1.5:1 on white, against the mockup's Slate); follow-up count badges, panel heading spacing, activity icon size and line height, the Late badge on cards and the column add icon; chart axis margins (the plot area and labels now sit exactly where the mockup's do); the y-axis letter spacing; short month names in chart tooltips ("Jul 2026"); and the pipeline strip's tooltip, which now uses the same labeled rows as the chart tooltips (Open deals, Value, Expected revenue). A new end-to-end test hovers the strip and the funnel. The remaining differences are the sample data. `npm test` passes.
+- 2026-12-14: Criterion 8, the hands-on check in a real browser, done by the user.
+- 2026-12-14: Two fixes from a review of the branch against `docs/REVIEW.md`. Deleting the last row on a table's last page left that page empty, with a line such as "76–75 of 75": the address kept the old page number. A table whose page comes back with no rows now moves to the last page that has rows, replacing the address so Back doesn't lead to the empty page (a new test in `DataTable.test.tsx`). The organization page's contacts list stopped at 100 without saying so; it now says "Showing 100 of 140", as its deals list does (`OrganizationPage.test.tsx`).

@@ -80,6 +80,14 @@ export function DataTable<T extends { id: number }>({
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [input]);
 
+  // A page can be left with no rows, such as after deleting its last one, or from an old link.
+  // Go to the last page that has rows. Replace the address, so Back doesn't lead here again.
+  useEffect(() => {
+    if (!data || data.items.length > 0 || data.total === 0 || data.page <= 1) return;
+    state.setPage(Math.ceil(data.total / data.page_size), { replace: true });
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [data]);
+
   const tanstackColumns = useMemo(() => {
     const helper = createColumnHelper<typeof features, T>();
     return helper.columns(
