@@ -1,4 +1,5 @@
 import { NavLink } from 'react-router';
+import { Switch, useMantineColorScheme } from '@mantine/core';
 import {
   IconBuilding,
   IconLayoutDashboard,
@@ -17,6 +18,19 @@ const SECTIONS: { to: string; label: string; icon: Icon; end?: boolean }[] = [
   { to: '/pipeline', label: 'Pipeline', icon: IconLayoutKanban },
 ];
 
+/** Turns dark mode on and off. Mantine marks the mode on the page and saves the choice. */
+function DarkModeSwitch() {
+  const { colorScheme, setColorScheme } = useMantineColorScheme();
+  return (
+    <Switch
+      className="side-switch"
+      label="Dark mode"
+      checked={colorScheme === 'dark'}
+      onChange={(event) => setColorScheme(event.currentTarget.checked ? 'dark' : 'light')}
+    />
+  );
+}
+
 export function Sidebar() {
   return (
     <aside className="side">
@@ -33,6 +47,7 @@ export function Sidebar() {
             </NavLink>
           ))}
         </nav>
+        <DarkModeSwitch />
       </div>
     </aside>
   );

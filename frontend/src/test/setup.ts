@@ -33,5 +33,9 @@ afterEach(() => {
   // Mantine keeps its messages in one store for the whole file. Past five, new ones
   // wait in a queue unseen, so a test could miss its own or find an earlier test's.
   notifications.clean();
+  // jsdom keeps local storage and the page's root element for the whole file, so one
+  // test's dark mode would carry into the next.
+  localStorage.clear();
+  document.documentElement.removeAttribute('data-mantine-color-scheme');
 });
 afterAll(() => server.close());

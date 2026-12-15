@@ -40,7 +40,7 @@
   cursor: pointer;
 }
 .col-add:hover {
-  background: rgba(255, 255, 255, 0.25);
+  background: var(--column-wash);
 }
 .col-sum {
   padding: 10px 4px 12px;
@@ -56,7 +56,7 @@
 .col-sum-top .num {
   font-size: 15px;
   font-weight: 600;
-  color: var(--midnight);
+  color: var(--ink);
 }
 
 /* Each column scrolls on its own, with its scrollbar hidden. */
@@ -90,12 +90,12 @@
 .deal-card {
   padding: 13px 14px;
   border-radius: 12px;
-  background: var(--white);
+  background: var(--panel);
   cursor: grab;
 }
 .deal-card.is-overlay {
   cursor: grabbing;
-  box-shadow: 0 12px 28px rgba(7, 59, 76, 0.18);
+  box-shadow: 0 12px 28px var(--shadow);
 }
 .deal-card .tag {
   height: 20px;

@@ -16,6 +16,7 @@
   min-height: 146px;
   padding: 20px 22px;
   border-radius: 22px;
+  /* Text on the bright fills is Midnight in both modes. */
   color: var(--midnight);
 }
 .tile-label {
@@ -43,12 +44,12 @@
 .tile-coral {
   background: var(--coral);
 }
-.tile-midnight {
-  background: var(--midnight);
-  color: var(--sea-mist);
+.tile-mark {
+  background: var(--mark);
+  color: var(--on-mark);
 }
-.tile-midnight .tile-value {
-  color: var(--white);
+.tile-mark .tile-value {
+  color: var(--on-mark-strong);
 }
 
 .year-total {

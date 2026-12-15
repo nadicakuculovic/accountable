@@ -29,7 +29,7 @@ export function DealsWonChart({ points }: { points: MonthPoint[] }) {
             tickCount={3}
           />
           <Tooltip
-            cursor={{ fill: 'rgba(7, 59, 76, 0.05)' }}
+            cursor={{ fill: 'var(--chart-cursor)', stroke: 'var(--chart-cursor-edge)' }}
             isAnimationActive={false}
             content={({ active, payload }) => {
               const point = payload?.[0]?.payload as MonthPoint | undefined;

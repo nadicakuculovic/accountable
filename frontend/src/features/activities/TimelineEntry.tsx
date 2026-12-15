@@ -86,6 +86,7 @@ export function TimelineEntry({ activity, scope, today, onEdit, onDelete }: Prop
             <Menu.Item
               leftSection={<IconTrash size={15} />}
               color="danger"
+              c="var(--delete-ink)"
               onClick={() => onDelete(activity)}
             >
               Delete

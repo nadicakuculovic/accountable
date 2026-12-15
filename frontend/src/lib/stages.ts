@@ -1,4 +1,4 @@
-/** Mirrors backend/accountable/stages.py, and adds each stage's colors (spec 3.7). */
+/** Mirrors backend/accountable/stages.py, and adds which color tokens each stage uses (spec 3.7). */
 
 export type StageKey = 'new' | 'qualified' | 'proposal' | 'negotiation' | 'won' | 'lost';
 export type Status = 'lead' | 'qualified' | 'customer';
@@ -8,18 +8,18 @@ export type StageInfo = {
   name: string;
   probability: number;
   open: boolean;
-  /** The bright fill, for column headers, strips and dots. */
+  /** The bright fill, for column headers, strips and dots. The same in both modes. */
   fill: string;
-  /** The darker shade, for small text on light backgrounds. */
+  /** The shade for small text: darker than the fill in light mode, lighter in dark mode. */
   shade: string;
-  /** The light tint, for badge backgrounds. */
+  /** The tint, for badge backgrounds. */
   tint: string;
-  /** Text color on the fill. */
+  /** Text color on the fill. The same in both modes. */
   onFill: string;
 };
 
-const MIDNIGHT = '#073B4C';
-const WHITE = '#FFFFFF';
+const MIDNIGHT = 'var(--midnight)';
+const WHITE = 'var(--white)';
 
 export const STAGES: StageInfo[] = [
   {
@@ -27,9 +27,9 @@ export const STAGES: StageInfo[] = [
     name: 'New',
     probability: 5,
     open: true,
-    fill: '#5A7882',
-    shade: '#4F6E78',
-    tint: '#EBEFF0',
+    fill: 'var(--slate)',
+    shade: 'var(--slate-ink)',
+    tint: 'var(--slate-tint)',
     onFill: WHITE,
   },
   {
@@ -37,9 +37,9 @@ export const STAGES: StageInfo[] = [
     name: 'Qualified',
     probability: 20,
     open: true,
-    fill: '#FFC145',
-    shade: '#8A5A00',
-    tint: '#FFF8E9',
+    fill: 'var(--marigold)',
+    shade: 'var(--marigold-ink)',
+    tint: 'var(--marigold-tint)',
     onFill: MIDNIGHT,
   },
   {
@@ -47,9 +47,9 @@ export const STAGES: StageInfo[] = [
     name: 'Proposal',
     probability: 40,
     open: true,
-    fill: '#118AB2',
-    shade: '#0B6F90',
-    tint: '#E2F1F6',
+    fill: 'var(--cerulean)',
+    shade: 'var(--cerulean-ink)',
+    tint: 'var(--cerulean-tint)',
     onFill: WHITE,
   },
   {
@@ -57,9 +57,9 @@ export const STAGES: StageInfo[] = [
     name: 'Negotiation',
     probability: 70,
     open: true,
-    fill: '#F78C6B',
-    shade: '#A65A3C',
-    tint: '#FEF1ED',
+    fill: 'var(--coral)',
+    shade: 'var(--coral-ink)',
+    tint: 'var(--coral-tint)',
     onFill: MIDNIGHT,
   },
   {
@@ -67,9 +67,9 @@ export const STAGES: StageInfo[] = [
     name: 'Won',
     probability: 100,
     open: false,
-    fill: '#06D6A0',
-    shade: '#057A5C',
-    tint: '#E1FAF4',
+    fill: 'var(--sea-green)',
+    shade: 'var(--sea-green-ink)',
+    tint: 'var(--sea-green-tint)',
     onFill: MIDNIGHT,
   },
   {
@@ -77,9 +77,9 @@ export const STAGES: StageInfo[] = [
     name: 'Lost',
     probability: 0,
     open: false,
-    fill: '#EF476F',
-    shade: '#BE2A52',
-    tint: '#FDE9EE',
+    fill: 'var(--raspberry)',
+    shade: 'var(--raspberry-ink)',
+    tint: 'var(--raspberry-tint)',
     onFill: WHITE,
   },
 ];
@@ -113,9 +113,27 @@ export type StatusInfo = { key: Status; name: string; fill: string; shade: strin
 
 /** The brand's order for three things side by side: Sea Green, Marigold, Coral. */
 export const STATUSES: StatusInfo[] = [
-  { key: 'lead', name: 'Lead', fill: '#F78C6B', shade: '#A65A3C', tint: '#FEF1ED' },
-  { key: 'qualified', name: 'Qualified', fill: '#FFC145', shade: '#8A5A00', tint: '#FFF8E9' },
-  { key: 'customer', name: 'Customer', fill: '#06D6A0', shade: '#057A5C', tint: '#E1FAF4' },
+  {
+    key: 'lead',
+    name: 'Lead',
+    fill: 'var(--coral)',
+    shade: 'var(--coral-ink)',
+    tint: 'var(--coral-tint)',
+  },
+  {
+    key: 'qualified',
+    name: 'Qualified',
+    fill: 'var(--marigold)',
+    shade: 'var(--marigold-ink)',
+    tint: 'var(--marigold-tint)',
+  },
+  {
+    key: 'customer',
+    name: 'Customer',
+    fill: 'var(--sea-green)',
+    shade: 'var(--sea-green-ink)',
+    tint: 'var(--sea-green-tint)',
+  },
 ];
 
 export function status(key: Status): StatusInfo {

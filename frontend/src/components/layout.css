@@ -13,6 +13,16 @@
   display: flex;
   flex-direction: column;
   gap: 30px;
+  /* The window's height less the sidebar's padding, so the switch sits at the bottom. */
+  min-height: calc(100vh - 48px);
+}
+.side-switch {
+  margin-top: auto;
+  padding: 0 12px;
+}
+.side-switch .mantine-Switch-label {
+  font-size: 14px;
+  font-weight: 500;
 }
 .brand {
   display: flex;
@@ -34,20 +44,20 @@
   height: 40px;
   padding: 0 12px;
   border-radius: 12px;
-  color: var(--midnight);
+  color: var(--ink);
   font-weight: 500;
 }
 .nav-link:hover {
-  background: var(--white);
+  background: var(--panel);
   text-decoration: none;
 }
 .nav-link.active {
-  background: var(--midnight);
-  color: var(--sea-mist);
+  background: var(--mark);
+  color: var(--on-mark);
   font-weight: 600;
 }
 .nav-link.active .nav-icon {
-  color: var(--sea-green);
+  color: var(--mark-icon);
 }
 
 .main {
@@ -168,7 +178,7 @@
   padding: 6px 0;
 }
 .strong-link {
-  color: var(--midnight);
+  color: var(--ink);
   font-weight: 600;
 }
 
@@ -218,7 +228,7 @@
   border: 0;
   border-radius: 10px;
   background: var(--page);
-  color: var(--midnight);
+  color: var(--ink);
   font: inherit;
   font-weight: 500;
   cursor: pointer;

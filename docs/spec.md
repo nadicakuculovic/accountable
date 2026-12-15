@@ -620,10 +620,11 @@ The backend does all of this arithmetic in SQL.
   - The 14 px text size is set on `body`, not `html`. Mantine sizes its parts in rem and expects a 16 px root.
 - **Colors and the two modes:**
   - Every color is a token: a CSS variable with a light value and a dark value. The values are defined once, in `theme/tokens.ts`, and set through `cssVariablesResolver` in `theme/theme.ts`. Mantine marks the mode on the page's root element (`data-mantine-color-scheme`), and the variables follow it.
-  - No other file has a color value. The CSS, the components, the logo, the charts and `lib/stages.ts` all use the variables. Recharts takes `var(--…)` for its fills and strokes.
+  - No other file has a color value, apart from Mantine's color lists in `theme/theme.ts`. The CSS, the components, the logo, the charts and `lib/stages.ts` all use the variables. Recharts takes `var(--…)` for its fills and strokes.
   - Tokens are named by their job, such as the page, a panel, ink, secondary ink, grid lines, and each color's text shade and tint, so their values can differ between the modes. The brand's fill colors, Midnight and Sea Mist have one value in both modes.
   - The switching uses Mantine's own color scheme support, with no new library. `defaultColorScheme` is light, and `localStorageColorSchemeManager` saves the choice in the browser's local storage. Mantine's `dark` color list is replaced with the brand's dark surfaces, so its inputs, menus and dialogs match.
-  - A few lines of inline script in `frontend/index.html` read the saved choice and set the mode on the root element before the app loads, so a page opened in dark mode doesn't show light first.
+  - Mantine uses some steps of that list for more than one job: inputs and messages would get the same color. So inputs, unchecked checkboxes and the paging buttons get the panel color from a setting in `theme/theme.ts` or a rule in `theme/global.css`, and dialogs, menus and messages keep Midnight.
+  - A few lines of inline script in `frontend/index.html` read the saved choice and set the mode on the root element before the app loads, so a page opened in dark mode doesn't show light first. A style beside the script gives a page marked dark `color-scheme: dark`, so until the app's colors arrive the browser draws a dark page, not a white one.
 - **Vite:** `optimizeDeps.include` in `vite.config.ts` lists the libraries up front. Without it, Vite re-bundled one in the middle of a session and the page loaded two copies of React.
 - **Shared code:**
   - One `DataTable` component gives all three tables their search, sortable headings, paging and row actions.
@@ -784,7 +785,7 @@ The brand gives dark mode a `#04232E` page, black panels and cards, and Sea Mist
   | Inputs | Black, with a `#2C4A55` edge |
   | Hovered rows and secondary buttons | `#04232E` |
   | Grid lines and dividers | `#1F3C47` |
-  | Shadows | Black |
+  | Shadows | Black at 60% |
 
 - **Ink:**
   - Text is Sea Mist `#CDD8DB`: 14.4:1 on black, 11.2:1 on the dark page and 8.3:1 on Midnight.
@@ -805,7 +806,7 @@ The brand gives dark mode a `#04232E` page, black panels and cards, and Sea Mist
 
 - **Where the shades are used:**
   - Links, Due soon and the focus ring: Cerulean `#64B6D1`. The ring is on every control, as in light mode.
-  - Late, Overdue and the errors under fields: Raspberry `#F5809C`.
+  - Late, Overdue, the errors under fields, the Delete icons in tables, the Delete item in the timeline menu and the weekend days in date pickers: Raspberry `#F5809C`. In light mode the menu item and the weekend days keep Mantine's own reds.
 - **Midnight fills become Sea Mist.** Where light mode fills something with Midnight to mark it out, dark mode fills it with Sea Mist, with Midnight text (8.3:1):
   - the current section in the sidebar, whose icon is the darker Sea Green `#057A5C` (3.7:1)
   - the current page in a table's paging
@@ -819,7 +820,7 @@ The brand gives dark mode a `#04232E` page, black panels and cards, and Sea Mist
   - The revenue line and the deal bars are Sea Green `#06D6A0` (11.1:1 on black), in place of `#057A5C`.
   - The fill under the line is the same flat Sea Green at 16%, which comes out dark on black. The line has 8.9:1 against it.
   - The hovered point's ring is black, the panel color, as it's white in light mode.
-  - The bar chart's hover band is a faint Sea Mist, in place of a faint Midnight.
+  - The bar chart's hover band is a faint Sea Mist with a `#1F3C47` edge, in place of a faint Midnight with a light gray edge.
   - Grid lines are `#1F3C47`, axis text is `#9AAEB4`, and the funnel's labels are Sea Mist.
   - Every stage fill reaches 3:1 on black, with Slate the lowest at 4.4:1. The dataviz check flags the same things as in light mode, and also that Sea Green and Coral are brighter than its dark-mode band. The answer is the same: every colored part has its name beside it, parts are separated by gaps, the charts have tooltips, and the monthly charts have a table for screen readers.
 
@@ -848,7 +849,8 @@ The brand gives dark mode a `#04232E` page, black panels and cards, and Sea Mist
   - the timeline and the activity form
   - the board's totals, and its instant update and undo
   - the dashboard's tiles, funnel and follow-ups
-  - the "Dark mode" switch, and that the theme gives every color token a light and a dark value
+  - the "Dark mode" switch, and the inline script that picks the mode before the app loads
+  - the color tokens: every token has a light and a dark value, light mode's values are pinned to what they were before dark mode, and the contrast of each dark text color is measured against black, the dark page and Midnight
 - Vitest fails the run if a test is marked `.only`.
 
 **End-to-end: Playwright Test with `channel: 'chrome'`**
@@ -858,7 +860,10 @@ The brand gives dark mode a `#04232E` page, black panels and cards, and Sea Mist
 - The tests cover every section and every action in 2.4, the reset command, and the two error states.
 - The board is tested by dragging with `page.mouse`, in small steps, waiting for the move's response, and with the keyboard.
 - Refreshing the page is checked after each kind of change.
-- Dark mode: a test turns the switch on and checks that the page is dark, reloads and checks that it's still dark, then turns it off and checks that light mode is remembered after a reload too.
+- Dark mode:
+  - A test turns the switch on and checks that the page, a panel and the pipeline are dark, reloads and checks that it's still dark, then turns it off and checks that light mode is remembered after a reload too.
+  - With dark mode saved and the app's script blocked, the page is already marked dark.
+  - In dark mode, the revenue line, the Add deal dialog and the "Deal added" message have their dark colors.
 - Playwright fails the run if a test is marked `.only`.
 - Playwright lists the results in the terminal and writes an HTML report to `playwright-report/`, with the trace of each failed test. `npx playwright show-report` opens it.
 

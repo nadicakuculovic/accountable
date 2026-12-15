@@ -7,7 +7,7 @@ import { Notifications } from '@mantine/notifications';
 import { QueryClientProvider } from '@tanstack/react-query';
 import { MemoryRouter, Route, Routes, useLocation, type Location } from 'react-router';
 import { createQueryClient } from '../api/queryClient';
-import { cssVariablesResolver, theme } from '../theme/theme';
+import { colorSchemeManager, cssVariablesResolver, theme } from '../theme/theme';
 
 type Options = {
   /** The starting address, such as /contacts?q=acme */
@@ -25,7 +25,13 @@ export function renderWithProviders(ui: ReactElement, { route = '/', path }: Opt
   }
   const user = userEvent.setup();
   const result = render(
-    <MantineProvider theme={theme} cssVariablesResolver={cssVariablesResolver} env="test">
+    <MantineProvider
+      theme={theme}
+      cssVariablesResolver={cssVariablesResolver}
+      defaultColorScheme="light"
+      colorSchemeManager={colorSchemeManager}
+      env="test"
+    >
       <QueryClientProvider client={queryClient}>
         <MemoryRouter initialEntries={[route]}>
           <ModalsProvider>

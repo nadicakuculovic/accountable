@@ -14,11 +14,11 @@ import { ChartTip } from '../../components/ChartTip';
 import {
   AXIS_NUM,
   AXIS_TICK,
+  CROSSHAIR,
   FILL,
   GRID,
   LINE,
   MonthTable,
-  SLATE,
   type MonthPoint,
 } from './charts';
 
@@ -33,7 +33,7 @@ export function RevenueChart({ points }: { points: MonthPoint[] }) {
         cy={props.cy}
         r={5}
         fill={LINE}
-        stroke="#fff"
+        stroke="var(--panel)"
         strokeWidth={2}
       />
     ) : (
@@ -63,7 +63,7 @@ export function RevenueChart({ points }: { points: MonthPoint[] }) {
             tickCount={4}
           />
           <Tooltip
-            cursor={{ stroke: SLATE, strokeWidth: 1, strokeDasharray: '3 3' }}
+            cursor={{ stroke: CROSSHAIR, strokeWidth: 1, strokeDasharray: '3 3' }}
             isAnimationActive={false}
             content={({ active, payload }) => {
               const point = payload?.[0]?.payload as MonthPoint | undefined;
@@ -96,7 +96,7 @@ export function RevenueChart({ points }: { points: MonthPoint[] }) {
             strokeLinejoin="round"
             strokeLinecap="round"
             dot={lastDot}
-            activeDot={{ r: 5, fill: LINE, stroke: '#fff', strokeWidth: 2 }}
+            activeDot={{ r: 5, fill: LINE, stroke: 'var(--panel)', strokeWidth: 2 }}
             isAnimationActive={false}
           />
         </ComposedChart>

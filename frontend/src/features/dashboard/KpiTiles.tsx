@@ -41,7 +41,7 @@ export function KpiTiles({ kpis, today }: { kpis: Kpis; today: string }) {
       label: 'Expected revenue',
       value: money(kpis.expected_revenue),
       sub: 'Weighted by probability of close',
-      tone: 'midnight',
+      tone: 'mark',
     },
   ];
   return (

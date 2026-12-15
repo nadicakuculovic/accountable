@@ -5,6 +5,25 @@
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>Accountable</title>
+    <style>
+      /* The colors come with the app's script. Until then, a page marked dark is drawn dark. */
+      :root[data-mantine-color-scheme='dark'] {
+        color-scheme: dark;
+      }
+    </style>
+    <script>
+      // Sets the saved mode before the app loads, so a page opened in dark mode shows dark
+      // from the start. The key is COLOR_SCHEME_KEY in src/theme/tokens.ts.
+      (function () {
+        var scheme = 'light';
+        try {
+          if (localStorage.getItem('accountable-color-scheme') === 'dark') scheme = 'dark';
+        } catch (error) {
+          // Storage can be blocked. Light mode is the default.
+        }
+        document.documentElement.setAttribute('data-mantine-color-scheme', scheme);
+      })();
+    </script>
   </head>
   <body>
     <div id="root"></div>

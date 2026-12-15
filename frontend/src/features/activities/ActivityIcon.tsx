@@ -30,7 +30,7 @@ export function ActivityIcon({
         width: size,
         height: size,
         background: to ? to.tint : 'var(--slate-tint)',
-        color: to ? to.shade : 'var(--midnight)',
+        color: to ? to.shade : 'var(--ink)',
       }}
       title={activityTypeName(activity)}
     >

@@ -2,14 +2,18 @@ import {
   Badge,
   Button,
   Checkbox,
+  Input,
   Modal,
   Pagination,
   Select,
+  Switch,
   TextInput,
   createTheme,
+  localStorageColorSchemeManager,
   type CSSVariablesResolver,
   type MantineColorsTuple,
 } from '@mantine/core';
+import { COLOR_SCHEME_KEY, DARK_TOKENS, LIGHT_TOKENS, SHARED_TOKENS } from './tokens';
 
 // Every tuple keeps the brand fill at index 5, which is the primary shade,
 // so `color="seaGreen"` on a filled component gives exactly the brand color.
@@ -123,22 +127,58 @@ const gray: MantineColorsTuple = [
   '#3A545C',
   '#073B4C',
 ];
+// Mantine draws its dark mode from this list. Its steps, by what Mantine uses them for:
+// 0 text; 1 to 3 secondary text and placeholders; 4 and 5 edges, and hovers on Midnight;
+// 6 dropdowns, menus, date pickers and messages, which are Midnight; 7 and 8 hovers in
+// dropdowns, on the dark page's color; 9 black.
+const dark: MantineColorsTuple = [
+  DARK_TOKENS['--ink'],
+  DARK_TOKENS['--ink-soft'],
+  DARK_TOKENS['--ink-soft'],
+  DARK_TOKENS['--ink-soft'],
+  DARK_TOKENS['--edge'],
+  DARK_TOKENS['--edge'],
+  DARK_TOKENS['--raised'],
+  DARK_TOKENS['--page'],
+  DARK_TOKENS['--page'],
+  DARK_TOKENS['--panel'],
+];
 
-const midnightInk = '#073B4C';
+// Text on the bright fills is Midnight in both modes.
+const midnightInk = SHARED_TOKENS['--midnight'];
 
 /**
- * Mantine sets these per color scheme, on a selector that outranks a plain
- * :root rule, so they're set here. Each has the contrast in 3.7 of the spec.
+ * Mantine's own colors, by the job each token does. Mantine sets these per color scheme,
+ * on a selector that outranks a plain :root rule, so they're set here.
  */
+const mantineColors = {
+  '--mantine-color-body': 'var(--raised)',
+  '--mantine-color-text': 'var(--ink)',
+  '--mantine-color-dimmed': 'var(--slate-ink)',
+  '--mantine-color-placeholder': 'var(--ink-soft)',
+  '--mantine-color-anchor': 'var(--cerulean-ink)',
+  '--mantine-color-error': 'var(--raspberry-ink)',
+  '--mantine-color-default': 'var(--panel)',
+  '--mantine-color-default-hover': 'var(--hover)',
+  '--mantine-color-default-color': 'var(--ink)',
+};
+// Light mode keeps Mantine's own values for these.
+const mantineDarkColors = {
+  // Its gray-4 in light mode, a little darker than --edge.
+  '--mantine-color-default-border': 'var(--edge)',
+  // The Delete icons in tables. Mantine would draw them a pale pink in dark mode; this
+  // keeps them red, in Raspberry's lighter shade.
+  '--mantine-color-danger-light-color': 'var(--raspberry-ink)',
+  // The date pickers' weekend days, in Mantine's own red: 3.7:1 on Midnight. Raspberry's
+  // lighter shade has 4.9:1.
+  '--mantine-color-red-6': 'var(--raspberry-ink)',
+};
+
+/** The tokens from tokens.ts, for the mode on the page's root element. */
 export const cssVariablesResolver: CSSVariablesResolver = () => ({
-  variables: {},
-  light: {
-    '--mantine-color-dimmed': '#4F6E78',
-    '--mantine-color-anchor': '#0B6F90',
-    '--mantine-color-placeholder': '#5A7882',
-    '--mantine-color-error': '#BE2A52',
-  },
-  dark: {},
+  variables: SHARED_TOKENS,
+  light: { ...LIGHT_TOKENS, ...mantineColors },
+  dark: { ...DARK_TOKENS, ...mantineColors, ...mantineDarkColors },
 });
 const brightFills = new Set(['seaGreen', 'marigold', 'coral']);
 
@@ -147,8 +187,8 @@ export const theme = createTheme({
   primaryColor: 'seaGreen',
   primaryShade: 5,
   black: midnightInk,
-  white: '#FFFFFF',
-  colors: { seaGreen, marigold, coral, cerulean, raspberry, danger, midnight, slate, gray },
+  white: SHARED_TOKENS['--white'],
+  colors: { seaGreen, marigold, coral, cerulean, raspberry, danger, midnight, slate, gray, dark },
   fontFamily: "'Instrument Sans', system-ui, sans-serif",
   fontFamilyMonospace: "'JetBrains Mono', ui-monospace, monospace",
   headings: {
@@ -178,10 +218,10 @@ export const theme = createTheme({
           return {
             root: {
               ...size,
-              '--button-bg': '#FFFFFF',
-              '--button-hover': '#F5F8F9',
-              '--button-color': midnightInk,
-              '--button-bd': '1px solid #D5DFE2',
+              '--button-bg': 'var(--panel)',
+              '--button-hover': 'var(--hover)',
+              '--button-color': 'var(--ink)',
+              '--button-bd': '1px solid var(--edge)',
             },
           };
         }
@@ -199,6 +239,9 @@ export const theme = createTheme({
         overlayProps: { backgroundOpacity: 0.35 },
       },
     }),
+    // Every input is a panel: white in light mode, black in dark mode, where Mantine
+    // would draw it Midnight.
+    Input: Input.extend({ styles: { wrapper: { '--input-bg': 'var(--panel)' } } }),
     TextInput: TextInput.extend({ defaultProps: { radius: 10 } }),
     Select: Select.extend({ defaultProps: { radius: 10 } }),
     Checkbox: Checkbox.extend({
@@ -206,6 +249,26 @@ export const theme = createTheme({
       // 18px, as in the mockup.
       vars: () => ({ root: { '--checkbox-size': '18px' } }),
     }),
-    Pagination: Pagination.extend({ defaultProps: { radius: 10, color: 'midnight' } }),
+    Pagination: Pagination.extend({
+      defaultProps: { radius: 10 },
+      vars: () => ({
+        root: {
+          '--pagination-active-bg': 'var(--mark)',
+          '--pagination-active-color': 'var(--on-mark-strong)',
+        },
+      }),
+    }),
+    // The "Dark mode" switch: off, a Slate track with a white thumb; on, Sea Green with a
+    // Midnight thumb, like the primary button. It's always controlled, so `checked` is its state.
+    Switch: Switch.extend({
+      defaultProps: { color: 'seaGreen', withThumbIndicator: false },
+      styles: (_theme, { checked }) => ({
+        track: { '--switch-bg': checked ? 'var(--sea-green)' : 'var(--ink-soft)' },
+        thumb: { '--switch-thumb-bg': checked ? 'var(--midnight)' : 'var(--white)' },
+      }),
+    }),
   },
 });
+
+/** Saves the chosen mode in the browser, under the key index.html's inline script reads. */
+export const colorSchemeManager = localStorageColorSchemeManager({ key: COLOR_SCHEME_KEY });

@@ -2,10 +2,10 @@ import dayjs from 'dayjs';
 import { money } from '../../lib/format';
 import type { Month } from './api';
 
-export const GRID = '#E3EAEC';
-export const LINE = '#057A5C';
-export const FILL = '#06D6A0';
-export const SLATE = '#5A7882';
+export const GRID = 'var(--grid)';
+export const LINE = 'var(--chart-line)';
+export const FILL = 'var(--sea-green)';
+export const CROSSHAIR = 'var(--chart-crosshair)';
 
 export const AXIS_TICK = {
   fontSize: 11.5,

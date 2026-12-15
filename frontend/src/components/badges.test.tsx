@@ -8,7 +8,7 @@ import { StatusBadge } from './StatusBadge';
 
 const TODAY = '2026-12-11'; // a Friday
 
-// The text color the badge sets. jsdom can't resolve the brand's CSS variables, so read it as set.
+// The text color the badge sets. jsdom can't resolve the color tokens, so read it as set.
 const ink = (element: HTMLElement) => element.style.color;
 
 describe('FollowUpBadge', () => {
@@ -45,10 +45,9 @@ describe('StageBadge', () => {
   it("shows each stage's name in its shade, on its tint", () => {
     for (const info of STAGES) {
       const { unmount } = render(<StageBadge value={info.key} />);
-      expect(screen.getByText(info.name)).toHaveStyle({
-        color: info.shade,
-        backgroundColor: info.tint,
-      });
+      const badge = screen.getByText(info.name);
+      expect(ink(badge)).toBe(info.shade);
+      expect(badge.style.background).toBe(info.tint);
       unmount();
     }
   });
@@ -58,10 +57,9 @@ describe('StatusBadge', () => {
   it("shows each status's name in its shade, on its tint", () => {
     for (const info of STATUSES) {
       const { unmount } = render(<StatusBadge value={info.key} />);
-      expect(screen.getByText(info.name)).toHaveStyle({
-        color: info.shade,
-        backgroundColor: info.tint,
-      });
+      const badge = screen.getByText(info.name);
+      expect(ink(badge)).toBe(info.shade);
+      expect(badge.style.background).toBe(info.tint);
       unmount();
     }
   });

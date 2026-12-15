@@ -21,7 +21,7 @@ import '@mantine/notifications/styles.css';
 import './theme/global.css';
 
 import { App } from './App';
-import { cssVariablesResolver, theme } from './theme/theme';
+import { colorSchemeManager, cssVariablesResolver, theme } from './theme/theme';
 import { createQueryClient } from './api/queryClient';
 
 const queryClient = createQueryClient();
@@ -31,7 +31,8 @@ createRoot(document.getElementById('root')!).render(
     <MantineProvider
       theme={theme}
       cssVariablesResolver={cssVariablesResolver}
-      forceColorScheme="light"
+      defaultColorScheme="light"
+      colorSchemeManager={colorSchemeManager}
     >
       <DatesProvider settings={{ firstDayOfWeek: 0 }}>
         <QueryClientProvider client={queryClient}>

@@ -49,7 +49,7 @@
 }
 .th-sort:hover,
 .th-sort.is-active {
-  color: var(--midnight);
+  color: var(--ink);
 }
 .th-actions {
   width: 84px;
@@ -72,10 +72,10 @@
   border-radius: 0 10px 10px 0;
 }
 .row-link:hover td {
-  background: #f5f8f9;
+  background: var(--hover);
 }
 .row-link a {
-  color: var(--midnight);
+  color: var(--ink);
   font-weight: 600;
 }
 .td-actions {
@@ -127,7 +127,7 @@
 }
 .table-empty-line {
   font-size: 22px;
-  color: var(--midnight);
+  color: var(--ink);
 }
 
 .cell-muted {
