@@ -619,7 +619,7 @@ The backend does all of this arithmetic in SQL.
   - The brand colors are set with `cssVariablesResolver` in `theme/theme.ts`. Plain `:root` rules lose to Mantine's own. Mantine's `gray-7`, which it uses for secondary text, is Slate ink. In dark mode its secondary text is the dark mode's secondary ink (3.7).
   - The 14 px text size is set on `body`, not `html`. Mantine sizes its parts in rem and expects a 16 px root.
 - **Colors and the two modes:**
-  - Every color is a token: a CSS variable with a light value and a dark value, defined once, through `cssVariablesResolver` in `theme/theme.ts`. Mantine marks the mode on the page's root element (`data-mantine-color-scheme`), and the variables follow it.
+  - Every color is a token: a CSS variable with a light value and a dark value. The values are defined once, in `theme/tokens.ts`, and set through `cssVariablesResolver` in `theme/theme.ts`. Mantine marks the mode on the page's root element (`data-mantine-color-scheme`), and the variables follow it.
   - No other file has a color value. The CSS, the components, the logo, the charts and `lib/stages.ts` all use the variables. Recharts takes `var(--…)` for its fills and strokes.
   - Tokens are named by their job, such as the page, a panel, ink, secondary ink, grid lines, and each color's text shade and tint, so their values can differ between the modes. The brand's fill colors, Midnight and Sea Mist have one value in both modes.
   - The switching uses Mantine's own color scheme support, with no new library. `defaultColorScheme` is light, and `localStorageColorSchemeManager` saves the choice in the browser's local storage. Mantine's `dark` color list is replaced with the brand's dark surfaces, so its inputs, menus and dialogs match.
