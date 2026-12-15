@@ -31,13 +31,14 @@ Accountable is a business management system: a sales CRM that will grow into a f
 - **Deal:** a potential sale, with an organization and a main contact, moving through six stages.
 - **Activity:** a note, call or email that happened, or needs to happen, with a contact or a deal, with an optional follow-up date.
 
-It's in light mode, for a laptop or desktop screen, and comes with realistic sample data (2.5).
+It's for a laptop or desktop screen, has a light mode and a dark mode, and comes with realistic sample data (2.5).
 
 **Not in Accountable yet:**
 
 - Sign-in, user accounts, several people sharing the same data, or a record of who did what
 - Reaching Accountable from anywhere but the computer it runs on
-- A dark mode or a layout for phones
+- A layout for phones
+- Following the device's own light or dark setting
 - AI features
 - Email, calendar or phone integrations
 - Currencies other than US dollars
@@ -55,7 +56,13 @@ It's in light mode, for a laptop or desktop screen, and comes with realistic sam
 - **Offline:** after the first start, the app works without an internet connection. No fonts, scripts or images are loaded from the internet.
 - **Browsers:** the app works in current Chrome and Edge. Layouts are designed for 1280 px wide and up, and stay usable down to 1024 px.
 - **Speed:** these targets are for a typical laptop with up to 5,000 records in each table. Searching, sorting and paging a table responds within half a second. The dashboard loads within a second. Dragging a card on the board feels instant.
-- **Look:** every screen is sharp, modern and professional, and follows the brand. The dashboard is visually stunning, with a line chart, a bar chart and a visual of the pipeline (3.7).
+- **Look:** every screen is sharp, modern and professional, and follows the brand, in both modes. The dashboard is visually stunning, with a line chart, a bar chart and a visual of the pipeline (3.7).
+- **Light and dark mode:**
+  - The app opens in light mode. The "Dark mode" switch at the bottom of the sidebar turns dark mode on and off.
+  - The change is immediate and covers every section, including the charts, dialogs, menus and messages.
+  - The choice is saved in the browser, not in the database. It's still there after a refresh and after the app restarts, and each browser keeps its own.
+  - A page opened in dark mode shows dark from the start, with no flash of light mode.
+  - The app doesn't follow the device's own light or dark setting.
 - **Formats:**
 
   | What | Format |
@@ -202,6 +209,7 @@ A deal is late when it's open and its close date is before today. A late deal ha
 **Layout**
 
 - A sidebar on the left shows the name Accountable and the five sections: Dashboard, Organizations, Contacts, Deals and Pipeline. The current section is highlighted.
+- At the bottom of the sidebar, under the sections, is a "Dark mode" switch. The sidebar is on every page, Page not found included, so the switch is too.
 - Each page has a header with its title and its main action, such as "Add deal".
 - **Addresses:**
   - `/` for the dashboard
@@ -214,7 +222,7 @@ A deal is late when it's open and its close date is before today. A late deal ha
 
 **Tables (Organizations, Contacts and Deals)**
 
-- Each table sits on a white panel with a search box above it, and an "Add organization", "Add contact" or "Add deal" button.
+- Each table sits on a panel with a search box above it, and an "Add organization", "Add contact" or "Add deal" button.
 - **Sorting:** click a column heading to sort by it, and click again to reverse. An arrow shows the direction. The default is Name, A to Z.
 - **Search:** finds the text anywhere in the listed fields, ignoring case. It covers all records, starts a quarter of a second after typing stops, and goes back to page 1.
 - **Paging:**
@@ -233,7 +241,7 @@ A deal is late when it's open and its close date is before today. A late deal ha
 | Deals | Name, Organization, Main contact, Stage, Value, Probability, Expected revenue, Close date | Name, organization name, main contact's name |
 
 - **Contacts:** a status filter (All, Lead, Qualified, Customer) works together with the search.
-- **Deals:** sorting by stage follows the pipeline order. A late deal's close date is shown in the darker Raspberry, with a "Late" badge.
+- **Deals:** sorting by stage follows the pipeline order. A late deal's close date is shown in Raspberry's text shade (3.7), with a "Late" badge.
 
 **Record pages**
 
@@ -378,7 +386,7 @@ The commands are typed in a terminal in the project folder. Three programs are i
 - In Claude Code, the coding agent, `npm run check:quick` runs when the agent finishes a turn, and what fails is sent back to it to fix, once a turn. The agent can't change `.env`.
 - The tests use their own database, so running them never changes your data.
 - An end-to-end test fails if the browser's console shows an error, an API request fails, or the page asks for anything from a host other than 127.0.0.1.
-- Passing tests is necessary, but it isn't enough. The app is also used by hand in a real browser, the way a salesperson would, with each screen checked by eye and no errors in the browser's console.
+- Passing tests is necessary, but it isn't enough. The app is also used by hand in a real browser, the way a salesperson would, with each screen checked by eye in both modes and no errors in the browser's console.
 
 ## 3. Design
 
@@ -437,7 +445,7 @@ frontend/
     features/             organizations, contacts, deals, activities, pipeline, dashboard;
                           each with its pages, forms and api.ts
     lib/                  format.ts (money, dates, percent), stages.ts, deleteMessage.ts, forms.ts, notify.ts
-    theme/                Mantine theme, brand colors, fonts
+    theme/                Mantine theme, the color tokens for both modes, fonts
     test/                 test setup, the MSW server and a render helper
 e2e/
   playwright.config.ts
@@ -608,19 +616,27 @@ The backend does all of this arithmetic in SQL.
   - On a drop, the board updates its cache before the server answers. It works out the column and board totals again from that cache, and sets the new stage's usual probability, with the pure functions in `boardState.ts`. If the server returns an error, it puts back the saved snapshot. When the call settles, it refreshes the affected queries.
 - **Mantine and the brand:**
   - Mantine's automatic text contrast is off, and the buttons, badges and tooltips have their own styles, so Mantine's defaults don't drift from the brand.
-  - The brand colors are set with `cssVariablesResolver` in `theme/theme.ts`. Plain `:root` rules lose to Mantine's own. Mantine's `gray-7`, which it uses for secondary text, is Slate ink.
+  - The brand colors are set with `cssVariablesResolver` in `theme/theme.ts`. Plain `:root` rules lose to Mantine's own. Mantine's `gray-7`, which it uses for secondary text, is Slate ink. In dark mode its secondary text is the dark mode's secondary ink (3.7).
   - The 14 px text size is set on `body`, not `html`. Mantine sizes its parts in rem and expects a 16 px root.
+- **Colors and the two modes:**
+  - Every color is a token: a CSS variable with a light value and a dark value, defined once, through `cssVariablesResolver` in `theme/theme.ts`. Mantine marks the mode on the page's root element (`data-mantine-color-scheme`), and the variables follow it.
+  - No other file has a color value. The CSS, the components, the logo, the charts and `lib/stages.ts` all use the variables. Recharts takes `var(--…)` for its fills and strokes.
+  - Tokens are named by their job, such as the page, a panel, ink, secondary ink, grid lines, and each color's text shade and tint, so their values can differ between the modes. The brand's fill colors, Midnight and Sea Mist have one value in both modes.
+  - The switching uses Mantine's own color scheme support, with no new library. `defaultColorScheme` is light, and `localStorageColorSchemeManager` saves the choice in the browser's local storage. Mantine's `dark` color list is replaced with the brand's dark surfaces, so its inputs, menus and dialogs match.
+  - A few lines of inline script in `frontend/index.html` read the saved choice and set the mode on the root element before the app loads, so a page opened in dark mode doesn't show light first.
 - **Vite:** `optimizeDeps.include` in `vite.config.ts` lists the libraries up front. Without it, Vite re-bundled one in the middle of a session and the page loaded two copies of React.
 - **Shared code:**
   - One `DataTable` component gives all three tables their search, sortable headings, paging and row actions.
   - All formatting goes through `lib/format.ts`.
-  - The stage list, probabilities and colors come from `lib/stages.ts`, which mirrors the backend's `stages.py`.
+  - The stage list and probabilities, and which color tokens each stage uses, come from `lib/stages.ts`, which mirrors the backend's `stages.py`.
   - The delete messages come from `lib/deleteMessage.ts`.
   - The chart tooltips, on the dashboard and the board, all use `ChartTip`.
 
 ### 3.7 Visual design
 
 These rules come from the brand skill, which takes priority over general design advice.
+
+The colors in this section are light mode's. "Dark mode", at the end of the section, lists what changes in dark mode. Everything it doesn't mention is the same in both modes.
 
 **Type**
 - Headings and body use Instrument Sans. Body text is 14 px.
@@ -680,6 +696,7 @@ These rules come from the brand skill, which takes priority over general design 
 **Controls**
 - Buttons are 38 px high, with 14 px text and 16 px padding each side.
 - Checkboxes are 18 px, with a Slate edge.
+- The "Dark mode" switch has its label beside it. It's off in light mode, with a Slate track (4.3:1 on the light page) and a white thumb (4.7:1). It's on in dark mode, with a Sea Green track (8.7:1 on the dark page) and a Midnight thumb (6.4:1), like the primary button.
 - The deal page's stage control fills the current stage with its color. The text is Midnight on Marigold, Coral and Sea Green, and white bold 14 px on Slate, Cerulean (4.0:1) and Raspberry (3.6:1). That meets the "large or bold" rule above, though WCAG AA counts bold text as large only from 18.66 px.
 
 **Pipeline cards** have:
@@ -753,6 +770,59 @@ The look is mockup 3, Signal, chosen from three mockups in `docs/mockups/`: 1 Le
   | Cards | 12 px |
   | Buttons | 10 px |
 
+**Dark mode**
+
+The brand gives dark mode a `#04232E` page, black panels and cards, and Sea Mist ink. There's no mockup for it. The screenshots of the dashboard and the pipeline in both modes are in `docs/changes/dark-mode/`. Contrast was measured for each color below, on the three surfaces text sits on in dark mode: black panels, the dark page and Midnight.
+
+- **Surfaces:**
+
+  | What | Dark mode |
+  |---|---|
+  | Page background | `#04232E` |
+  | Panels and cards | Black `#000000`, rounded, with no outline |
+  | Dialogs, menus, dropdowns, date pickers and messages | Midnight `#073B4C`, which stands out from black panels (1.7:1) |
+  | Inputs | Black, with a `#2C4A55` edge |
+  | Hovered rows and secondary buttons | `#04232E` |
+  | Grid lines and dividers | `#1F3C47` |
+  | Shadows | Black |
+
+- **Ink:**
+  - Text is Sea Mist `#CDD8DB`: 14.4:1 on black, 11.2:1 on the dark page and 8.3:1 on Midnight.
+  - Secondary text, placeholders, axis text and checkbox edges are `#9AAEB4`, a light Slate: 9.1:1, 7.1:1 and 5.2:1.
+- **Colors:**
+  - The fills are the same as in light mode, and so is the text on them. That covers the four tiles, the board's column headers, the deal page's stage control, the primary and Delete buttons, checked checkboxes, the funnel's bars and the pipeline strip.
+  - Small colored text uses a lighter shade of each color, in place of the darker one.
+  - Badges, and anything else light mode draws as a tint with the color's shade as text, use a dark tint with the lighter shade. Each tint is the color's fill at 20% over black.
+
+  | Color | Shade for small text on dark backgrounds (on black, the dark page, Midnight) | Tint | Shade on its tint |
+  |---|---|---|---|
+  | Sea Green | `#6BE7C8` (13.9:1, 10.8:1, 8.0:1) | `#012B20` | 10.2:1 |
+  | Marigold | `#FFD679` (15.2:1, 11.8:1, 8.7:1) | `#33270E` | 10.5:1 |
+  | Coral | `#FAB199` (11.8:1, 9.2:1, 6.8:1) | `#311C15` | 9.0:1 |
+  | Cerulean | `#64B6D1` (9.2:1, 7.1:1, 5.3:1) | `#031C24` | 7.7:1 |
+  | Raspberry | `#F5809C` (8.5:1, 6.6:1, 4.9:1) | `#300E16` | 7.0:1 |
+  | Slate | `#9AAEB4` (9.1:1, 7.1:1, 5.2:1) | `#12181A` | 7.8:1 |
+
+- **Where the shades are used:**
+  - Links, Due soon and the focus ring: Cerulean `#64B6D1`. The ring is on every control, as in light mode.
+  - Late, Overdue and the errors under fields: Raspberry `#F5809C`.
+- **Midnight fills become Sea Mist.** Where light mode fills something with Midnight to mark it out, dark mode fills it with Sea Mist, with Midnight text (8.3:1):
+  - the current section in the sidebar, whose icon is the darker Sea Green `#057A5C` (3.7:1)
+  - the current page in a table's paging
+  - the Expected revenue tile, whose label and figure are both Midnight
+
+  Chart tooltips are the exception. They stay Midnight, as in light mode, since they sit on black panels.
+- **Buttons:** primary and Delete are the same as in light mode. Secondary is black, with Sea Mist text and a `#2C4A55` edge.
+- **The logo** is the same in both modes. Its Midnight square is only 1.4:1 against the dark page, so the three bars carry it.
+- **Pipeline cards** are black, with the deal name in semibold Sea Mist and the organization in `#9AAEB4`. The column figures under each header sit on the dark page, in Sea Mist and `#9AAEB4`. A dragged card's shadow is black.
+- **Charts:**
+  - The revenue line and the deal bars are Sea Green `#06D6A0` (11.1:1 on black), in place of `#057A5C`.
+  - The fill under the line is the same flat Sea Green at 16%, which comes out dark on black. The line has 8.9:1 against it.
+  - The hovered point's ring is black, the panel color, as it's white in light mode.
+  - The bar chart's hover band is a faint Sea Mist, in place of a faint Midnight.
+  - Grid lines are `#1F3C47`, axis text is `#9AAEB4`, and the funnel's labels are Sea Mist.
+  - Every stage fill reaches 3:1 on black, with Slate the lowest at 4.4:1. The dataviz check flags the same things as in light mode, and also that Sea Green and Coral are brighter than its dark-mode band. The answer is the same: every colored part has its name beside it, parts are separated by gaps, the charts have tooltips, and the monthly charts have a table for screen readers.
+
 ### 3.8 Testing design
 
 **Backend: pytest, with FastAPI's TestClient**
@@ -778,6 +848,7 @@ The look is mockup 3, Signal, chosen from three mockups in `docs/mockups/`: 1 Le
   - the timeline and the activity form
   - the board's totals, and its instant update and undo
   - the dashboard's tiles, funnel and follow-ups
+  - the "Dark mode" switch, and that the theme gives every color token a light and a dark value
 - Vitest fails the run if a test is marked `.only`.
 
 **End-to-end: Playwright Test with `channel: 'chrome'`**
@@ -787,6 +858,7 @@ The look is mockup 3, Signal, chosen from three mockups in `docs/mockups/`: 1 Le
 - The tests cover every section and every action in 2.4, the reset command, and the two error states.
 - The board is tested by dragging with `page.mouse`, in small steps, waiting for the move's response, and with the keyboard.
 - Refreshing the page is checked after each kind of change.
+- Dark mode: a test turns the switch on and checks that the page is dark, reloads and checks that it's still dark, then turns it off and checks that light mode is remembered after a reload too.
 - Playwright fails the run if a test is marked `.only`.
 - Playwright lists the results in the terminal and writes an HTML report to `playwright-report/`, with the trace of each failed test. `npx playwright show-report` opens it.
 
