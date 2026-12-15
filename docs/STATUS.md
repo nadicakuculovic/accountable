@@ -39,6 +39,11 @@ These are differences from the MVP's plan, `docs/changes/mvp/plan.md`. `docs/spe
 - **Stage colors and the dataviz palette check:** the stage colors from the spec fail an automated palette check (Marigold too light, Slate too gray, Won and Coral close for color-blind readers). They're kept because the spec sets them. Every colored part also has a text label, parts are separated by gaps, the charts have tooltips, and the revenue chart has a table for screen readers.
 - **The current stage on a deal's page** is white bold 14px text on Cerulean (4.0:1) for Proposal and on Raspberry (3.6:1) for Lost. That meets 3.7 of the spec ("large or bold text"), but WCAG AA counts bold text as large only from 18.66px.
 
+## Ideas for later
+
+- Replace the dark mode on/off switch with icons: a sun for light mode and a moon for dark mode.
+- Move the light/dark mode choice to a new Settings item in the sidebar, with one sub-item that sets the mode.
+
 ## History
 
 - 2026-12-11: `docs/intent.md` clarified after an interview (delete rules, required fields, stage probabilities, timelines, Won/Lost handling, follow-up window, scale, browsers, date format, test coverage).
