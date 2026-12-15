@@ -22,5 +22,10 @@ Update `docs/STATUS.md` when you finish a piece of work
 - Run `npm run check` before calling a piece of work finished, and fix what it finds until it passes. If only md files are changed, do not run it.
 - Fix the code, not the rules: no `eslint-disable`, `noqa` or `type: ignore` comments, no coverage-ignore comments, and no config changes that loosen a check. If a rule doesn't suit the project, ask the user first.
 - A test marked `.only` makes the run fail, since it would skip the others.
+- Every color is a `var(--…)` token (`frontend/src/theme/tokens.ts`), and jsdom can't resolve CSS variables. In Vitest, check which token an element uses as set on it (`element.style.color` is `'var(--ink)'`), not with `toHaveStyle` or `getComputedStyle`. Check the real colors in Playwright, with `toHaveCSS`.
 - `git commit` runs a pre-commit hook (`lefthook.yml`) that formats the staged files, then runs the linters, the type checkers and gitleaks. Don't skip it with `--no-verify`; fix what it finds.
 - In Claude Code, `npm run check:quick` runs when you finish a turn, and edits to `.env` are blocked (`.claude/settings.json`).
+
+## Running the app
+
+- After stopping a dev server you started in the background, check its port is free (`netstat -ano | findstr :8000`, and `:5173` for Vite). On Windows, stopping the task ends only its npm or uv wrapper, and the server keeps running. Stop what's left by its PID, only if you started it, and only then say it's stopped.
