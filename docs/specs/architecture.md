@@ -138,6 +138,7 @@ Every endpoint is under `/api`, sends and receives JSON, and uses snake_case nam
 - 404 when a record doesn't exist.
 - 422 when validation fails, with one error per field, so the form can show each error under its field.
 - 409 when someone tries to edit or delete a stage-change entry.
+- 503 when the token can't be checked because Supabase is out of reach: `{"detail": "Can't reach the sign-in service. Try again."}` (`users.md`).
 
 **List endpoints** take:
 - `q`: the search text

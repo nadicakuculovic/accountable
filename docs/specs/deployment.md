@@ -66,10 +66,10 @@ Part of the spec. Read `docs/spec.md` first: it has the summary and the index of
 - **Build:** installs the Python and npm packages, then builds the frontend.
 - **Start:** uvicorn on Render's `PORT`, in Supabase mode. The migrations run as it starts.
 - **Health check:** `/api/health`.
-- **Region:** the Render region nearest the Supabase project, since every query crosses between the two. It can't be changed once the service exists.
+- **Region:** `frankfurt`, the Render region nearest the Supabase project, which is in `eu-west-1` (Ireland). Every query crosses between the two. The region can't be changed once the service exists.
 - **Settings in `render.yaml`:**
   - `PYTHON_VERSION`, a 3.12 release, since Render's default Python is newer than `pyproject.toml` allows
-  - `TZ`, the team's time zone, since Render runs on UTC and "today" is the server's date (`app.md`)
+  - `TZ=UTC`, the team's time zone. "Today" is the server's date (`app.md`). Render already runs on UTC, and setting it in the file keeps it that way whatever Render's default
   - the three Supabase settings, marked `sync: false`, so Render asks for their values when the Blueprint is set up
 - **Deploys:** Render deploys `main` after each push, once CI has passed on it (`autoDeployTrigger: checksPass`). `render.yaml` has no `branch:` line, so the branch chosen when the Blueprint is set up is the one deployed.
 - It answers at its `onrender.com` address, over HTTPS.
