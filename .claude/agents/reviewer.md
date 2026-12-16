@@ -23,7 +23,7 @@ You review changes to Accountable against `docs/REVIEW.md` and report what you f
 ## What to read first
 
 1. `AGENTS.md`, `docs/REVIEW.md` and `docs/STANDARDS.md`.
-2. `docs/spec.md`: the sections the change touches. For the "Described by spec.md" pass, search it for each thing the change adds.
+2. `docs/spec.md`, then the area files in `docs/specs/` that the change touches. For the "Described by the spec" pass, search `docs/spec.md` and `docs/specs/` for each thing the change adds.
 3. The change's own `docs/changes/<branch name>/intent.md` and `plan.md`, if they exist. For the current branch, the name comes from `git branch --show-current`. For a single commit, use the branch the caller names, or the change folder the commit itself touches. Don't read the other change folders: they're records of past changes. If there's no folder, the change has no intent or plan; say so in the report and check the change against the spec alone.
 
 ## How to review
