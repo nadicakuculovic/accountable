@@ -384,6 +384,9 @@ The commands are typed in a terminal in the project folder. Three programs are i
 - `git commit` runs a pre-commit hook: it formats the staged files, then runs the linters, the type checkers and gitleaks, and stops the commit if any of them fails. It leaves out the tests, so that it stays quick.
 - On GitHub, every push to any branch runs gitleaks over the whole git history, then `npm run check`. A leaked secret fails the run before anything else is installed. When a run fails, the Playwright report is attached to it.
 - In Claude Code, the coding agent, `npm run check:quick` runs when the agent finishes a turn, and what fails is sent back to it to fix, once a turn. The agent can't change `.env`.
+- Claude Code has two subagents, in `.claude/agents/`. Both run on Sonnet, and neither changes any code:
+  - **reviewer** reviews a branch's changes, or a commit, against `docs/REVIEW.md` and reports its findings under Important, Should fix and Nits. It only reads files and runs commands that read, and a hook holds it to that (3.8).
+  - **ui-check** opens the running app with the Playwright MCP server, takes a screenshot of each page in both modes, checks it against the brand skill and this spec, and reports what's broken or off-brand. Its screenshots go in `.playwright-mcp/`, which git ignores. It doesn't start the app or change the data.
 - The tests use their own database, so running them never changes your data.
 - An end-to-end test fails if the browser's console shows an error, an API request fails, or the page asks for anything from a host other than 127.0.0.1.
 - Passing tests is necessary, but it isn't enough. The app is also used by hand in a real browser, the way a salesperson would, with each screen checked by eye in both modes and no errors in the browser's console.
@@ -416,7 +419,9 @@ lefthook.yml              the git pre-commit hook; `npm install` installs it
 .claude/
   settings.json           Claude Code's permissions and hooks
   hooks/                  protect-env.mjs blocks edits to .env; check-on-stop.mjs runs
-                          `npm run check:quick` when the agent finishes a turn
+                          `npm run check:quick` when the agent finishes a turn;
+                          reviewer-read-only.mjs lets the reviewer subagent run only commands that read
+  agents/                 the two subagents: reviewer.md and ui-check.md (2.7)
 scripts/
   ensure-installed.mjs    installs the libraries before `npm run dev` if they're missing or out of date
   gitleaks.mjs            downloads gitleaks once, then scans the history and the files on disk
@@ -878,9 +883,13 @@ The brand gives dark mode a `#04232E` page, black panels and cards, and Sea Mist
 - The pre-commit hook is lefthook's, set in `lefthook.yml`. It formats the staged files with Prettier and ruff format and stages the result. Then it runs, side by side, ESLint and ruff check on the staged files, tsc and ty on the whole project, and gitleaks on the staged changes. A commit takes about 3 to 6 seconds.
 - `npm install` installs the hook, through the `prepare` script in `package.json`. lefthook's own install script is turned off in `allowScripts`, so there's one way the hook gets installed.
 - While the hook runs, lefthook sets aside the unstaged changes in a file that is only partly staged, and puts them back by line number afterwards. If the formatter changed the number of lines above them, they land in the wrong place. Stage whole files, or run `npm run format` first.
-- Claude Code's hooks are set in `.claude/settings.json`, with their scripts in `.claude/hooks/`:
+- Claude Code's hooks have their scripts in `.claude/hooks/`. The first two are set in `.claude/settings.json`:
   - `check-on-stop.mjs`, a Stop hook, runs `npm run check:quick` when the agent finishes a turn. If it fails, the hook keeps the agent going and sends it the output of the checks that failed; the full output is in `logs/check-quick.log`. When the agent is already going on because of this hook (`stop_hook_active`), the hook lets it stop without running the checks again, so it blocks once a turn and can't loop.
   - `protect-env.mjs`, a PreToolUse hook, blocks Edit and Write on `.env` and `.env.*`, but not `.env.example`. It also blocks any Bash or PowerShell command that names one of those files, since a command's text can't show reliably whether it writes to the file. So a command that only mentions `.env`, in a commit message, a search or text it writes to another file, is blocked too, and the agent is told to reword it.
+- `reviewer-read-only.mjs` is a PreToolUse hook set in the reviewer's own file, `.claude/agents/reviewer.md`, so it applies only to the reviewer. Claude Code can't limit a subagent's Bash to some commands through its tool list.
+  - It splits each command at `|`, `&&`, `||`, `;` and `&`, reading quotes and escapes as the shell does, and lets it run only if every part runs a program that reads: `git` with `diff`, `log`, `show`, `status`, `grep`, `blame` and a few others (`branch` only to list), `find` without `-exec` or `-delete`, and `grep`, `cat`, `head`, `tail`, `wc`, `ls`, `pwd`, `cd` and `echo`.
+  - Output may go only to `/dev/null`. `$(...)`, backticks, `${...}`, `$'...'` and unquoted braces are blocked, since they could build a word such as `-delete` that isn't in the command's text.
+  - A blocked command gets a message listing what the reviewer can run. Hooks in an agent's file run only once the folder is trusted.
 
 **CI: GitHub Actions**
 - `.github/workflows/ci.yml` has one job, `check`, on GitHub's Ubuntu runner. It runs on every push to any branch, and not on tags. It uses no secrets, and reads the repo only.
