@@ -16,7 +16,7 @@ export default defineConfig({
   forbidOnly: true,
   timeout: 30_000,
   expect: { timeout: 7_500 },
-  // The HTML report holds each failed test's trace. CI uploads it when a run fails.
+  // The HTML report holds each failed test's trace.
   reporter: [['list'], ['html', { outputFolder: reportDir, open: 'never' }]],
   use: {
     channel: 'chrome',

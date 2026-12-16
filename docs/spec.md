@@ -382,7 +382,7 @@ The commands are typed in a terminal in the project folder. Three programs are i
   - secrets: gitleaks, over the whole git history and the files git would commit
 - No check is switched off in the code: there are no `eslint-disable`, `noqa` or `type: ignore` comments.
 - `git commit` runs a pre-commit hook: it formats the staged files, then runs the linters, the type checkers and gitleaks, and stops the commit if any of them fails. It leaves out the tests, so that it stays quick.
-- On GitHub, every push to any branch runs gitleaks over the whole git history, then `npm run check`. A leaked secret fails the run before anything else is installed. When a run fails, the Playwright report is attached to it.
+- On GitHub, every push to any branch runs gitleaks over the whole git history, then `npm run check:quick`. A leaked secret fails the run before anything else is installed. CI leaves out the end-to-end tests, which run only locally, in `npm run check` and `npm test`.
 - In Claude Code, the coding agent, `npm run check:quick` runs when the agent finishes a turn, and what fails is sent back to it to fix, once a turn. The agent can't change `.env`.
 - Claude Code has two subagents, in `.claude/agents/`. Both run on Sonnet, and neither changes any code:
   - **reviewer** reviews a branch's changes, or a commit, against `docs/REVIEW.md` and reports its findings under Important, Should fix and Nits. It only reads files and runs commands that read, and a hook holds it to that (3.8).
@@ -415,7 +415,7 @@ pyproject.toml, uv.lock   the Python project; installs the package `accountable`
 eslint.config.js          ESLint's rules
 .prettierrc.json          Prettier's settings; .prettierignore lists what it leaves alone
 lefthook.yml              the git pre-commit hook; `npm install` installs it
-.github/workflows/ci.yml  GitHub Actions: gitleaks, then `npm run check`, on every push to any branch
+.github/workflows/ci.yml  GitHub Actions: gitleaks, then `npm run check:quick`, on every push to any branch
 .claude/
   settings.json           Claude Code's permissions and hooks
   hooks/                  protect-env.mjs blocks edits to .env; check-on-stop.mjs runs
@@ -894,10 +894,9 @@ The brand gives dark mode a `#04232E` page, black panels and cards, and Sea Mist
 **CI: GitHub Actions**
 - `.github/workflows/ci.yml` has one job, `check`, on GitHub's Ubuntu runner. It runs on every push to any branch, and not on tags. It uses no secrets, and reads the repo only.
 - It checks out the whole history, then downloads gitleaks, the same release as `scripts/gitleaks.mjs`, checked against its SHA-256, and scans every commit. A leaked secret fails the run there, before Node.js or uv is installed.
-- Then it installs Node.js 26 and the latest uv, and runs `npm run check`, which installs the libraries itself. The end-to-end tests use the Google Chrome that comes with the runner.
-- If any step fails, it uploads `playwright-report/` as an artifact named `playwright-report`.
+- Then it installs Node.js 26 and the latest uv, and runs `npm run check:quick`, which installs the libraries itself. That is every check and the unit tests, without the end-to-end tests, so the run needs no browser and starts no servers.
 - The actions are pinned to major versions (`@v7`), except `astral-sh/setup-uv`, which has no major version tags and is pinned to a full release.
-- The job stops after 30 minutes, in case a server or test hangs.
+- The job stops after 30 minutes, in case a check or test hangs.
 
 ### 3.9 Performance
 

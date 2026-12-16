@@ -1,4 +1,5 @@
-# Runs every check on each push to any branch, on GitHub's Ubuntu runner.
+# Runs every check except the end-to-end tests on each push to any branch,
+# on GitHub's Ubuntu runner.
 # gitleaks goes first, so a leaked secret fails the run before anything else is installed.
 name: CI
 
@@ -51,14 +52,5 @@ jobs:
         with:
           version: latest
 
-      # The end-to-end tests use the Google Chrome already installed on the runner.
-      - name: Run every check
-        run: npm run check
-
-      - name: Upload the Playwright report
-        if: failure()
-        uses: actions/upload-artifact@v7
-        with:
-          name: playwright-report
-          path: playwright-report/
-          if-no-files-found: ignore
+      - name: Run the checks and unit tests
+        run: npm run check:quick
