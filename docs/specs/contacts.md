@@ -32,11 +32,13 @@ Part of the spec. Read `docs/spec.md` first: it has the summary and the index of
 - The contact's status badge, email (opens email), phone, job title and organization (as a link), with Edit and Delete.
 - Their deals, with "Add deal". The contact and their organization are filled in on the new deal.
 - Their timeline, with "Log activity".
+- At the end of their details, who added the contact and who last changed it, with the dates (`users.md`). A contact who became a customer because a deal was won was last changed by whoever won it.
 
 ## Data model
 
 **contacts**
 - `id`, `name`, `email`, `phone`, `job_title`, `created_at`, `updated_at`
+- `created_by`, `updated_by`: link to users (`users.md`)
 - `organization_id`: links to organizations; set to empty when the organization is deleted
 - `status`: one of `lead`, `qualified`, `customer`
 
@@ -48,5 +50,5 @@ Part of the spec. Read `docs/spec.md` first: it has the summary and the index of
 |---|---|---|
 | GET | `/api/contacts` | Filter by `status` and `organization_id`. Sort by name, organization, job_title, email, phone or status |
 | POST | `/api/contacts` | |
-| GET | `/api/contacts/{id}` | Includes the organization, `deal_count` and `logged_activity_count` |
+| GET | `/api/contacts/{id}` | Includes the organization, `deal_count`, `logged_activity_count`, and who added and last changed it |
 | PATCH, DELETE | `/api/contacts/{id}` | |

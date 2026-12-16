@@ -21,7 +21,8 @@ Part of the spec. Read `docs/spec.md` first: it has the summary and the index of
 - **An activity logged on a deal** is linked to the deal and, automatically, to the deal's main contact at that moment. It shows on both timelines. If the main contact changes later, the activity stays linked to the earlier contact.
 - Each activity remembers which record it was logged on. That decides what happens to it when something is deleted (`contacts.md` and `deals.md`).
 - **Editing an activity:** you can change its type, description, when it happened, follow-up date and done. If it was logged on a contact, you can also change which deal it's tied to. The record it was logged on can't be changed.
-- **Stage-change entries** are written by the app and can't be edited or deleted. They show on the deal's timeline, on its main contact's timeline and in the dashboard's recent activity, and they're deleted with the deal.
+- **Stage-change entries** are written by the app and can't be edited or deleted. They show on the deal's timeline, on its main contact's timeline and in the dashboard's recent activity, and they're deleted with the deal. Each is recorded as added by the person who changed the stage.
+- **Who changed an activity:** editing it, and marking a follow-up done or not done, from a timeline or the dashboard, makes that person its last changer (`users.md`).
 - **A deal's timeline** shows every activity linked to the deal.
 - **A contact's timeline** shows every activity linked to the contact, including the stage changes of deals they were the main contact for.
 - **Timeline order:** newest first, by when the activity happened. Activities that happened at the same time are ordered newest-created first.
@@ -56,6 +57,7 @@ Part of the spec. Read `docs/spec.md` first: it has the summary and the index of
   - the date and time
   - a link to the other record it's linked to
   - its follow-up, as Overdue, "Due Dec 14" or Done, with a checkbox
+  - who added it and who last changed it: "Added by Alex Rivera · Last changed by Jordan Lee" (`users.md`)
   - a menu with Edit and Delete, except on stage-change entries
 - **Long timelines:** a timeline shows its 50 newest entries. A "Show more" button loads the next 50.
 
@@ -63,6 +65,7 @@ Part of the spec. Read `docs/spec.md` first: it has the summary and the index of
 
 **activities**
 - `id`, `description`, `occurred_at`, `created_at`, `updated_at`
+- `created_by`, `updated_by`: link to users (`users.md`)
 - `type`: one of `note`, `call`, `email`, `stage_change`
 - `logged_on`: `contact` or `deal`
 - `contact_id`, `deal_id`: set to empty when the linked record is deleted
@@ -77,6 +80,6 @@ Part of the spec. Read `docs/spec.md` first: it has the summary and the index of
 
 | Method | Path | Notes |
 |---|---|---|
-| GET | `/api/activities` | One timeline: `contact_id` or `deal_id`, newest first, 50 at a time |
+| GET | `/api/activities` | One timeline: `contact_id` or `deal_id`, newest first, 50 at a time. Each entry includes who added and last changed it |
 | POST | `/api/activities` | Body: `logged_on`, the record's id and the activity's fields |
 | PATCH, DELETE | `/api/activities/{id}` | |

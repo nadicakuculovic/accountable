@@ -1,14 +1,17 @@
-# Look: light and dark mode, and visual design
+# Look: themes, light and dark mode, and visual design
 
-Part of the spec. Read `docs/spec.md` first: it has the summary and the index of area files. This file covers the two modes, the visual design and how the frontend applies them.
+Part of the spec. Read `docs/spec.md` first: it has the summary and the index of area files. This file covers the themes, the two modes, the visual design and how the frontend applies them.
 
-## Light and dark mode
+## Themes: Light, Dark and System
 
-- The app opens in light mode. The "Dark mode" switch at the bottom of the sidebar turns dark mode on and off.
-- The change is immediate and covers every section, including the charts, dialogs, menus and messages.
-- The choice is saved in the browser, not in the database. It's still there after a refresh and after the app restarts, and each browser keeps its own.
-- A page opened in dark mode shows dark from the start, with no flash of light mode.
-- The app doesn't follow the device's own light or dark setting.
+- The app has two modes, light and dark. The theme picks one: Light, Dark, or System, which follows the device's own light or dark setting.
+- The theme is chosen in the menu under your initials (`users.md`).
+- System changes the mode as soon as the device's setting changes, with no reload.
+- A browser that hasn't picked a theme opens in Light, whatever the device's setting.
+- The change is immediate and covers every section, including the charts, dialogs, menus, messages and the sign-in screen.
+- The choice is saved in the browser, not in the database. It's still there after a refresh and after the app restarts. Each browser keeps its own, and it stays with the browser, not the person: it's the same for whoever signs in there, and after signing out.
+- A page opened in Dark, or in System on a device set to dark, shows dark from the start, with no flash of light mode. The sign-in screen does too.
+- A choice saved with the old "Dark mode" switch, from before the theme moved into the menu, still counts.
 
 ## Visual design
 
@@ -74,8 +77,18 @@ The colors in this section are light mode's. "Dark mode", at the end of the sect
 **Controls**
 - Buttons are 38 px high, with 14 px text and 16 px padding each side.
 - Checkboxes are 18 px, with a Slate edge.
-- The "Dark mode" switch has its label beside it. It's off in light mode, with a Slate track (4.3:1 on the light page) and a white thumb (4.7:1). It's on in dark mode, with a Sea Green track (8.7:1 on the dark page) and a Midnight thumb (6.4:1), like the primary button.
+- **The initials button** is a 38 px circle, the height of a button, filled with Midnight, with the initials in Sea Mist (8.3:1), 14 px semibold.
+- **The theme choice** in the menu is three segments, Light, Dark and System, on a track in the page color. The chosen one is a Midnight pill with Sea Mist text, like the current section in the sidebar. The others are in secondary ink, Slate `#4F6E78` (4.9:1 on the track).
+- **The search box** is 38 px high and 420 px wide, with a search icon at its start. It's white, like the other inputs. Its dropdown is a menu: white, rounded, with a shadow. The group headings are 12 px semibold, in secondary ink. The match picked with the keyboard or the mouse has the page color behind it, like a hovered row.
 - The deal page's stage control fills the current stage with its color. The text is Midnight on Marigold, Coral and Sea Green, and white bold 14 px on Slate, Cerulean (4.0:1) and Raspberry (3.6:1). That meets the "large or bold" rule above, though WCAG AA counts bold text as large only from 18.66 px.
+
+**Who added and changed a record** is in secondary ink, at the caption size, on record pages and timeline entries.
+
+**The sign-in screen**
+- One white panel, 400 px wide, with 20 px rounding, in the middle of the page background.
+- The logo and the name Accountable at its top, with the line "The team's customers and sales, in one place." in Instrument Serif.
+- The fields and a full-width primary "Sign in" button. The "No account?" line is in secondary ink.
+- On the local copy, each teammate is a full-width secondary button, with their initials in a small Midnight circle and their name.
 
 **Pipeline cards** have:
 - the deal name in semibold Midnight
@@ -188,6 +201,8 @@ The brand gives dark mode a `#04232E` page, black panels and cards, and Sea Mist
   - the current section in the sidebar, whose icon is the darker Sea Green `#057A5C` (3.7:1)
   - the current page in a table's paging
   - the Expected revenue tile, whose label and figure are both Midnight
+  - the initials button, and the teammates' initials on the local copy's sign-in screen
+  - the chosen theme in the menu. Its track is the dark page color, and the other two are in `#9AAEB4` (7.1:1 on the track)
 
   Chart tooltips are the exception. They stay Midnight, as in light mode, since they sit on black panels.
 - **Buttons:** primary and Delete are the same as in light mode. Secondary is black, with Sea Mist text and a `#2C4A55` edge.
@@ -211,6 +226,6 @@ The brand gives dark mode a `#04232E` page, black panels and cards, and Sea Mist
   - Every color is a token: a CSS variable with a light value and a dark value. The values are defined once, in `theme/tokens.ts`, and set through `cssVariablesResolver` in `theme/theme.ts`. Mantine marks the mode on the page's root element (`data-mantine-color-scheme`), and the variables follow it.
   - No other file has a color value, apart from Mantine's color lists in `theme/theme.ts`. The CSS, the components, the logo, the charts and `lib/stages.ts` all use the variables. Recharts takes `var(--…)` for its fills and strokes.
   - Tokens are named by their job, such as the page, a panel, ink, secondary ink, grid lines, and each color's text shade and tint, so their values can differ between the modes. The brand's fill colors, Midnight and Sea Mist have one value in both modes.
-  - The switching uses Mantine's own color scheme support, with no new library. `defaultColorScheme` is light, and `localStorageColorSchemeManager` saves the choice in the browser's local storage. Mantine's `dark` color list is replaced with the brand's dark surfaces, so its inputs, menus and dialogs match.
+  - The themes use Mantine's own color scheme support, with no new library. Its three schemes are `light`, `dark` and `auto`, which is System. `defaultColorScheme` is light, and `localStorageColorSchemeManager` saves the choice in the browser's local storage, under the same key as before, so a choice saved with the old switch still counts. With `auto`, Mantine follows the device's `prefers-color-scheme` and changes with it. Mantine's `dark` color list is replaced with the brand's dark surfaces, so its inputs, menus and dialogs match.
   - Mantine uses some steps of that list for more than one job: inputs and messages would get the same color. So inputs, unchecked checkboxes and the paging buttons get the panel color from a setting in `theme/theme.ts` or a rule in `theme/global.css`, and dialogs, menus and messages keep Midnight.
-  - A few lines of inline script in `frontend/index.html` read the saved choice and set the mode on the root element before the app loads, so a page opened in dark mode doesn't show light first. A style beside the script gives a page marked dark `color-scheme: dark`, so until the app's colors arrive the browser draws a dark page, not a white one.
+  - A few lines of inline script in `frontend/index.html` read the saved choice and set the mode on the root element before the app loads, so a page opened in dark mode doesn't show light first. For `auto` the script asks the device, with `matchMedia('(prefers-color-scheme: dark)')`. Anything else, or nothing saved, is light. A style beside the script gives a page marked dark `color-scheme: dark`, so until the app's colors arrive the browser draws a dark page, not a white one.

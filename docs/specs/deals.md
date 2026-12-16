@@ -31,8 +31,9 @@ Part of the spec. Read `docs/spec.md` first: it has the summary and the index of
 2. If the new stage is Won or Lost, the close date becomes today. As with probability, an edit that sets the close date as well keeps the date that was set. The close date can be edited afterwards.
 3. If the new stage is Won and the main contact isn't already a customer, the main contact becomes a customer, and a message says so: "Maya Chen is now a customer." The status can be changed back by hand.
 4. The deal's furthest stage reached is updated. Lost never counts as further. The funnel uses it (`dashboard.md`).
+5. The person who changed the stage becomes the deal's last changer, is recorded as having added the timeline entry, and, in rule 3, becomes the last changer of the contact who became a customer (`users.md`).
 
-Moving a card within its own column doesn't change its stage, so none of this happens.
+Moving a card within its own column doesn't change its stage, so none of this happens, and who last changed the deal stays as it was.
 
 Creating a deal isn't a stage change, so no timeline entry is added. A deal created at Won or Lost does follow rules 2 and 3: an empty close date is set to today, and a deal created at Won makes its main contact a customer.
 
@@ -64,11 +65,13 @@ A deal is late when it's open and its close date is before today. A late deal ha
 - The deal's organization and main contact (as links), stage, value, probability, expected revenue, and close date (with the Late badge if it applies), with Edit and Delete.
 - A stage control, with the six stages in order. The current stage is filled with its color. Clicking another stage moves the deal there, following the stage-change rules above, and a message says so: "Moved to Negotiation".
 - Its timeline, with "Log activity".
+- At the end of its details, who added it and who last changed it, with the dates (`users.md`).
 
 ## Data model
 
 **deals**
 - `id`, `name`, `created_at`, `updated_at`
+- `created_by`, `updated_by`: link to users (`users.md`)
 - `organization_id`: links to organizations; set to empty when the organization is deleted
 - `contact_id`: links to contacts; set to empty when the contact is deleted
 - `stage`: one of the six stages
@@ -86,7 +89,7 @@ A deal is late when it's open and its close date is before today. A late deal ha
 |---|---|---|
 | GET | `/api/deals` | Filter by `organization_id` and `contact_id`. Sort by name, organization, contact, stage, value, probability, expected_revenue or close_date. Each item includes `expected_revenue`, `is_late`, and the organization's and contact's names |
 | POST | `/api/deals` | Goes to the top of its column. Follows the Won and Lost rules above |
-| GET | `/api/deals/{id}` | Includes `logged_activity_count` |
+| GET | `/api/deals/{id}` | Includes `logged_activity_count`, and who added and last changed it |
 | PATCH | `/api/deals/{id}` | Follows the stage-change rules if the stage changes |
 | DELETE | `/api/deals/{id}` | |
 
@@ -94,5 +97,5 @@ Moving a deal on the board, `POST /api/deals/{id}/move`, is in `pipeline.md`.
 
 ## Backend
 
-- **Stage changes:** one function, `change_stage()` in `deals/service.py`, handles every stage change, and creating, editing and moving deals all call it. A PATCH applies its other fields first, so the stage-change entry links to the new main contact.
+- **Stage changes:** one function, `change_stage()` in `deals/service.py`, handles every stage change, and creating, editing and moving deals all call it. A PATCH applies its other fields first, so the stage-change entry links to the new main contact. It takes the person's id and passes it on to `activities.service.add_stage_change` and `contacts.service.make_customer`, so every row the change touches records the same person.
 - **Rounding:** expected revenue is summed as `value × probability` in whole numbers, then rounded half up once: `(sum + 50) // 100`. Python's `round()` would round 2.5 down to 2. The `value × probability` expression lives in `deals/service.py`, and the board and the dashboard reuse it. The frontend's board totals use the same rule.

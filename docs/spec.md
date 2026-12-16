@@ -10,9 +10,9 @@ A small business keeps track of its customers and sales in spreadsheets, inboxes
 
 ## What Accountable is
 
-Accountable is a business management system: a sales CRM that will grow into a full Business OS, including ERP. Today it's a complete sales CRM for one person, running on their own computer: a private Salesforce that does the everyday CRM essentials really well. It should feel sharp, modern and professional, and be a pleasure to use.
+Accountable is a business management system: a sales CRM that will grow into a full Business OS, including ERP. Today it's a complete sales CRM that a small team shares on the web: a private Salesforce that does the everyday CRM essentials really well. It should feel sharp, modern and professional, and be a pleasure to use.
 
-**Who uses it:** one salesperson, on their own computer, every day. The rest of the sales team joins later. No other systems are involved yet.
+**Who uses it:** a small sales team, every day. Each person signs in with their email and password, and everyone works on the same organizations, contacts and deals. Everyone can do everything. Supabase holds the data and the sign-in, and Render runs the app. A developer runs a local copy with sample data and made-up teammates, which never touches Supabase.
 
 **Five sections:**
 
@@ -31,25 +31,34 @@ Accountable is a business management system: a sales CRM that will grow into a f
 - **Deal:** a potential sale, with an organization and a main contact, moving through six stages.
 - **Activity:** a note, call or email that happened, or needs to happen, with a contact or a deal, with an optional follow-up date.
 
-It's for a laptop or desktop screen, has a light mode and a dark mode, and comes with realistic sample data (`specs/sample-data.md`).
+Each record shows who added it and who last changed it.
+
+**On every page:** a top bar with a search box that finds any organization, contact or deal as you type, and a round button with your initials, whose menu holds the theme (Light, Dark or System) and Sign out. Signed out, every page shows the sign-in screen.
+
+It's for a laptop or desktop screen, has light and dark modes, and comes with realistic sample data (`specs/sample-data.md`).
 
 **Not in Accountable yet:**
 
-- Sign-in, user accounts, several people sharing the same data, or a record of who did what
-- Reaching Accountable from anywhere but the computer it runs on
+- Roles and permissions
+- Signing in with Google or a magic link, a password reset, or a sign-up page: people are added in Supabase's dashboard
+- Live updates: a teammate's change shows the next time a page loads its data
 - A layout for phones
-- Following the device's own light or dark setting
 - AI features
 - Email, calendar or phone integrations
 - Currencies other than US dollars
 - Reports beyond the dashboard
 - Tags or custom fields
 - Changing the pipeline stages
-- Importing or exporting data
+- Importing or exporting data, including moving a local copy's data to Supabase
 
 ## How it's built
 
-A React app in the browser talks JSON over HTTP to a FastAPI backend under `/api`, which keeps the data in a SQLite file through SQLAlchemy Core. `npm run dev` starts both on 127.0.0.1. The code is grouped by feature on both sides. The details are in `specs/architecture.md`.
+A React app in the browser talks JSON over HTTP to a FastAPI backend under `/api`, which keeps the data through SQLAlchemy Core, with Alembic migrations. The backend runs in one of two modes:
+
+- **Supabase mode,** for the team: the data is in Postgres on Supabase, people sign in with Supabase Auth, and the backend checks their token on every request. It runs on Render's free plan as one web service, which serves the built frontend and the API. `npm start` runs it the same way on this computer, with the settings from `.env`.
+- **Local mode,** for `npm run dev` and the tests: the data is in a SQLite file, and a stand-in sign-in offers made-up teammates. It never touches Supabase, and can't run on Render.
+
+The code is grouped by feature on both sides. The details are in `specs/architecture.md` and `specs/deployment.md`.
 
 ## Index
 
@@ -57,14 +66,17 @@ Read this file first, then only the area files a change touches.
 
 | Area file | What it covers |
 |---|---|
-| [`specs/app.md`](specs/app.md) | What every screen shares: the general requirements (running, saving, offline, browsers, speed, formats, "today", wording), the layout and addresses, the tables, record pages, deleting, and forms and messages |
-| [`specs/look.md`](specs/look.md) | Light and dark mode, the visual design (type, surfaces, colors and contrast, badges, controls, charts, the Signal design reference, dark mode), and how the frontend applies them |
+| [`specs/app.md`](specs/app.md) | What every screen shares: the general requirements (running, signing in, saving, sharing, internet, browsers, speed, formats, "today", wording), the layout with the sidebar and the top bar, addresses, the tables, record pages, deleting, and forms and messages |
+| [`specs/look.md`](specs/look.md) | The themes (Light, Dark and System), the visual design (type, surfaces, colors and contrast, badges, controls, the sign-in screen, charts, the Signal design reference, dark mode), and how the frontend applies them |
+| [`specs/users.md`](specs/users.md) | Signing in and out, the stand-in sign-in and the made-up teammates, names and initials, the user menu, who added and last changed each record, the users table, the auth API, the token check |
+| [`specs/search.md`](specs/search.md) | The search box in the top bar: what it matches, the dropdown and its keyboard use, its API and backend |
 | [`specs/organizations.md`](specs/organizations.md) | The organization record, deleting one, its table and page, its data model and API |
 | [`specs/contacts.md`](specs/contacts.md) | The contact record, deleting one, its table and page, its data model and API |
 | [`specs/deals.md`](specs/deals.md) | The deal record, stages and probability, what a stage change does, late deals, deleting one, its table and page, its data model and API, stage changes and rounding in the backend |
 | [`specs/activities.md`](specs/activities.md) | The activity record, timelines, follow-ups, deleting one, logging activity, its data model and API |
 | [`specs/pipeline.md`](specs/pipeline.md) | The board: card order, columns, cards, moving a card, its API, and how the frontend does it |
 | [`specs/dashboard.md`](specs/dashboard.md) | Which date counts, the figures, monthly charts, funnel, open pipeline by stage, follow-ups, recent activity, and its API |
-| [`specs/sample-data.md`](specs/sample-data.md) | The sample data and seeding |
+| [`specs/sample-data.md`](specs/sample-data.md) | The sample data, who added it, and seeding: a new database on start, and the local file with `npm run seed` |
 | [`specs/architecture.md`](specs/architecture.md) | How it's built as a whole: the servers, the repo layout and how the code is organized, the data model's shared rules, the API's conventions, the backend and frontend design, performance, and the choices that keep later steps open |
+| [`specs/deployment.md`](specs/deployment.md) | The two modes, local and Supabase, the settings and `.env`, the database on Supabase, migrations, `npm start`, serving the built frontend, and the service on Render |
 | [`specs/development.md`](specs/development.md) | The commands, the quality bar, the testing design, the checks, the hooks, CI and the subagents |

@@ -7,6 +7,7 @@ Part of the spec. Read `docs/spec.md` first: it has the summary and the index of
 **Order on the board**
 
 - Each deal has a place in its stage's column. A dropped card stays where it was dropped, including after a refresh.
+- The order is shared: everyone sees the cards in the same order. Moving a card within its column changes only the order, not who last changed the deal. Moving it to another column is a stage change, made by the person who moved it (`deals.md`).
 - A new deal goes to the top of its column. A deal whose stage changes through the form or its page also goes to the top of its new column.
 - The Won and Lost columns show only deals whose close date is no more than 30 days before today.
 
