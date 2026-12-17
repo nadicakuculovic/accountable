@@ -57,7 +57,7 @@ Part of the spec. Read `docs/spec.md` first: it has the summary and the index of
 ## Serving the built frontend
 
 - In Supabase mode, FastAPI serves the built frontend from `frontend/dist` beside the API, from the same address.
-- A path under `/api` goes to the API, and an unknown one is a 404 in JSON. A file in `frontend/dist` is served as it is. Any other path gets `index.html`, so the app's own addresses, such as `/deals/12`, work on refresh.
+- A path under `/api` goes to the API, and an unknown one is a 404 in JSON, whatever the method. A file in `frontend/dist` is served as it is. Any other path gets `index.html`, so the app's own addresses, such as `/deals/12`, work on refresh.
 - `index.html` is never cached. The other built files have a hash in their names, so they're cached for a year.
 
 ## Render

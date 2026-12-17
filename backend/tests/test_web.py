@@ -60,11 +60,16 @@ def test_nothing_outside_the_build_is_served(site):
     assert response.text == INDEX
 
 
+@pytest.mark.parametrize("method", ["GET", "POST", "PATCH", "DELETE"])
 @pytest.mark.parametrize("path", ["/api", "/api/no-such-thing", "/api/deals/12/nothing"])
-def test_an_unknown_api_path_is_a_json_404(site, path):
-    response = site.get(path)
+def test_an_unknown_api_path_is_a_json_404_whatever_the_method(site, method, path):
+    response = site.request(method, path)
     assert response.status_code == 404
     assert response.json() == {"detail": "Not Found"}
+
+
+def test_a_known_api_path_with_the_wrong_method_is_still_a_405(site):
+    assert site.post("/api/health").status_code == 405
 
 
 def test_the_api_still_answers_first(site):

@@ -8,8 +8,11 @@ addresses, such as /deals/12, work on refresh.
 
 from pathlib import Path
 
-from fastapi import FastAPI, HTTPException
+from fastapi import FastAPI
 from fastapi.responses import FileResponse
+from fastapi.routing import APIRoute
+from starlette.routing import Match
+from starlette.types import Scope
 
 # backend/accountable/web.py, so the repo root is two folders up.
 DIST = Path(__file__).resolve().parents[2] / "frontend" / "dist"
@@ -21,17 +24,38 @@ NEVER_CACHE = "no-cache"
 
 
 def serve_frontend(app: FastAPI, dist: Path | None = None) -> None:
-    """Add it after every API route: its path matches everything."""
+    """Add it after every API route: its path matches everything outside /api."""
     root = (dist or DIST).resolve()
 
-    @app.get("/{path:path}", include_in_schema=False)
     def frontend(path: str) -> FileResponse:
-        if path == API_PREFIX or path.startswith(f"{API_PREFIX}/"):
-            raise HTTPException(status_code=404, detail="Not Found")
         built = _built_file(root, path)
         if built is None:
             return FileResponse(root / "index.html", headers={"Cache-Control": NEVER_CACHE})
         return FileResponse(built, headers={"Cache-Control": _cache_control(path)})
+
+    app.router.add_api_route(
+        "/{path:path}",
+        frontend,
+        methods=["GET"],
+        include_in_schema=False,
+        route_class_override=_OutsideTheApi,
+    )
+
+
+class _OutsideTheApi(APIRoute):
+    """Never matches a path under /api, so an unknown one finds no route and gets the
+    router's JSON 404 whatever its method, as in local mode. Were it matched here, a
+    POST would get 405, since this route only takes GET."""
+
+    def matches(self, scope: Scope) -> tuple[Match, Scope]:
+        match, child_scope = super().matches(scope)
+        if _is_api(child_scope.get("path_params", {}).get("path", "")):
+            return Match.NONE, {}
+        return match, child_scope
+
+
+def _is_api(path: str) -> bool:
+    return path == API_PREFIX or path.startswith(f"{API_PREFIX}/")
 
 
 def _built_file(root: Path, path: str) -> Path | None:
