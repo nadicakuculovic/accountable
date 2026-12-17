@@ -1,6 +1,7 @@
 import { keepPreviousData, useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { api, type Page } from '../../api/client';
 import { keys, refresh, refreshes } from '../../api/keys';
+import type { Changed } from '../../components/AddedChanged';
 import type { OptionGroup } from '../../components/RecordSelect';
 
 export type Organization = {
@@ -15,6 +16,9 @@ export type Organization = {
   updated_at: string;
 };
 
+/** One organization, with who added and last changed it. */
+export type OrganizationDetail = Organization & Changed;
+
 export type OrganizationInput = {
   name: string;
   website: string | null;
@@ -26,7 +30,7 @@ const BASE = '/api/organizations';
 
 export const listOrganizations = (params: Record<string, string | number>) =>
   api<Page<Organization>>(BASE, { params });
-export const getOrganization = (id: number) => api<Organization>(`${BASE}/${id}`);
+export const getOrganization = (id: number) => api<OrganizationDetail>(`${BASE}/${id}`);
 export const createOrganization = (body: OrganizationInput) =>
   api<Organization>(BASE, { method: 'POST', body });
 export const updateOrganization = (id: number, body: Partial<OrganizationInput>) =>

@@ -63,6 +63,16 @@ function renderSelect({
 }
 
 describe('RecordSelect', () => {
+  // The first test in a file also pays for React's and Mantine's first render, so it's a
+  // quick one. The search test waits out the search delay on top of its own work.
+  it('picks a match and shows its name', async () => {
+    const { user, field, onChange } = renderSelect();
+    await user.click(field());
+    await user.click(await screen.findByRole('option', { name: BRIGHTFOLD.label }));
+    expect(onChange).toHaveBeenCalledWith(Number(BRIGHTFOLD.value), BRIGHTFOLD.label);
+    expect(field()).toHaveValue(BRIGHTFOLD.label);
+  });
+
   it('lists every record on focus, then searches the server once typing stops', async () => {
     const { user, field, optionNames, searches } = renderSelect();
     await user.click(field());
@@ -71,14 +81,6 @@ describe('RecordSelect', () => {
     await user.type(field(), 'north');
     await waitFor(() => expect(optionNames()).toEqual([NORTHWIND.label]));
     expect(searches.mock.calls.map(([q]) => q)).toEqual(['', 'north']);
-  });
-
-  it('picks a match and shows its name', async () => {
-    const { user, field, onChange } = renderSelect();
-    await user.click(field());
-    await user.click(await screen.findByRole('option', { name: BRIGHTFOLD.label }));
-    expect(onChange).toHaveBeenCalledWith(Number(BRIGHTFOLD.value), BRIGHTFOLD.label);
-    expect(field()).toHaveValue(BRIGHTFOLD.label);
   });
 
   it('clears the choice when the chosen record is picked again', async () => {

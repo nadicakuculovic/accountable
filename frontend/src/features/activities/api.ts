@@ -1,6 +1,7 @@
 import { useInfiniteQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import { api, type Page } from '../../api/client';
 import { keys, refresh, refreshes } from '../../api/keys';
+import type { Changed } from '../../components/AddedChanged';
 import type { StageKey } from '../../lib/stages';
 
 export type LoggedType = 'note' | 'call' | 'email';
@@ -22,6 +23,9 @@ export type Activity = {
   created_at: string;
   updated_at: string;
 };
+
+/** An entry on a timeline, with who added and last changed it. */
+export type TimelineActivity = Activity & Changed;
 
 export type ActivityInput = {
   logged_on: 'contact' | 'deal';
@@ -50,7 +54,7 @@ export type TimelineScope =
 const BASE = '/api/activities';
 
 export const listTimeline = (scope: TimelineScope, page: number) =>
-  api<Page<Activity>>(BASE, {
+  api<Page<TimelineActivity>>(BASE, {
     params:
       scope.kind === 'contact'
         ? { contact_id: scope.contactId, page }

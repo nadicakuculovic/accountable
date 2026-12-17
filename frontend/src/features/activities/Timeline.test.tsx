@@ -9,6 +9,8 @@ import { activity } from './fixtures';
 import { Timeline } from './Timeline';
 
 const PAGE_SIZE = 50;
+const JORDAN = { id: 'jordan', name: 'Jordan Lee' };
+const PRIYA = { id: 'priya', name: 'Priya Natarajan' };
 
 const ENTRIES = [
   activity({
@@ -17,12 +19,15 @@ const ENTRIES = [
     description: 'Moved from Proposal to Negotiation',
     from_stage: 'proposal',
     to_stage: 'negotiation',
+    created_by: JORDAN,
+    updated_by: JORDAN,
   }),
   activity({
     id: 2,
     type: 'note',
     description: 'Send the revised quote',
     follow_up_date: '2026-12-20',
+    updated_by: PRIYA,
   }),
   activity({
     id: 1,
@@ -94,6 +99,21 @@ describe('Timeline', () => {
     ).toBeInTheDocument();
     expect(
       within(entry('Agreed the scope')).getByRole('button', { name: 'Call options' }),
+    ).toBeInTheDocument();
+  });
+
+  it('says who added and last changed each entry, and who moved the deal', async () => {
+    renderWithProviders(<Timeline scope={scope} />);
+    await screen.findByText('Send the revised quote');
+    expect(
+      within(entry('Send the revised quote')).getByText(
+        'Added by Alex Rivera · Last changed by Priya Natarajan',
+      ),
+    ).toBeInTheDocument();
+    expect(
+      within(entry('Moved from Proposal')).getByText(
+        'Added by Jordan Lee · Last changed by Jordan Lee',
+      ),
     ).toBeInTheDocument();
   });
 
@@ -200,7 +220,12 @@ describe('Timeline', () => {
     await screen.findByText('Send the revised quote');
 
     const firstEdit = await openEdit();
-    await user.type(firstEdit.getByRole('textbox', { name: 'Description' }), ' by Friday');
+    // A paste, not typing, so the test doesn't pay for a render per key.
+    await user.click(firstEdit.getByRole('textbox', { name: 'Description' }));
+    await user.paste(' by Friday');
+    expect(firstEdit.getByRole('textbox', { name: 'Description' })).toHaveValue(
+      'Send the revised quote by Friday',
+    );
     await user.click(firstEdit.getByRole('button', { name: 'Cancel' }));
 
     const secondEdit = await openEdit();

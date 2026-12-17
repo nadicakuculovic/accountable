@@ -1,5 +1,7 @@
 from accountable import db, seed, tables
-from sqlalchemy import func, select
+from accountable.settings import MODE_VARIABLE, SUPABASE, SUPABASE_SETTINGS
+from conftest import NOW
+from sqlalchemy import func, insert, select
 
 
 def test_reset_while_another_connection_holds_the_file(db_file, engine, client, make):
@@ -23,3 +25,31 @@ def test_reset_while_another_connection_holds_the_file(db_file, engine, client, 
     ]
     assert "Added before the reset" not in names
     assert len(names) == 20
+
+
+def test_the_reset_empties_users_and_adds_the_sample_data_person_back(engine):
+    with engine.begin() as conn:
+        conn.execute(
+            insert(tables.users).values(
+                id="someone", name="Someone", created_at=NOW, updated_at=NOW
+            )
+        )
+    seed.reset_and_seed(engine)
+    with engine.connect() as conn:
+        people = conn.execute(select(tables.users.c.id, tables.users.c.name)).all()
+    assert people == [(seed.SAMPLE_DATA_PERSON_ID, seed.SAMPLE_DATA_PERSON_NAME)]
+
+
+def test_the_seed_resets_only_the_local_file_whatever_the_supabase_settings(
+    db_file, monkeypatch, capsys
+):
+    for name in SUPABASE_SETTINGS:
+        monkeypatch.setenv(name, "made-up")
+    monkeypatch.setenv(MODE_VARIABLE, SUPABASE)
+    seed.main()
+    assert "20 organizations" in capsys.readouterr().out
+    engine = db.make_engine(db_file)
+    with engine.connect() as conn:
+        count = conn.execute(select(func.count()).select_from(tables.organizations)).scalar()
+    engine.dispose()
+    assert count == 20

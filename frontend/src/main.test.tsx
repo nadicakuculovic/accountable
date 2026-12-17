@@ -1,28 +1,28 @@
 import { describe, expect, it } from 'vitest';
 import { act, screen } from '@testing-library/react';
-import { http, HttpResponse } from 'msw';
-import { DASHBOARD } from './features/dashboard/fixtures';
-import { server } from './test/server';
+import { saveSession } from './test/render';
+// The app's modules load with this file, as every test file loads what it tests, so the test
+// times the app starting rather than its modules loading.
+import './App';
 
-// The test itself loads every module of the app, which takes a few seconds with coverage on
-// and other test files running beside it.
-const FIRST_LOAD_TIMEOUT_MS = 30_000;
+// A page that asks for no data, so the test is about starting, not a page's first render.
+// AuthGate.test.tsx and client.test.ts check the token goes on every request.
+const ADDRESS = '/no-such-page';
 
 describe('main', () => {
-  it(
-    'starts the app in #root, on the page for the browser’s address',
-    async () => {
-      server.use(http.get('/api/dashboard', () => HttpResponse.json(DASHBOARD)));
-      const root = document.createElement('div');
-      root.id = 'root';
-      document.body.append(root);
+  it('starts in #root, signed in from the saved session, on the page for the browser’s address', async () => {
+    saveSession();
+    window.history.replaceState(null, '', ADDRESS);
+    const root = document.createElement('div');
+    root.id = 'root';
+    document.body.append(root);
 
-      await act(() => import('./main'));
+    await act(() => import('./main'));
 
-      expect(await screen.findByText('Friday, Dec 11, 2026')).toBeInTheDocument();
-      expect(root).toContainElement(screen.getByRole('navigation', { name: 'Sections' }));
-      expect(screen.getByRole('heading', { level: 1, name: 'Dashboard' })).toBeInTheDocument();
-    },
-    FIRST_LOAD_TIMEOUT_MS,
-  );
+    expect(
+      await screen.findByRole('heading', { level: 1, name: 'Page not found' }),
+    ).toBeInTheDocument();
+    expect(root).toContainElement(screen.getByRole('navigation', { name: 'Sections' }));
+    expect(window.location.pathname).toBe(ADDRESS);
+  });
 });

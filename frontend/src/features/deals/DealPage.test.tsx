@@ -20,6 +20,17 @@ const LATE_DEAL = deal({
 const LIST_PAGE = 'All deals';
 const TIMELINE_PAGE_SIZE = 50;
 
+// The token check's answer when Supabase's keys are out of reach (users.md, "Backend").
+const SIGN_IN_UNREACHABLE = "Can't reach the sign-in service. Try again.";
+const SERVICE_UNAVAILABLE = 503;
+
+// Midday in UTC, so the dates are the same in any time zone the tests run in.
+const ADDED_AND_CHANGED = {
+  created_at: '2026-12-11T12:00:00Z',
+  updated_at: '2026-12-15T12:00:00Z',
+  updated_by: { id: 'jordan', name: 'Jordan Lee' },
+};
+
 let timelineRequests: URLSearchParams[] = [];
 let deletes: string[] = [];
 
@@ -58,6 +69,12 @@ const title = () => screen.findByRole('heading', { level: 1, name: /Fleet telema
 function fact(label: string) {
   const details = within(screen.getByRole('region', { name: 'Details' }));
   return details.getByText(label, { selector: 'dt' }).nextElementSibling as HTMLElement;
+}
+
+/** The last thing in the Details panel. */
+function detailsEnd() {
+  const details = screen.getByRole('region', { name: 'Details' });
+  return within(details.lastElementChild as HTMLElement);
 }
 
 async function openDeleteDialog(user: ReturnType<typeof open>['user']) {
@@ -106,6 +123,14 @@ describe('DealPage', () => {
     for (const label of ['Organization', 'Main contact', 'Close date']) {
       expect(fact(label)).toHaveTextContent('Not set');
     }
+  });
+
+  it('ends its details with who added it and who last changed it, with the dates', async () => {
+    serve(deal(ADDED_AND_CHANGED));
+    open();
+    await title();
+    expect(detailsEnd().getByText('Added by Alex Rivera, Dec 11, 2026')).toBeInTheDocument();
+    expect(detailsEnd().getByText('Last changed by Jordan Lee, Dec 15, 2026')).toBeInTheDocument();
   });
 
   it('opens the deal in the edit form', async () => {
@@ -179,5 +204,16 @@ describe('DealPage', () => {
     expect(await screen.findByText(UNREACHABLE_MESSAGE)).toBeInTheDocument();
     await user.click(screen.getByRole('button', { name: 'Retry' }));
     expect(await title()).toBeInTheDocument();
+  });
+
+  it("says when the sign-in service can't be reached, and offers Retry", async () => {
+    server.use(
+      http.get('/api/deals/31', () =>
+        HttpResponse.json({ detail: SIGN_IN_UNREACHABLE }, { status: SERVICE_UNAVAILABLE }),
+      ),
+    );
+    open();
+    expect(await screen.findByRole('alert')).toHaveTextContent(SIGN_IN_UNREACHABLE);
+    expect(screen.getByRole('button', { name: 'Retry' })).toBeInTheDocument();
   });
 });

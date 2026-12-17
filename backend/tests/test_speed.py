@@ -4,7 +4,8 @@ import random
 import time
 from datetime import timedelta
 
-from accountable import stages, tables
+import pytest
+from accountable import seed, stages, tables
 from accountable.contacts.service import SORT_KEYS as CONTACT_SORTS
 from accountable.deals.service import SORT_KEYS as DEAL_SORTS
 from accountable.organizations.service import SORT_KEYS as ORG_SORTS
@@ -40,6 +41,7 @@ def fill(engine) -> None:
                     "website": None if i % 4 == 0 else f"www.org{i}.test",
                     "created_at": NOW,
                     "updated_at": NOW,
+                    **seed.BY_SAMPLE_DATA,
                 }
                 for i in range(ROWS)
             ],
@@ -56,6 +58,7 @@ def fill(engine) -> None:
                     "status": rng.choice(["lead", "qualified", "customer"]),
                     "created_at": NOW,
                     "updated_at": NOW,
+                    **seed.BY_SAMPLE_DATA,
                 }
                 for i in range(ROWS)
             ],
@@ -76,6 +79,7 @@ def fill(engine) -> None:
                     "furthest_stage": stages.initial_furthest(stage),
                     "created_at": NOW - timedelta(days=rng.randint(0, 400)),
                     "updated_at": NOW,
+                    **seed.BY_SAMPLE_DATA,
                 }
             )
         conn.execute(insert(tables.deals), deal_rows)
@@ -95,6 +99,7 @@ def fill(engine) -> None:
                     "done": False,
                     "created_at": NOW,
                     "updated_at": NOW,
+                    **seed.BY_SAMPLE_DATA,
                 }
                 for i in range(ROWS)
             ],
@@ -109,6 +114,7 @@ def timed(client, path: str, params: dict | None = None) -> float:
     return elapsed
 
 
+@pytest.mark.speed
 def test_speed_with_5000_rows_per_table(engine, client):
     fill(engine)
     slow = []
@@ -133,6 +139,9 @@ def test_speed_with_5000_rows_per_table(engine, client):
                     path, {"sort": sort, "order": order, "page": 3, "page_size": 100}, TABLE_LIMIT
                 )
     check("/api/contacts", {"status": "lead", "q": "person"}, TABLE_LIMIT)
+    # The search in the top bar: a common word, a rare one, and one in every name.
+    for q in ("north", "kestrel 4", "1"):
+        check("/api/search", {"q": q}, TABLE_LIMIT)
     check("/api/activities", {"contact_id": 42}, TABLE_LIMIT)
     check("/api/dashboard", None, DASHBOARD_LIMIT)
     check("/api/pipeline", None, DASHBOARD_LIMIT)

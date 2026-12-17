@@ -3,14 +3,19 @@ import { http, HttpResponse } from 'msw';
 import { server } from '../test/server';
 import {
   ApiError,
+  SIGNED_OUT_MESSAGE,
   UNREACHABLE_MESSAGE,
   api,
+  configureAuth,
   isNotFound,
   isUnreachable,
   withParams,
 } from './client';
 
 const SERVER_ERROR_MESSAGE = 'Something went wrong on the server. Try again.';
+const SIGN_IN_SERVICE_DOWN = "Can't reach the sign-in service. Try again.";
+const TOKEN = 'token-1';
+const FRESH_TOKEN = 'token-2';
 
 async function failure(request: Promise<unknown>): Promise<ApiError> {
   try {
@@ -201,5 +206,92 @@ describe('api client', () => {
     const cancelled = new DOMException('This operation was aborted', 'AbortError');
     vi.spyOn(globalThis, 'fetch').mockRejectedValue(cancelled);
     await expect(api('/api/contacts')).rejects.toBe(cancelled);
+  });
+});
+
+/** Answers 401 unless the request carries one of the tokens the server accepts. */
+function acceptOnly(...tokens: string[]) {
+  const seen: (string | null)[] = [];
+  server.use(
+    http.get('/api/organizations', ({ request }) => {
+      const header = request.headers.get('Authorization');
+      seen.push(header);
+      return tokens.some((token) => header === `Bearer ${token}`)
+        ? HttpResponse.json({ ok: true })
+        : HttpResponse.json({ detail: SIGNED_OUT_MESSAGE }, { status: 401 });
+    }),
+  );
+  return seen;
+}
+
+describe('api client with a session', () => {
+  it('sends the token on every request, and none when signed out', async () => {
+    const seen = acceptOnly(TOKEN);
+    await expect(api('/api/organizations')).rejects.toMatchObject({ kind: 'signed-out' });
+
+    configureAuth({ getToken: async () => TOKEN, onUnauthorized: vi.fn() });
+    await api('/api/organizations');
+    await api('/api/organizations');
+    expect(seen).toEqual([null, `Bearer ${TOKEN}`, `Bearer ${TOKEN}`]);
+  });
+
+  it('after a 401, retries once with a fresh token and carries on', async () => {
+    const seen = acceptOnly(FRESH_TOKEN);
+    const onUnauthorized = vi.fn();
+    const getToken = vi.fn(async ({ refresh = false } = {}) => (refresh ? FRESH_TOKEN : TOKEN));
+    configureAuth({ getToken, onUnauthorized });
+
+    await expect(api('/api/organizations')).resolves.toEqual({ ok: true });
+    expect(seen).toEqual([`Bearer ${TOKEN}`, `Bearer ${FRESH_TOKEN}`]);
+    expect(getToken).toHaveBeenLastCalledWith({ refresh: true });
+    expect(onUnauthorized).not.toHaveBeenCalled();
+  });
+
+  it('signs out once when the fresh token is refused too, without trying again', async () => {
+    const seen = acceptOnly();
+    const onUnauthorized = vi.fn();
+    configureAuth({
+      getToken: async ({ refresh = false } = {}) => (refresh ? FRESH_TOKEN : TOKEN),
+      onUnauthorized,
+    });
+
+    const error = await failure(api('/api/organizations'));
+    expect(error.kind).toBe('signed-out');
+    expect(error.status).toBe(401);
+    expect(error.message).toBe(SIGNED_OUT_MESSAGE);
+    expect(seen).toHaveLength(2);
+    expect(onUnauthorized).toHaveBeenCalledTimes(1);
+  });
+
+  it("signs out without a second request when the session can't renew its token", async () => {
+    const seen = acceptOnly();
+    const onUnauthorized = vi.fn();
+    configureAuth({ getToken: async () => TOKEN, onUnauthorized });
+
+    expect((await failure(api('/api/organizations'))).kind).toBe('signed-out');
+    expect(seen).toHaveLength(1);
+    expect(onUnauthorized).toHaveBeenCalledTimes(1);
+  });
+
+  it("shows the token check's 503 with its own message, and keeps the session", async () => {
+    server.use(
+      http.get('/api/dashboard', () =>
+        HttpResponse.json({ detail: SIGN_IN_SERVICE_DOWN }, { status: 503 }),
+      ),
+    );
+    const onUnauthorized = vi.fn();
+    configureAuth({ getToken: async () => TOKEN, onUnauthorized });
+
+    const error = await failure(api('/api/dashboard'));
+    expect(error.kind).toBe('unreachable');
+    expect(error.status).toBe(503);
+    expect(error.message).toBe(SIGN_IN_SERVICE_DOWN);
+    expect(onUnauthorized).not.toHaveBeenCalled();
+  });
+
+  it('asks to check the connection when the server is out of reach', () => {
+    expect(UNREACHABLE_MESSAGE).toBe(
+      "Can't reach the Accountable server. Check your connection, then try again.",
+    );
   });
 });

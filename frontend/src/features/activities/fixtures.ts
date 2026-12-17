@@ -1,7 +1,12 @@
-import type { Activity } from './api';
+import type { TimelineActivity } from './api';
 
-/** A note on deal 31, linked to its main contact Maya Chen. Pass the fields a test cares about. */
-export function activity(fields: Partial<Activity>): Activity {
+const ALEX = { id: 'alex', name: 'Alex Rivera' };
+
+/**
+ * A note on deal 31, linked to its main contact Maya Chen, added by Alex Rivera.
+ * Pass the fields a test cares about.
+ */
+export function activity(fields: Partial<TimelineActivity>): TimelineActivity {
   return {
     id: 1,
     type: 'note',
@@ -18,6 +23,8 @@ export function activity(fields: Partial<Activity>): Activity {
     to_stage: null,
     created_at: '2026-12-10T09:00:00Z',
     updated_at: '2026-12-10T09:00:00Z',
+    created_by: ALEX,
+    updated_by: ALEX,
     ...fields,
   };
 }

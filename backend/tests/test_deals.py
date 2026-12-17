@@ -1,6 +1,10 @@
 from datetime import date
 
 import pytest
+from accountable.auth.stand_in import TEAMMATES
+
+# Everything here is done by the signed-in client, Alex Rivera. test_who_changed.py mixes people.
+ALEX = {"id": TEAMMATES[0].id, "name": TEAMMATES[0].name}
 
 # The rounding cases shared with boardState.test.ts (F10): value, probability, expected revenue.
 ROUNDING_CASES = [
@@ -116,6 +120,7 @@ def test_stage_change_by_patch(client, make, fake_clock):
     assert changed["close_date"] == "2027-01-20"  # unchanged for an open stage
     assert changed["furthest_stage"] == "negotiation"
     assert changed["new_customer"] is None
+    assert changed["created_by"] == changed["updated_by"] == ALEX
     assert column_ids(client, "negotiation") == [deal["id"], other["id"]]  # top of the new column
 
     entries = timeline(client, deal_id=deal["id"])
@@ -125,6 +130,7 @@ def test_stage_change_by_patch(client, make, fake_clock):
     assert entry["description"] == "Moved from Proposal to Negotiation"
     assert entry["contact_id"] == contact["id"]
     assert entry["from_stage"] == "proposal" and entry["to_stage"] == "negotiation"
+    assert entry["created_by"] == entry["updated_by"] == ALEX
     assert [e["id"] for e in timeline(client, contact_id=contact["id"])] == [entry["id"]]
 
 
@@ -154,6 +160,8 @@ def test_won_sets_close_date_and_makes_customer_once(client, make):
     assert won["probability"] == 100
     assert won["furthest_stage"] == "won"
     assert won["new_customer"] == {"id": contact["id"], "name": contact["name"]}
+    customer = client.get(f"/api/contacts/{contact['id']}").json()
+    assert customer["updated_by"] == ALEX
     # A second deal won with the same contact doesn't report it again.
     second = make.deal(stage="proposal", contact_id=contact["id"])
     assert (

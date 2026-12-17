@@ -1,6 +1,7 @@
 import { keepPreviousData, useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { api, type Page } from '../../api/client';
 import { keys, refresh, refreshes } from '../../api/keys';
+import type { Changed } from '../../components/AddedChanged';
 import type { StageKey } from '../../lib/stages';
 
 export type Deal = {
@@ -22,7 +23,7 @@ export type Deal = {
   updated_at: string;
 };
 
-export type DealDetail = Deal & { logged_activity_count: number };
+export type DealDetail = Deal & Changed & { logged_activity_count: number };
 
 export type DealChanged = DealDetail & { new_customer: { id: number; name: string } | null };
 

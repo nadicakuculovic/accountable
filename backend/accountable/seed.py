@@ -1,18 +1,25 @@
 """The sample data. Every reset gives the same records, with dates counted from today.
 
 Every name is made up. Emails use the reserved .test domain and phone numbers the
-fictional 555-01xx range, so none of them can belong to anyone.
+fictional 555-01xx range, so none of them can belong to anyone. "Sample data migration"
+added and last changed every record.
 
-`uv run python -m accountable.seed` resets the file that ACCOUNTABLE_DB_PATH names.
+`uv run python -m accountable.seed` resets the local file, the one ACCOUNTABLE_DB_PATH
+names, and only that: it never reads DATABASE_URL, so it can't touch Supabase.
 """
 
 import random
 from dataclasses import dataclass, field
 from datetime import UTC, date, datetime, time, timedelta
 
-from sqlalchemy import Connection, Engine, delete, insert
+from sqlalchemy import Connection, Engine, delete, insert, select
 
-from accountable import clock, db, stages, tables
+from accountable import clock, db, migrate, stages, tables
+
+# The same person migration 0002 adds.
+SAMPLE_DATA_PERSON_ID = "00000000-0000-0000-0000-000000000000"
+SAMPLE_DATA_PERSON_NAME = "Sample data migration"
+BY_SAMPLE_DATA = {"created_by": SAMPLE_DATA_PERSON_ID, "updated_by": SAMPLE_DATA_PERSON_ID}
 
 INDUSTRIES = [
     "Software",
@@ -344,6 +351,7 @@ class Builder:
                 "notes": notes,
                 "created_at": created,
                 "updated_at": created,
+                **BY_SAMPLE_DATA,
             }
             row["id"] = self.conn.execute(
                 insert(tables.organizations).values(**row).returning(tables.organizations.c.id)
@@ -373,6 +381,7 @@ class Builder:
                 "status": status,
                 "created_at": created,
                 "updated_at": created,
+                **BY_SAMPLE_DATA,
             }
             row["id"] = self.conn.execute(
                 insert(tables.contacts).values(**row).returning(tables.contacts.c.id)
@@ -517,6 +526,7 @@ class Builder:
                     furthest_stage=deal.furthest,
                     created_at=deal.created,
                     updated_at=updated,
+                    **BY_SAMPLE_DATA,
                 )
                 .returning(tables.deals.c.id)
             ).scalar_one()
@@ -539,6 +549,7 @@ class Builder:
                 "to_stage": to_stage,
                 "created_at": moment,
                 "updated_at": moment,
+                **BY_SAMPLE_DATA,
             }
             for deal in deals
             for from_stage, to_stage, moment in deal.steps
@@ -571,6 +582,7 @@ class Builder:
             "to_stage": None,
             "created_at": occurred,
             "updated_at": occurred,
+            **BY_SAMPLE_DATA,
         }
 
     def other_activities(self, deals: list[PlannedDeal], contacts: list[dict], count: int) -> None:
@@ -651,21 +663,47 @@ class Builder:
 
 
 def clear(conn: Connection) -> None:
+    """Empties every table, `users` included."""
     for table in reversed(tables.metadata.sorted_tables):
         conn.execute(delete(table))
 
 
+def add_sample_data_person(conn: Connection) -> None:
+    """Adds "Sample data migration" to `users`, if it isn't there yet."""
+    found = conn.execute(
+        select(tables.users.c.id).where(tables.users.c.id == SAMPLE_DATA_PERSON_ID)
+    ).first()
+    if found is None:
+        now = clock.now()
+        conn.execute(
+            insert(tables.users).values(
+                id=SAMPLE_DATA_PERSON_ID,
+                name=SAMPLE_DATA_PERSON_NAME,
+                created_at=now,
+                updated_at=now,
+            )
+        )
+
+
+def load_sample_data(conn: Connection) -> dict:
+    """Inserts the sample data into a database whose tables are up to date. Gives the counts."""
+    add_sample_data_person(conn)
+    return Builder(conn, clock.today(), clock.now()).build()
+
+
 def reset_and_seed(engine: Engine) -> dict:
-    """Empties every table and inserts the sample data, in one transaction."""
-    with engine.begin() as conn:
+    """Brings the file up to date with the migrations, empties every table and loads the
+    sample data, in one transaction. The file stays in place, so this works while the app
+    has it open."""
+    with migrate.upgraded(engine) as (conn, _was_new):
         clear(conn)
-        return Builder(conn, clock.today(), clock.now()).build()
+        return load_sample_data(conn)
 
 
 def main() -> None:
+    # Local mode only: the local file, whatever DATABASE_URL says.
     path = db.db_path()
     engine = db.make_engine(path)
-    tables.metadata.create_all(engine)
     counts = reset_and_seed(engine)
     engine.dispose()
     print(

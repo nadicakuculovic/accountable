@@ -39,7 +39,11 @@ export function DashboardPage() {
         }
       />
       {isUnreachable(query.error) ? (
-        <ServerUnreachable onRetry={() => query.refetch()} retrying={query.isFetching} />
+        <ServerUnreachable
+          error={query.error}
+          onRetry={() => query.refetch()}
+          retrying={query.isFetching}
+        />
       ) : !data ? (
         <p className="muted">Loading the dashboard…</p>
       ) : (

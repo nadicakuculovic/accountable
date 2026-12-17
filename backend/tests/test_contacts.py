@@ -1,4 +1,8 @@
 import pytest
+from accountable.auth.stand_in import TEAMMATES
+
+# Everything here is done by the signed-in client, Alex Rivera. test_who_changed.py mixes people.
+ALEX = {"id": TEAMMATES[0].id, "name": TEAMMATES[0].name}
 
 
 def field_errors(response) -> dict:
@@ -21,6 +25,7 @@ def test_new_contact_starts_as_lead(client):
     assert contact["status"] == "lead"
     assert contact["phone"] is None
     assert contact["organization_id"] is None
+    assert contact["created_by"] == contact["updated_by"] == ALEX
 
 
 @pytest.mark.parametrize("email", ["maya", "maya@", "@example.com", "maya chen@example.com"])
@@ -53,6 +58,9 @@ def test_detail_includes_organization_and_counts(client, make):
     assert detail["organization_name"] == "Northwind"
     assert detail["deal_count"] == 3
     assert detail["logged_activity_count"] == 1
+    assert detail["created_by"] == detail["updated_by"] == ALEX
+    listed = client.get("/api/contacts").json()["items"]
+    assert all(item["created_by"] == item["updated_by"] == ALEX for item in listed)
 
 
 def test_status_and_organization_filters(client, make):
@@ -136,6 +144,7 @@ def test_update(client, make):
     assert updated["status"] == "qualified"
     assert updated["job_title"] == "CTO"
     assert updated["name"] == "Maya"
+    assert updated["created_by"] == updated["updated_by"] == ALEX
     assert field_errors(client.patch(f"/api/contacts/{contact['id']}", json={"email": "nope"})) == {
         "email": "Enter a valid email address"
     }

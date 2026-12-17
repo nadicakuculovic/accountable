@@ -23,7 +23,17 @@ const columns: DataColumn<Row>[] = [
 
 let requests: URLSearchParams[] = [];
 let total = 312;
+// Every render of a full page of 25 rows takes tens of milliseconds, so the tests that
+// don't need full pages use a few records.
+const FEW_RECORDS = 3;
 const rowClicks = vi.fn();
+
+/** How many people a search finds: none for "acme", a few for "maya", everyone otherwise. */
+function matchCount(q: string | null) {
+  if (q === 'acme') return 0;
+  if (q === 'maya') return FEW_RECORDS;
+  return total;
+}
 
 function Harness() {
   const table = useTableState({ sort: 'name' });
@@ -62,7 +72,7 @@ beforeEach(() => {
       requests.push(params);
       const page = Number(params.get('page') ?? 1);
       const size = Number(params.get('page_size') ?? 25);
-      const count = params.get('q') === 'acme' ? 0 : total;
+      const count = matchCount(params.get('q'));
       const start = (page - 1) * size;
       const items = Array.from(
         { length: Math.max(0, Math.min(size, count - start)) },
@@ -80,7 +90,33 @@ beforeEach(() => {
 const last = () => requests[requests.length - 1];
 
 describe('DataTable', () => {
+  // The first test in a file also pays for React's and Mantine's first render, so it's a
+  // quick one. The search tests wait out the search delay on top of their own work.
+  it('reads its state from the address', async () => {
+    // Page 2 of 50 has two rows.
+    total = 52;
+    renderWithProviders(<Harness />, {
+      route: '/contacts?q=chen&sort=email&order=desc&page=2&size=50',
+    });
+    await screen.findByText('Person 51');
+    const params = requests[0];
+    expect(Object.fromEntries(params)).toMatchObject({
+      q: 'chen',
+      sort: 'email',
+      order: 'desc',
+      page: '2',
+      page_size: '50',
+    });
+    expect(screen.getByLabelText('Search contacts')).toHaveValue('chen');
+    expect(screen.getByRole('columnheader', { name: /Email/ })).toHaveAttribute(
+      'aria-sort',
+      'descending',
+    );
+  });
+
   it('searches 250 ms after typing stops, from page 1', async () => {
+    // Page 3 has two rows, so each key re-renders two rows rather than 25.
+    total = 52;
     const { user, search } = renderWithProviders(<Harness />, { route: '/contacts?page=3' });
     await screen.findByText('Person 51');
     expect(last().get('page')).toBe('3');
@@ -100,6 +136,7 @@ describe('DataTable', () => {
   });
 
   it('sorts by a heading, reverses on a second click, and the arrow follows', async () => {
+    total = FEW_RECORDS;
     const { user, search } = renderWithProviders(<Harness />, { route: '/contacts' });
     await screen.findByText('Person 1');
     const header = () => screen.getByRole('columnheader', { name: /Email/ });
@@ -195,26 +232,6 @@ describe('DataTable', () => {
     expect(screen.getByTestId('navigation-type')).toHaveTextContent('REPLACE');
   });
 
-  it('reads its state from the address', async () => {
-    renderWithProviders(<Harness />, {
-      route: '/contacts?q=chen&sort=email&order=desc&page=2&size=50',
-    });
-    await screen.findByText('Person 51');
-    const params = requests[0];
-    expect(Object.fromEntries(params)).toMatchObject({
-      q: 'chen',
-      sort: 'email',
-      order: 'desc',
-      page: '2',
-      page_size: '50',
-    });
-    expect(screen.getByLabelText('Search contacts')).toHaveValue('chen');
-    expect(screen.getByRole('columnheader', { name: /Email/ })).toHaveAttribute(
-      'aria-sort',
-      'descending',
-    );
-  });
-
   it('says when there are no records yet', async () => {
     total = 0;
     renderWithProviders(<Harness />, { route: '/contacts' });
@@ -223,6 +240,7 @@ describe('DataTable', () => {
   });
 
   it('says when nothing matches, with a way to clear the search', async () => {
+    total = FEW_RECORDS;
     const { user, search } = renderWithProviders(<Harness />, { route: '/contacts?q=acme' });
     expect(await screen.findByText('No contacts match “acme”')).toBeInTheDocument();
     await user.click(screen.getByRole('button', { name: 'Clear search' }));
@@ -231,6 +249,7 @@ describe('DataTable', () => {
   });
 
   it('opens a row on click, but leaves links in the row to themselves', async () => {
+    total = FEW_RECORDS;
     const { user } = renderWithProviders(<Harness />, { route: '/contacts' });
     const link = await screen.findByRole('link', { name: 'Person 2' });
     await user.click(link);

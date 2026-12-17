@@ -1,8 +1,9 @@
 import asyncio
 import json
 
-from accountable import db, tables
+from accountable import db, seed, tables
 from accountable.main import create_app
+from conftest import ALEX_RIVERA, sign_in
 from fastapi.testclient import TestClient
 from sqlalchemy import func, select, text
 
@@ -18,6 +19,7 @@ def test_a_new_file_is_created_and_seeded_on_start(db_file):
     assert not db_file.exists()
     with TestClient(create_app()) as client:
         assert client.get("/api/health").status_code == 200
+        sign_in(client, ALEX_RIVERA.id)
         assert client.get("/api/organizations").json()["total"] == 20
     assert db_file.exists()
 
@@ -37,7 +39,7 @@ def test_an_existing_file_is_not_reseeded(client, make):
     org = make.org(name="Mine")
     # Start a second app on the same file, as a restart does.
     with TestClient(create_app()) as restarted:
-        body = restarted.get("/api/organizations").json()
+        body = sign_in(restarted, ALEX_RIVERA.id).get("/api/organizations").json()
     assert body["total"] == 1
     assert body["items"][0]["id"] == org["id"]
 
@@ -46,7 +48,10 @@ def test_data_survives_a_new_engine_on_the_same_file(db_file, engine):
     with engine.begin() as conn:
         conn.execute(
             tables.organizations.insert().values(
-                name="Kept", created_at=func.now(), updated_at=func.now()
+                name="Kept",
+                created_at=func.now(),
+                updated_at=func.now(),
+                **seed.BY_SAMPLE_DATA,
             )
         )
     engine.dispose()
@@ -106,6 +111,7 @@ def test_a_write_is_committed_before_its_response_is_sent(client, engine):
             "headers": [
                 (b"content-type", b"application/json"),
                 (b"content-length", str(len(body)).encode()),
+                (b"authorization", client.headers["Authorization"].encode()),
             ],
             "client": ("127.0.0.1", 50000),
             "server": ("127.0.0.1", 8000),

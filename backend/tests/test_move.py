@@ -1,3 +1,9 @@
+from accountable.auth.stand_in import TEAMMATES
+
+# Everything here is done by the signed-in client, Alex Rivera. test_who_changed.py mixes people.
+ALEX = {"id": TEAMMATES[0].id, "name": TEAMMATES[0].name}
+
+
 def column_ids(client, stage: str) -> list[int]:
     columns = {column["stage"]: column for column in client.get("/api/pipeline").json()["columns"]}
     return [card["id"] for card in columns[stage]["cards"]]
@@ -28,6 +34,7 @@ def test_within_a_column_changes_only_the_order(client, make):
     assert response.status_code == 200
     assert column_ids(client, "proposal") == [b["id"], c["id"], a["id"], d["id"]]
     assert response.json()["probability"] == 55
+    assert response.json()["updated_by"] == ALEX
     assert entries(client, a["id"]) == []
 
     move(client, b["id"], "proposal", None)  # to the bottom
@@ -52,11 +59,13 @@ def test_across_columns_applies_every_stage_rule(client, make):
     assert moved["close_date"] == "2026-12-11"
     assert moved["furthest_stage"] == "won"
     assert moved["new_customer"] == {"id": contact["id"], "name": contact["name"]}
+    assert moved["created_by"] == moved["updated_by"] == ALEX
     assert column_ids(client, "won") == [x["id"], deal["id"], y["id"]]
     assert column_ids(client, "negotiation") == []
     [entry] = entries(client, deal["id"])
     assert entry["description"] == "Moved from Negotiation to Won"
     assert entry["contact_id"] == contact["id"]
+    assert entry["created_by"] == entry["updated_by"] == ALEX
 
 
 def test_into_an_empty_column(client, make):

@@ -3,6 +3,7 @@ import { Link, useNavigate, useParams } from 'react-router';
 import { Button } from '@mantine/core';
 import { IconPencil, IconTrash } from '@tabler/icons-react';
 import { isNotFound, isUnreachable } from '../../api/client';
+import { AddedChanged } from '../../components/AddedChanged';
 import { ConfirmDelete } from '../../components/ConfirmDelete';
 import { LateBadge } from '../../components/LateBadge';
 import { PageHeader } from '../../components/PageHeader';
@@ -31,7 +32,13 @@ export function DealPage() {
     return <RecordMissing noun="deal" backTo="/deals" backLabel="Back to deals" />;
   }
   if (isUnreachable(query.error))
-    return <ServerUnreachable onRetry={() => query.refetch()} retrying={query.isFetching} />;
+    return (
+      <ServerUnreachable
+        error={query.error}
+        onRetry={() => query.refetch()}
+        retrying={query.isFetching}
+      />
+    );
   const deal = query.data;
   if (!deal) return <PageHeader title=" " sub="Loading…" />;
 
@@ -106,6 +113,7 @@ export function DealPage() {
             </Fact>
             <Fact label="Close date">{deal.close_date ? <CloseDate deal={deal} /> : null}</Fact>
           </dl>
+          <AddedChanged record={deal} />
         </Section>
         <div className="record-main">
           <Timeline

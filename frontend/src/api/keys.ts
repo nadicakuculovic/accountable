@@ -28,19 +28,54 @@ export const keys = {
   },
   pipeline: ['pipeline'] as const,
   dashboard: ['dashboard'] as const,
+  /** The mode and its session, set up once. Signing out keeps it, and drops every other key. */
+  authConfig: ['auth', 'config'] as const,
+  /** The person signed in. */
+  me: ['auth', 'me'] as const,
+  /** The search in the top bar. */
+  search: (q: string) => ['search', q] as const,
 };
 
-type Area = 'organizations' | 'contacts' | 'deals' | 'activities' | 'pipeline' | 'dashboard';
+type Area =
+  'organizations' | 'contacts' | 'deals' | 'activities' | 'pipeline' | 'dashboard' | 'search';
 
-/** Which areas each change refreshes. A change in one feature often shows in others. */
+/**
+ * Which areas each change refreshes. A change in one feature often shows in others. Every change to
+ * an organization, contact or deal refreshes the search in the top bar, which shows their names,
+ * organizations, industries and stages. An activity shows in none of them.
+ */
 export const refreshes = {
-  organizationSaved: ['organizations', 'contacts', 'deals', 'pipeline'],
-  organizationDeleted: ['organizations', 'contacts', 'deals', 'pipeline'],
-  contactSaved: ['contacts', 'organizations', 'deals', 'activities', 'dashboard'],
-  contactDeleted: ['contacts', 'organizations', 'deals', 'activities', 'dashboard', 'pipeline'],
-  dealSaved: ['deals', 'pipeline', 'dashboard', 'activities', 'contacts', 'organizations'],
-  dealDeleted: ['deals', 'pipeline', 'dashboard', 'activities', 'contacts', 'organizations'],
-  dealMoved: ['deals', 'pipeline', 'dashboard', 'activities', 'contacts'],
+  organizationSaved: ['organizations', 'contacts', 'deals', 'pipeline', 'search'],
+  organizationDeleted: ['organizations', 'contacts', 'deals', 'pipeline', 'search'],
+  contactSaved: ['contacts', 'organizations', 'deals', 'activities', 'dashboard', 'search'],
+  contactDeleted: [
+    'contacts',
+    'organizations',
+    'deals',
+    'activities',
+    'dashboard',
+    'pipeline',
+    'search',
+  ],
+  dealSaved: [
+    'deals',
+    'pipeline',
+    'dashboard',
+    'activities',
+    'contacts',
+    'organizations',
+    'search',
+  ],
+  dealDeleted: [
+    'deals',
+    'pipeline',
+    'dashboard',
+    'activities',
+    'contacts',
+    'organizations',
+    'search',
+  ],
+  dealMoved: ['deals', 'pipeline', 'dashboard', 'activities', 'contacts', 'search'],
   activitySaved: ['activities', 'dashboard', 'deals', 'contacts'],
   activityDeleted: ['activities', 'dashboard', 'deals', 'contacts'],
 } satisfies Record<string, Area[]>;

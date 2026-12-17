@@ -3,6 +3,7 @@ from sqlalchemy import Connection
 
 from accountable.activities import service
 from accountable.activities.schemas import Activity, ActivityIn, ActivityUpdate
+from accountable.auth.service import CHANGER
 from accountable.db import TRANSACTION
 from accountable.listing import Page
 
@@ -20,13 +21,20 @@ def list_activities(
 
 
 @router.post("", response_model=Activity, status_code=201)
-def log_activity(body: ActivityIn, conn: Connection = TRANSACTION):
-    return service.log(conn, body.model_dump())
+def log_activity(body: ActivityIn, conn: Connection = TRANSACTION, person_id: str = CHANGER):
+    return service.log(conn, body.model_dump(), person_id=person_id)
 
 
 @router.patch("/{activity_id}", response_model=Activity)
-def update_activity(activity_id: int, body: ActivityUpdate, conn: Connection = TRANSACTION):
-    return service.update_(conn, activity_id, body.model_dump(exclude_unset=True))
+def update_activity(
+    activity_id: int,
+    body: ActivityUpdate,
+    conn: Connection = TRANSACTION,
+    person_id: str = CHANGER,
+):
+    return service.update_(
+        conn, activity_id, body.model_dump(exclude_unset=True), person_id=person_id
+    )
 
 
 @router.delete("/{activity_id}", status_code=204)

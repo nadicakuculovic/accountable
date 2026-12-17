@@ -4,10 +4,20 @@ from sqlalchemy import Connection, case, delete, func, insert, select, update
 
 from accountable import clock, listing
 from accountable.errors import Invalid, NotFound
-from accountable.tables import activities, contacts, deals, organizations
+from accountable.tables import activities, contacts, deals, organizations, users
 
-_base = select(contacts, organizations.c.name.label("organization_name")).select_from(
+_added_by = users.alias("added_by")
+_changed_by = users.alias("changed_by")
+
+_base = select(
+    contacts,
+    organizations.c.name.label("organization_name"),
+    _added_by.c.name.label("created_by_name"),
+    _changed_by.c.name.label("updated_by_name"),
+).select_from(
     contacts.outerjoin(organizations, contacts.c.organization_id == organizations.c.id)
+    .join(_added_by, contacts.c.created_by == _added_by.c.id)
+    .join(_changed_by, contacts.c.updated_by == _changed_by.c.id)
 )
 
 _status_rank = case({"lead": 0, "qualified": 1, "customer": 2}, value=contacts.c.status)
@@ -55,23 +65,25 @@ def _check_organization(conn: Connection, data: dict) -> None:
             raise Invalid("organization_id", "Choose an organization that exists")
 
 
-def create(conn: Connection, data: dict) -> dict:
+def create(conn: Connection, data: dict, *, person_id: str) -> dict:
     _check_organization(conn, data)
     now = clock.now()
     new_id = conn.execute(
-        insert(contacts).values(**data, created_at=now, updated_at=now).returning(contacts.c.id)
+        insert(contacts)
+        .values(**data, created_at=now, updated_at=now, created_by=person_id, updated_by=person_id)
+        .returning(contacts.c.id)
     ).scalar_one()
     return get_detail(conn, new_id)
 
 
-def update_(conn: Connection, contact_id: int, changes: dict) -> dict:
+def update_(conn: Connection, contact_id: int, changes: dict, *, person_id: str) -> dict:
     get(conn, contact_id)
     _check_organization(conn, changes)
     if changes:
         conn.execute(
             update(contacts)
             .where(contacts.c.id == contact_id)
-            .values(**changes, updated_at=clock.now())
+            .values(**changes, updated_at=clock.now(), updated_by=person_id)
         )
     return get_detail(conn, contact_id)
 
@@ -130,8 +142,9 @@ def delete_(conn: Connection, contact_id: int) -> None:
     conn.execute(delete(contacts).where(contacts.c.id == contact_id))
 
 
-def make_customer(conn: Connection, contact_id: int | None) -> dict | None:
-    """Makes the contact a customer. Returns {id, name} if the status changed, otherwise None."""
+def make_customer(conn: Connection, contact_id: int | None, *, person_id: str) -> dict | None:
+    """Makes the contact a customer, credited to the person who won the deal.
+    Returns {id, name} if the status changed, otherwise None."""
     if contact_id is None:
         return None
     row = conn.execute(
@@ -142,6 +155,6 @@ def make_customer(conn: Connection, contact_id: int | None) -> dict | None:
     conn.execute(
         update(contacts)
         .where(contacts.c.id == contact_id)
-        .values(status="customer", updated_at=clock.now())
+        .values(status="customer", updated_at=clock.now(), updated_by=person_id)
     )
     return {"id": row.id, "name": row.name}

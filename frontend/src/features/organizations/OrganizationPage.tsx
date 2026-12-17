@@ -3,6 +3,7 @@ import { Link, useNavigate, useParams } from 'react-router';
 import { Button } from '@mantine/core';
 import { IconPencil, IconPlus, IconTrash } from '@tabler/icons-react';
 import { isNotFound, isUnreachable } from '../../api/client';
+import { AddedChanged } from '../../components/AddedChanged';
 import { ConfirmDelete } from '../../components/ConfirmDelete';
 import { PageHeader } from '../../components/PageHeader';
 import { RecordMissing } from '../../components/RecordMissing';
@@ -80,7 +81,13 @@ export function OrganizationPage() {
     );
   }
   if (isUnreachable(query.error))
-    return <ServerUnreachable onRetry={() => query.refetch()} retrying={query.isFetching} />;
+    return (
+      <ServerUnreachable
+        error={query.error}
+        onRetry={() => query.refetch()}
+        retrying={query.isFetching}
+      />
+    );
   const org = query.data;
   if (!org) return <PageHeader title=" " sub="Loading…" />;
   const ref = { id: org.id, name: org.name };
@@ -124,6 +131,7 @@ export function OrganizationPage() {
               {org.notes ? <span className="notes">{org.notes}</span> : null}
             </Fact>
           </dl>
+          <AddedChanged record={org} />
         </Section>
         <div className="record-main">
           <Section

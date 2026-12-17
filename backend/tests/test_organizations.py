@@ -1,4 +1,10 @@
 import pytest
+from accountable import seed, tables
+from accountable.auth.stand_in import TEAMMATES
+from sqlalchemy import insert
+
+# Everything here is done by the signed-in client, Alex Rivera. test_who_changed.py mixes people.
+ALEX = {"id": TEAMMATES[0].id, "name": TEAMMATES[0].name}
 
 
 def field_errors(response) -> dict:
@@ -24,6 +30,7 @@ def test_create_trims_and_stores_empty_as_none(client):
     assert org["notes"] is None
     assert org["contact_count"] == 0 and org["deal_count"] == 0
     assert org["created_at"].endswith("Z")
+    assert org["created_by"] == org["updated_by"] == ALEX
 
 
 @pytest.mark.parametrize("name", ["", "   ", None])
@@ -56,6 +63,9 @@ def test_get_with_counts(client, make):
     got = client.get(f"/api/organizations/{org['id']}").json()
     assert got["contact_count"] == 2
     assert got["deal_count"] == 1
+    assert got["created_by"] == got["updated_by"] == ALEX
+    listed = client.get("/api/organizations").json()["items"]
+    assert all(item["created_by"] == item["updated_by"] == ALEX for item in listed)
 
 
 def test_update_changes_only_sent_fields(client, make, fake_clock):
@@ -70,6 +80,7 @@ def test_update_changes_only_sent_fields(client, make, fake_clock):
     assert updated["industry"] == "Software"
     assert updated["website"] is None
     assert updated["updated_at"] > org["updated_at"]
+    assert updated["created_by"] == updated["updated_by"] == ALEX
     assert field_errors(client.patch(f"/api/organizations/{org['id']}", json={"name": " "})) == {
         "name": "Enter a name"
     }
@@ -161,9 +172,23 @@ def test_unknown_sort_is_rejected(client):
     assert client.get("/api/organizations", params={"page": 0}).status_code == 422
 
 
-def test_paging_total_with_no_row_repeated_or_skipped(client, make):
-    for i in range(60):
-        make.org(name="Same name", industry=None if i % 3 else "Retail")
+def test_paging_total_with_no_row_repeated_or_skipped(client, engine, fake_clock):
+    # Inserted directly: 60 requests would take most of the test's second.
+    now = fake_clock.now()
+    with engine.begin() as conn:
+        conn.execute(
+            insert(tables.organizations),
+            [
+                {
+                    "name": "Same name",
+                    "industry": None if i % 3 else "Retail",
+                    "created_at": now,
+                    "updated_at": now,
+                    **seed.BY_SAMPLE_DATA,
+                }
+                for i in range(60)
+            ],
+        )
     seen = []
     for page in (1, 2, 3):
         body = client.get(
@@ -182,6 +207,15 @@ def test_industries_in_use(client, make):
     make.org(industry="Software")
     make.org()
     assert client.get("/api/organizations/industries").json() == ["retail", "Software"]
+
+
+def test_industries_list_each_spelling_once(client, make):
+    # Grouped, not DISTINCT, so Postgres takes the query too (it was a 500 there).
+    for industry in ("Software", "Retail", "retail", "Retail"):
+        make.org(industry=industry)
+    found = client.get("/api/organizations/industries").json()
+    assert sorted(found[:2]) == ["Retail", "retail"]
+    assert found[2:] == ["Software"]
 
 
 def test_delete_keeps_contacts_and_deals_unlinked(client, make):

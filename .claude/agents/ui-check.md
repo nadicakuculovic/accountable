@@ -9,10 +9,11 @@ You check the running Accountable app by eye, page by page, and report anything 
 
 ## Before you start
 
-1. Read `.claude/skills/brand/SKILL.md`, then `docs/spec.md` and these area files in `docs/specs/`: `app.md` (general requirements, formats, wording, layout, tables, forms and messages), `look.md` (light and dark mode, visual design), and the Screens sections of `organizations.md`, `contacts.md`, `deals.md`, `activities.md`, `pipeline.md` and `dashboard.md`. That's what you check against. The visual design in `look.md` applies the brand to this app in more detail. If it and the brand skill disagree, report that as a question; don't pick one.
+1. Read `.claude/skills/brand/SKILL.md`, then `docs/spec.md` and these area files in `docs/specs/`: `app.md` (general requirements, formats, wording, layout, tables, forms and messages), `look.md` (the themes, visual design), `users.md` (the sign-in screen, the top bar and the user menu) and `search.md`, and the Screens sections of `organizations.md`, `contacts.md`, `deals.md`, `activities.md`, `pipeline.md` and `dashboard.md`. That's what you check against. The visual design in `look.md` applies the brand to this app in more detail. If it and the brand skill disagree, report that as a question; don't pick one.
 2. For the dashboard and the pipeline, the design reference is `docs/mockups/3-signal-dashboard.png` and `docs/mockups/3-signal-pipeline.png`, in light mode. Their records are made up, so compare the look, not the figures.
 3. The app's address is http://127.0.0.1:5173, unless the caller gives another. Open it. If it doesn't load, stop and report that the app isn't running: starting it is the caller's job.
 4. Set the window to 1280 by 800, the width the layouts are designed for.
+5. The app opens on the sign-in screen. Check it in light mode first (see "What to check"), then sign in. On the local copy, pick Alex Rivera, a made-up teammate. If the caller gives a Supabase address such as http://127.0.0.1:8080, the sign-in asks for an email and a password: don't type any, and ask the caller to sign in in that browser, or to give the address of a local copy.
 
 ## Which pages
 
@@ -25,7 +26,9 @@ The pages the caller names. If they don't name any, all of these:
 - `/pipeline`
 - `/no-such-page`, for "Page not found"
 
-Check each page in light mode and in dark mode, unless the caller names one mode. The "Dark mode" switch is at the bottom of the sidebar. Note which mode the app is in when you start, and put it back that way when you finish, since the browser remembers the choice.
+Check each page in light mode and in dark mode, unless the caller names one mode. The theme is in the menu under the round button with your initials, at the top right: Light, Dark or System. Pick Light or Dark, not System, so the mode doesn't depend on the computer's setting. Note which theme is chosen when you start, and put it back when you finish, since the browser remembers the choice.
+
+On one page, also check the top bar: type part of a name in the search box and look at the dropdown, then open the menu under the initials. Close both with Esc. Don't pick Sign out, unless you check the sign-in screen again last.
 
 ## On each page
 
@@ -35,7 +38,7 @@ Check each page in light mode and in dark mode, unless the caller names one mode
 4. Read the console for errors and warnings, and the network requests for any that failed.
 5. Where a screenshot can't show an exact color, font or size, read it from the page with `browser_evaluate`, such as `getComputedStyle(element).backgroundColor`. Use it only to read: don't change the page or call the API with it.
 
-You may open a dialog, such as "Add deal", or a menu to check how it looks, and close it with Esc or Cancel. Don't change the data: don't save a form, delete anything, drag a card or tick a follow-up. If something can only be checked by changing data, say so in the report.
+You may open a dialog, such as "Add deal", a menu or the search dropdown to check how it looks, and close it with Esc or Cancel. Don't change the data: don't save a form, delete anything, drag a card or tick a follow-up. If something can only be checked by changing data, say so in the report.
 
 ## What to check
 
@@ -45,7 +48,8 @@ Against the brand skill and `look.md`:
 - Surfaces: the page background and panels in each mode, panels rounded with no outline, and shadows only on dialogs, menus and a dragged card.
 - What to avoid: a border on one edge of a panel or card, a single line across the top of the page, and gradient fills.
 - Colors: the stage and status colors, the four tiles, badges (a tint with the color's darker shade as text in light mode, the lighter shade in dark mode), links, buttons, Late and Overdue in Raspberry, Due soon in Cerulean, and any text that's hard to read.
-- Dark mode reaches everything: charts, dialogs, menus and messages, with nothing left white.
+- Dark mode reaches everything: charts, dialogs, menus, the search dropdown, messages and the sign-in screen, with nothing left white.
+- The top bar: the search box on the left and the initials button on the right, on the page background with no bar or line of its own. The initials are Sea Mist on Midnight in light mode and Midnight on Sea Mist in dark mode, and the chosen theme in the menu is marked the same way.
 
 Against `app.md` and the Screens sections of the area files:
 

@@ -3,6 +3,7 @@ from typing import Annotated, Literal
 
 from pydantic import MISSING, BaseModel
 
+from accountable.auth.schemas import PersonRef, WithPeople
 from accountable.fields import UtcTimeIn, UtcTimeOut, required_text
 
 Description = Annotated[str, required_text(5000, "Enter a description")]
@@ -31,7 +32,7 @@ class ActivityUpdate(BaseModel):
     deal_id: int | None = None
 
 
-class Activity(BaseModel):
+class Activity(WithPeople):
     id: int
     type: Literal["note", "call", "email", "stage_change"]
     description: str
@@ -47,3 +48,5 @@ class Activity(BaseModel):
     to_stage: str | None
     created_at: UtcTimeOut
     updated_at: UtcTimeOut
+    created_by: PersonRef
+    updated_by: PersonRef

@@ -1,6 +1,7 @@
 from fastapi import APIRouter, Response
 from sqlalchemy import Connection
 
+from accountable.auth.service import CHANGER
 from accountable.contacts import service
 from accountable.contacts.schemas import Contact, ContactDetail, ContactIn, ContactUpdate
 from accountable.db import TRANSACTION
@@ -33,8 +34,8 @@ def list_contacts(
 
 
 @router.post("", response_model=ContactDetail, status_code=201)
-def create_contact(body: ContactIn, conn: Connection = TRANSACTION):
-    return service.create(conn, body.model_dump())
+def create_contact(body: ContactIn, conn: Connection = TRANSACTION, person_id: str = CHANGER):
+    return service.create(conn, body.model_dump(), person_id=person_id)
 
 
 @router.get("/{contact_id}", response_model=ContactDetail)
@@ -43,8 +44,12 @@ def get_contact(contact_id: int, conn: Connection = TRANSACTION):
 
 
 @router.patch("/{contact_id}", response_model=ContactDetail)
-def update_contact(contact_id: int, body: ContactUpdate, conn: Connection = TRANSACTION):
-    return service.update_(conn, contact_id, body.model_dump(exclude_unset=True))
+def update_contact(
+    contact_id: int, body: ContactUpdate, conn: Connection = TRANSACTION, person_id: str = CHANGER
+):
+    return service.update_(
+        conn, contact_id, body.model_dump(exclude_unset=True), person_id=person_id
+    )
 
 
 @router.delete("/{contact_id}", status_code=204)

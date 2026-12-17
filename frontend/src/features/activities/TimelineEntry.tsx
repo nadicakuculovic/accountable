@@ -2,11 +2,12 @@ import { useState } from 'react';
 import { Link } from 'react-router';
 import { ActionIcon, Checkbox, Menu } from '@mantine/core';
 import { IconDots, IconPencil, IconTrash } from '@tabler/icons-react';
+import { AddedChanged } from '../../components/AddedChanged';
 import { FollowUpBadge } from '../../components/FollowUpBadge';
 import { dateTime } from '../../lib/format';
 import { notifyFailure } from '../../lib/notify';
 import { ActivityIcon, activityTypeName } from './ActivityIcon';
-import { useUpdateActivity, type Activity, type TimelineScope } from './api';
+import { useUpdateActivity, type Activity, type TimelineActivity, type TimelineScope } from './api';
 
 /** The record on the other side: the deal on a contact's timeline, the contact on a deal's. */
 function otherRecord(activity: Activity, scope: TimelineScope) {
@@ -21,7 +22,7 @@ function otherRecord(activity: Activity, scope: TimelineScope) {
 }
 
 type Props = {
-  activity: Activity;
+  activity: TimelineActivity;
   scope: TimelineScope;
   today: string;
   onEdit: (activity: Activity) => void;
@@ -58,6 +59,7 @@ export function TimelineEntry({ activity, scope, today, onEdit, onDelete }: Prop
             </Link>
           ) : null}
         </div>
+        <AddedChanged record={activity} variant="timeline" />
         {activity.follow_up_date ? (
           <div className="tl-follow">
             <span className="tl-follow-label">Follow-up</span>

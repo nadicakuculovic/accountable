@@ -2,6 +2,7 @@ from typing import Annotated
 
 from pydantic import MISSING, BaseModel
 
+from accountable.auth.schemas import PersonRef, WithPeople
 from accountable.fields import Name, UtcTimeOut, optional_text
 
 Website = Annotated[str | None, optional_text(500)]
@@ -26,7 +27,7 @@ class OrganizationUpdate(BaseModel):
     notes: Notes = None
 
 
-class Organization(BaseModel):
+class Organization(WithPeople):
     id: int
     name: str
     website: str | None
@@ -36,3 +37,5 @@ class Organization(BaseModel):
     deal_count: int
     created_at: UtcTimeOut
     updated_at: UtcTimeOut
+    created_by: PersonRef
+    updated_by: PersonRef

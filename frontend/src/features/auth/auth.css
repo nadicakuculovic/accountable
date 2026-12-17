@@ -1,0 +1,94 @@
+/* The sign-in screen: one panel in the middle of the page, with no sidebar or top bar. */
+.signin-page {
+  display: grid;
+  place-items: center;
+  min-height: 100vh;
+  padding: 24px;
+}
+.signin-page > .state-panel {
+  width: 400px;
+  max-width: 100%;
+}
+
+.signin-panel {
+  width: 400px;
+  max-width: 100%;
+  padding: 32px 32px 28px;
+  border-radius: 20px;
+  background: var(--panel);
+}
+
+.signin-brand {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  font-size: 19px;
+  font-weight: 700;
+  letter-spacing: -0.01em;
+}
+.signin-tagline {
+  margin-top: 14px;
+  font-family: var(--serif);
+  font-size: 21px;
+  line-height: 1.25;
+}
+.signin-title {
+  margin-top: 28px;
+  font-size: 22px;
+  font-weight: 700;
+  letter-spacing: -0.02em;
+}
+
+.signin-form {
+  display: grid;
+  gap: 14px;
+  margin-top: 16px;
+}
+.signin-teammates {
+  display: grid;
+  gap: 8px;
+}
+.signin-label {
+  color: var(--slate-ink);
+  font-size: 12.5px;
+  font-weight: 600;
+}
+.signin-note {
+  color: var(--slate-ink);
+  font-size: 13px;
+}
+.signin-error {
+  color: var(--raspberry-ink);
+  font-weight: 500;
+}
+
+/* A teammate's initials, in a small circle like the initials button in the top bar. */
+.signin-initials {
+  display: inline-grid;
+  place-items: center;
+  width: 26px;
+  height: 26px;
+  border-radius: 50%;
+  background: var(--mark);
+  color: var(--on-mark);
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.02em;
+}
+
+/* The menu under your initials. */
+.user-menu-who {
+  padding: 8px 12px 10px;
+}
+.user-menu-name {
+  font-weight: 600;
+  overflow-wrap: anywhere;
+}
+.user-menu-email {
+  color: var(--slate-ink);
+  font-size: 12.5px;
+  overflow-wrap: anywhere;
+}
+.user-menu-theme {
+  padding: 2px 8px 8px;
+}

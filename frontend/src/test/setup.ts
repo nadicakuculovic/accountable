@@ -2,6 +2,7 @@ import '@testing-library/jest-dom/vitest';
 import { afterAll, afterEach, beforeAll } from 'vitest';
 import { cleanup } from '@testing-library/react';
 import { notifications } from '@mantine/notifications';
+import { configureAuth } from '../api/client';
 import { server } from './server';
 
 // jsdom lacks these, and Mantine uses them.
@@ -37,5 +38,7 @@ afterEach(() => {
   // test's dark mode would carry into the next.
   localStorage.clear();
   document.documentElement.removeAttribute('data-mantine-color-scheme');
+  // The API client keeps the session the app started with, so the next test starts without one.
+  configureAuth({ getToken: async () => null, onUnauthorized: () => {} });
 });
 afterAll(() => server.close());

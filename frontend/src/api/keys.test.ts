@@ -26,6 +26,8 @@ describe('query keys', () => {
       activities: [keys.activities.all, keys.activities.timeline({ dealId: DEAL_ID })],
       pipeline: [keys.pipeline],
       dashboard: [keys.dashboard],
+      auth: [keys.authConfig, keys.me],
+      search: [keys.search('acme')],
     };
     for (const [area, areaKeys] of Object.entries(byArea)) {
       for (const key of areaKeys) expect(key[0]).toBe(area);
@@ -44,6 +46,14 @@ describe('query keys', () => {
 });
 
 describe('refresh', () => {
+  it('refreshes the search in the top bar after every change to a record, and not after an activity', () => {
+    const { activitySaved, activityDeleted, ...recordChanges } = refreshes;
+    for (const [change, areas] of Object.entries(recordChanges)) {
+      expect(areas, change).toContain('search');
+    }
+    expect([...activitySaved, ...activityDeleted]).not.toContain('search');
+  });
+
   it('refreshes the deals list, the deal, its timelines, the pipeline and the dashboard after a move', async () => {
     const queryClient = new QueryClient();
     const affected = [

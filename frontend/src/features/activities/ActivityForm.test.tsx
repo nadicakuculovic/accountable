@@ -47,6 +47,8 @@ afterEach(() => {
 
 const form = () => within(screen.getByRole('form', { name: 'Log activity' }));
 
+// Longer text is pasted, not typed: every key re-renders the whole form, so typing it
+// one key at a time takes much of a test's one-second limit.
 describe('ActivityForm', () => {
   it("offers the contact's deals on a contact's page, without the main-contact note", async () => {
     renderWithProviders(
@@ -83,10 +85,8 @@ describe('ActivityForm', () => {
     expect(await form().findByText('Enter a description')).toBeInTheDocument();
 
     await user.click(form().getByText('Call'));
-    await user.type(
-      form().getByRole('textbox', { name: 'Description' }),
-      '  Talked through the quote ',
-    );
+    await user.click(form().getByRole('textbox', { name: 'Description' }));
+    await user.paste('  Talked through the quote ');
     await user.click(form().getByRole('combobox', { name: 'Deal' }));
     await user.click(await screen.findByRole('option', { name: 'Fleet telematics rollout' }));
     await user.click(form().getByRole('button', { name: 'Save' }));
@@ -124,7 +124,8 @@ describe('ActivityForm', () => {
     const yesterday = dayjs(now).subtract(1, 'day');
     const onClose = vi.fn();
     const { user } = renderWithProviders(<ActivityForm scope={onDeal} onClose={onClose} />);
-    await user.type(form().getByRole('textbox', { name: 'Description' }), 'Sent the quote');
+    await user.click(form().getByRole('textbox', { name: 'Description' }));
+    await user.paste('Sent the quote');
     await user.click(form().getByRole('button', { name: 'When it happened' }));
     await user.click(await screen.findByRole('button', { name: yesterday.format(DAY_LABEL) }));
     await user.click(form().getByRole('button', { name: 'Save' }));
@@ -152,7 +153,8 @@ describe('ActivityForm', () => {
     );
     const onClose = vi.fn();
     const { user } = renderWithProviders(<ActivityForm scope={onContact} onClose={onClose} />);
-    await user.type(form().getByRole('textbox', { name: 'Description' }), 'Call back');
+    await user.click(form().getByRole('textbox', { name: 'Description' }));
+    await user.paste('Call back');
     await user.click(form().getByRole('button', { name: 'Save' }));
     expect(await form().findByText('Enter a valid date')).toBeInTheDocument();
     expect(onClose).not.toHaveBeenCalled();
@@ -166,7 +168,8 @@ describe('ActivityForm', () => {
     );
     const onClose = vi.fn();
     const { user } = renderWithProviders(<ActivityForm scope={onContact} onClose={onClose} />);
-    await user.type(form().getByRole('textbox', { name: 'Description' }), 'Call back');
+    await user.click(form().getByRole('textbox', { name: 'Description' }));
+    await user.paste('Call back');
     await user.click(form().getByRole('button', { name: 'Save' }));
     expect(await screen.findByText(SAVE_FAILED)).toBeInTheDocument();
     expect(form().getByRole('textbox', { name: 'Description' })).toHaveValue('Call back');
@@ -197,7 +200,9 @@ describe('EditActivityDialog', () => {
     expect(dialog().queryByRole('combobox', { name: 'Deal' })).not.toBeInTheDocument();
 
     await user.click(dialog().getByText('Email'));
-    await user.type(dialog().getByRole('textbox', { name: 'Description' }), ' by Friday ');
+    // The caret lands at the end, so the text is added after the description.
+    await user.click(dialog().getByRole('textbox', { name: 'Description' }));
+    await user.paste(' by Friday ');
     await save();
     await saved();
     expect(patched).toEqual([{ type: 'email', description: 'Send the revised quote by Friday' }]);

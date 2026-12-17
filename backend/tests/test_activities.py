@@ -1,4 +1,12 @@
+from datetime import timedelta
+
 import pytest
+from accountable import seed, tables
+from accountable.auth.stand_in import TEAMMATES
+from sqlalchemy import insert
+
+# Everything here is done by the signed-in client, Alex Rivera. test_who_changed.py mixes people.
+ALEX = {"id": TEAMMATES[0].id, "name": TEAMMATES[0].name}
 
 
 def field_errors(response) -> dict:
@@ -37,7 +45,10 @@ def test_log_on_a_contact(client, make):
     assert activity["done"] is False
     assert activity["deal_id"] is None
     assert activity["contact_name"] == contact["name"]
-    assert ids(timeline(client, contact_id=contact["id"])) == [activity["id"]]
+    assert activity["created_by"] == activity["updated_by"] == ALEX
+    [entry] = timeline(client, contact_id=contact["id"])
+    assert entry["id"] == activity["id"]
+    assert entry["created_by"] == entry["updated_by"] == ALEX
 
 
 def test_occurred_at_defaults_to_now(make):
@@ -116,11 +127,28 @@ def test_newest_first_with_ties_newest_created_first(client, make, fake_clock):
     ]
 
 
-def test_fifty_a_page(client, make, fake_clock):
+def test_fifty_a_page(client, make, engine, fake_clock):
     contact = make.contact()
-    for _ in range(55):
-        fake_clock.advance(seconds=1)
-        make.activity(logged_on="contact", contact_id=contact["id"])
+    # Inserted directly: 55 requests would take most of the test's second.
+    now = fake_clock.now()
+    with engine.begin() as conn:
+        conn.execute(
+            insert(tables.activities),
+            [
+                {
+                    "type": "note",
+                    "description": f"Note {index}",
+                    "occurred_at": now + timedelta(seconds=index),
+                    "logged_on": "contact",
+                    "contact_id": contact["id"],
+                    "done": False,
+                    "created_at": now,
+                    "updated_at": now,
+                    **seed.BY_SAMPLE_DATA,
+                }
+                for index in range(55)
+            ],
+        )
     first = client.get("/api/activities", params={"contact_id": contact["id"]}).json()
     second = client.get("/api/activities", params={"contact_id": contact["id"], "page": 2}).json()
     assert first["total"] == 55 and first["page_size"] == 50
@@ -182,10 +210,9 @@ def test_done_and_not_done(client, make):
     activity = make.activity(
         logged_on="contact", contact_id=make.contact()["id"], follow_up_date="2026-12-12"
     )
-    assert (
-        client.patch(f"/api/activities/{activity['id']}", json={"done": True}).json()["done"]
-        is True
-    )
+    done = client.patch(f"/api/activities/{activity['id']}", json={"done": True}).json()
+    assert done["done"] is True
+    assert done["updated_by"] == ALEX
     assert (
         client.patch(f"/api/activities/{activity['id']}", json={"done": False}).json()["done"]
         is False

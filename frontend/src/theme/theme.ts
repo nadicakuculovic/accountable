@@ -1,12 +1,13 @@
 import {
+  ActionIcon,
   Badge,
   Button,
   Checkbox,
   Input,
   Modal,
   Pagination,
+  SegmentedControl,
   Select,
-  Switch,
   TextInput,
   createTheme,
   localStorageColorSchemeManager,
@@ -182,6 +183,14 @@ export const cssVariablesResolver: CSSVariablesResolver = () => ({
 });
 const brightFills = new Set(['seaGreen', 'marigold', 'coral']);
 
+/** The SegmentedControl variant for the theme choice in the user menu. */
+export const THEME_CHOICE_VARIANT = 'theme-choice';
+
+/** The ActionIcon variant for the initials button in the top bar. */
+export const INITIALS_VARIANT = 'initials';
+// The height of a button.
+const INITIALS_BUTTON_SIZE = '38px';
+
 export const theme = createTheme({
   autoContrast: false,
   primaryColor: 'seaGreen',
@@ -258,14 +267,43 @@ export const theme = createTheme({
         },
       }),
     }),
-    // The "Dark mode" switch: off, a Slate track with a white thumb; on, Sea Green with a
-    // Midnight thumb, like the primary button. It's always controlled, so `checked` is its state.
-    Switch: Switch.extend({
-      defaultProps: { color: 'seaGreen', withThumbIndicator: false },
-      styles: (_theme, { checked }) => ({
-        track: { '--switch-bg': checked ? 'var(--sea-green)' : 'var(--ink-soft)' },
-        thumb: { '--switch-thumb-bg': checked ? 'var(--midnight)' : 'var(--white)' },
-      }),
+    // `variant="theme-choice"`: the theme choice in the user menu, a track in the page color
+    // with the chosen theme a pill in the mark color, like the current section in the sidebar.
+    // Mantine's own color for the others is already the secondary ink of each mode (gray-7 and
+    // dark-1, above). Other segmented controls, such as the status filter, keep Mantine's look.
+    SegmentedControl: SegmentedControl.extend({
+      vars: (_theme, { variant }) =>
+        variant === THEME_CHOICE_VARIANT
+          ? {
+              root: {
+                '--sc-color': 'var(--mark)',
+                '--sc-label-color': 'var(--on-mark)',
+                '--sc-radius': 'var(--mantine-radius-xl)',
+              },
+            }
+          : { root: {} },
+      styles: (_theme, { variant }) =>
+        variant === THEME_CHOICE_VARIANT ? { root: { backgroundColor: 'var(--page)' } } : {},
+    }),
+    // `variant="initials"`: the round button with your initials, as high as a button, filled
+    // with the mark color. Other action icons keep Mantine's own look.
+    ActionIcon: ActionIcon.extend({
+      vars: (_theme, { variant }) =>
+        variant === INITIALS_VARIANT
+          ? {
+              root: {
+                '--ai-size': INITIALS_BUTTON_SIZE,
+                '--ai-radius': '50%',
+                '--ai-bg': 'var(--mark)',
+                '--ai-hover': 'var(--mark)',
+                '--ai-color': 'var(--on-mark)',
+                '--ai-hover-color': 'var(--on-mark)',
+                '--ai-bd': 'none',
+              },
+            }
+          : { root: {} },
+      styles: (_theme, { variant }) =>
+        variant === INITIALS_VARIANT ? { root: { fontSize: '14px', fontWeight: 600 } } : {},
     }),
   },
 });

@@ -1,8 +1,9 @@
 import type { DealChanged, DealDetail } from './api';
 
 const CREATED_AT = '2026-11-02T09:00:00Z';
+const ALEX = { id: 'alex', name: 'Alex Rivera' };
 
-/** A deal as the API returns it. Pass only the fields a test cares about. */
+/** A deal as the API returns it, added by Alex Rivera. Pass only the fields a test cares about. */
 export function deal(fields: Partial<DealDetail> = {}): DealDetail {
   return {
     id: 31,
@@ -22,6 +23,8 @@ export function deal(fields: Partial<DealDetail> = {}): DealDetail {
     logged_activity_count: 0,
     created_at: CREATED_AT,
     updated_at: CREATED_AT,
+    created_by: ALEX,
+    updated_by: ALEX,
     ...fields,
   };
 }

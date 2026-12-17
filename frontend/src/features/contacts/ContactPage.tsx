@@ -3,6 +3,7 @@ import { Link, useNavigate, useParams } from 'react-router';
 import { Button } from '@mantine/core';
 import { IconPencil, IconPlus, IconTrash } from '@tabler/icons-react';
 import { isNotFound, isUnreachable } from '../../api/client';
+import { AddedChanged } from '../../components/AddedChanged';
 import { ConfirmDelete } from '../../components/ConfirmDelete';
 import { PageHeader } from '../../components/PageHeader';
 import { RecordMissing } from '../../components/RecordMissing';
@@ -30,7 +31,13 @@ export function ContactPage() {
     return <RecordMissing noun="contact" backTo="/contacts" backLabel="Back to contacts" />;
   }
   if (isUnreachable(query.error))
-    return <ServerUnreachable onRetry={() => query.refetch()} retrying={query.isFetching} />;
+    return (
+      <ServerUnreachable
+        error={query.error}
+        onRetry={() => query.refetch()}
+        retrying={query.isFetching}
+      />
+    );
   const contact = query.data;
   if (!contact) return <PageHeader title=" " sub="Loading…" />;
   const organization = contact.organization_id
@@ -92,6 +99,7 @@ export function ContactPage() {
             </Fact>
             <Fact label="Phone">{contact.phone}</Fact>
           </dl>
+          <AddedChanged record={contact} />
         </Section>
         <div className="record-main">
           <Section

@@ -106,7 +106,13 @@ function TimelineBody({ query, scope, onEdit, onDelete }: BodyProps) {
 
 function TimelineError({ query }: { query: TimelineQuery }) {
   if (isUnreachable(query.error)) {
-    return <ServerUnreachable onRetry={() => query.refetch()} retrying={query.isFetching} />;
+    return (
+      <ServerUnreachable
+        error={query.error}
+        onRetry={() => query.refetch()}
+        retrying={query.isFetching}
+      />
+    );
   }
   return <p className="muted">The timeline couldn't be loaded.</p>;
 }

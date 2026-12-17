@@ -1,0 +1,60 @@
+/* The search box in the top bar and its dropdown (look.md, "Controls"). */
+.search-box {
+  width: 420px;
+  max-width: 100%;
+}
+.search-box .mantine-Input-input {
+  height: 38px;
+  min-height: 38px;
+}
+
+/* Its color is Mantine's, as on every menu: white, and Midnight in dark mode (look.md). */
+.search-dropdown {
+  padding: 6px;
+}
+/* A long list scrolls inside the dropdown, which ends above the window's bottom edge. The
+   dropdown starts 70px down, under the box, and has 12px of padding, which leaves 24px below.
+   The option picked with the arrow keys is scrolled into view. */
+.search-options {
+  max-height: calc(100vh - 106px);
+  overflow-y: auto;
+}
+
+.search-group-label {
+  padding: 8px 10px 4px;
+  color: var(--slate-ink);
+  font-size: 12px;
+  font-weight: 600;
+}
+
+.search-option {
+  display: grid;
+  gap: 1px;
+  padding: 7px 10px;
+  border-radius: 8px;
+  color: var(--ink);
+}
+/* The match picked with the keyboard or the mouse has the page color behind it. */
+.search-option[data-combobox-selected],
+.search-option:hover {
+  background-color: var(--page);
+  color: var(--ink);
+}
+
+.search-name {
+  font-weight: 500;
+}
+.search-detail {
+  color: var(--slate-ink);
+  font-size: 12.5px;
+}
+/* After the rule above, so it keeps the link color when picked. */
+.search-option.search-see-all {
+  color: var(--cerulean-ink);
+  font-weight: 500;
+}
+
+.search-empty {
+  padding: 10px;
+  color: var(--slate-ink);
+}

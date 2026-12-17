@@ -136,7 +136,9 @@ describe('DealsPage', () => {
       within(await fleetRow()).getByRole('button', { name: 'Edit Fleet telematics rollout' }),
     );
     const dialog = within(await screen.findByRole('dialog', { name: 'Edit deal' }));
-    await user.type(dialog.getByRole('textbox', { name: 'Name' }), ' phase 2');
+    // Pasted, not typed: every key re-renders the whole form, which is slow in a test.
+    await user.click(dialog.getByRole('textbox', { name: 'Name' }));
+    await user.paste(' phase 2');
     await user.click(dialog.getByRole('button', { name: 'Save' }));
     expect(await screen.findByText('Deal saved')).toBeInTheDocument();
     expect(sent).toEqual([

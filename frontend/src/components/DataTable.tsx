@@ -120,7 +120,7 @@ export function DataTable<T extends { id: number }>({
   useLeaveEmptyPage(data, state.setPage);
 
   if (error && isUnreachable(error)) {
-    return <ServerUnreachable onRetry={() => onRetry?.()} retrying={isFetching} />;
+    return <ServerUnreachable error={error} onRetry={() => onRetry?.()} retrying={isFetching} />;
   }
 
   const isEmpty = !isLoading && data !== undefined && data.total === 0;

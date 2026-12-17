@@ -5,10 +5,11 @@ import { join } from 'node:path';
 const root = fileURLToPath(new URL('..', import.meta.url));
 const dbPath = join(root, 'e2e', '.data', 'e2e.db');
 const reportDir = join(root, 'playwright-report');
+/** The browser's saved session, signed in as Alex Rivera by auth.setup.ts. Git ignores e2e/.data. */
+export const SESSION_FILE = join(root, 'e2e', '.data', 'session.json');
 
 export default defineConfig({
   testDir: '.',
-  testMatch: '*.spec.ts',
   fullyParallel: false,
   workers: 1,
   retries: 0,
@@ -24,10 +25,22 @@ export default defineConfig({
     viewport: { width: 1440, height: 900 },
     trace: 'retain-on-failure',
   },
+  projects: [
+    // Signs in once on the sign-in screen, and saves the session for the other tests.
+    { name: 'setup', testMatch: 'auth.setup.ts' },
+    {
+      name: 'chrome',
+      testMatch: '*.spec.ts',
+      dependencies: ['setup'],
+      use: { storageState: SESSION_FILE },
+    },
+  ],
   webServer: [
     {
+      // The seed and accountable.local both run in local mode, with the stand-in sign-in, so the
+      // tests never touch Supabase, whatever the Supabase settings.
       command:
-        'uv run python -m accountable.seed && uv run uvicorn accountable.main:app --host 127.0.0.1 --port 8001',
+        'uv run python -m accountable.seed && uv run python -m accountable.local --port 8001',
       url: 'http://127.0.0.1:8001/api/health',
       cwd: root,
       env: { ACCOUNTABLE_DB_PATH: dbPath },

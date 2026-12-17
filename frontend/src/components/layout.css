@@ -13,16 +13,6 @@
   display: flex;
   flex-direction: column;
   gap: 30px;
-  /* The window's height less the sidebar's padding, so the switch sits at the bottom. */
-  min-height: calc(100vh - 48px);
-}
-.side-switch {
-  margin-top: auto;
-  padding: 0 12px;
-}
-.side-switch .mantine-Switch-label {
-  font-size: 14px;
-  font-weight: 500;
 }
 .brand {
   display: flex;
@@ -63,6 +53,15 @@
 .main {
   min-width: 0;
   padding: 24px 28px 40px 12px;
+}
+
+/* On the page background, with no panel and no line under it. */
+.top-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 24px;
+  margin-bottom: 26px;
 }
 
 .page-head {

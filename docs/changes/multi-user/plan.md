@@ -19,7 +19,7 @@ The files are grouped in seven parts, A to G. No file is in two parts, so each p
 - `accountable.auth.service.CHANGER`: a dependency that saves the person in `users` within the request's transaction (`TRANSACTION`) and gives their id.
 - `accountable.auth.stand_in.TEAMMATES`: the three made-up teammates, with fixed ids.
 - `accountable.auth.schemas.PersonRef`: `{id, name}`.
-- **Routers:** `accountable.auth.router.router` and `accountable.search.router.router`.
+- **Routers:** `accountable.auth.router.router` and `accountable.search.router.router`. The stand-in route is on its own router, `accountable.auth.router.stand_in_router`, which `main.py` includes only in local mode, so in Supabase mode the route doesn't exist.
 - **Services take the person's id** as the keyword argument `person_id`:
   - `create` and `update_` in organizations, contacts, deals and activities
   - `deals.service.change_stage` and `deals.board.move`
@@ -60,7 +60,7 @@ New:
   - adds `created_by` and `updated_by` to the four tables, filled with that person for rows already there
 - `backend/accountable/web.py`: serves `frontend/dist` in Supabase mode (`deployment.md`, "Serving the built frontend").
 - `backend/accountable/local.py`: `uv run python -m accountable.local` sets local mode and runs uvicorn on 127.0.0.1:8000. This avoids setting an environment variable inside an npm script, which doesn't work the same way on Windows.
-- `scripts/start.mjs`: `npm start`. It stops with a plain message if `.env` is missing, builds the frontend, then runs `uv run --env-file .env uvicorn accountable.main:app --host 127.0.0.1 --port 8080`.
+- `scripts/start.mjs`: `npm start`. It stops with a plain message if `.env` is missing, builds the frontend, then runs `uv run --env-file .env uvicorn accountable.main:create_app --factory --host 127.0.0.1 --port 8080`. `main.py` has no module-level `app`, since the settings decide which routes exist and reading them at import would break importing `main` in the tests; uvicorn builds the app with `--factory` everywhere it runs.
 - `render.yaml`: one web service on the free plan, with the build and start commands, `/api/health`, `region: frankfurt`, `PYTHON_VERSION`, `TZ=UTC`, the three settings marked `sync: false`, `autoDeployTrigger: checksPass`, and no `branch:` line.
 - `.env.example`: the three names, with values gitleaks doesn't read as secrets (R15).
 - New tests: `backend/tests/test_settings.py`, `test_migrations.py` and `test_web.py`.
@@ -157,6 +157,7 @@ Changed:
 - **The API client and keys:**
   - `frontend/src/api/client.ts` and `client.test.ts`: the token on every request, 401 handling, the token check's 503 shown with its own message and the session kept, and the new unreachable message ("Check your connection").
   - `frontend/src/api/keys.ts` and `keys.test.ts`: `authConfig`, `me` and `search`. Every change refreshes `search`.
+  - `frontend/src/components/ServerUnreachable.tsx` and `ServerUnreachable.test.tsx`: an optional `error`, so a page whose data load got the token check's 503 shows "Can't reach the sign-in service. Try again." (`users.md`, "Backend"). Its callers outside Part E pass the query's error: `components/DataTable.tsx`, `features/activities/Timeline.tsx`, `features/dashboard/DashboardPage.tsx` and `features/pipeline/PipelinePage.tsx`. Part E's three record pages pass theirs.
 - **The app and layout:**
   - `frontend/src/App.tsx` and `App.test.tsx`: the routes inside `AuthGate`.
   - `frontend/src/main.test.tsx`: starts signed in from a saved session, and gets under a second (it takes 3.8 s today).

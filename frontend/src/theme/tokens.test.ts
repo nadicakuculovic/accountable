@@ -170,3 +170,17 @@ describe('dark mode contrast (spec 3.7)', () => {
     );
   });
 });
+
+describe('the initials button and the chosen theme (look.md, "Controls")', () => {
+  it.each([
+    ['light', LIGHT_TOKENS],
+    ['dark', DARK_TOKENS],
+  ] as const)('have their text at 4.5:1 or more on the mark color in %s mode', (_mode, tokens) => {
+    expect(contrast(tokens['--on-mark'], tokens['--mark'])).toBeGreaterThan(AA_TEXT);
+  });
+
+  it('are Sea Mist on Midnight in light mode, and Midnight on Sea Mist in dark', () => {
+    expect([LIGHT_TOKENS['--mark'], LIGHT_TOKENS['--on-mark']]).toEqual(['#073B4C', '#CDD8DB']);
+    expect([DARK_TOKENS['--mark'], DARK_TOKENS['--on-mark']]).toEqual(['#CDD8DB', '#073B4C']);
+  });
+});

@@ -69,6 +69,8 @@ beforeEach(() => {
 const open = (route = '/contacts') => renderWithProviders(<ContactsPage />, { route });
 const mayaRow = () => screen.findByRole('row', { name: /Maya Chen/ });
 
+// Text is pasted into the form, not typed: every key re-renders the whole form, so typing
+// it one key at a time takes much of a test's one-second limit.
 describe('ContactsPage', () => {
   it('lists contacts by name, with their organization, details and status', async () => {
     open();
@@ -140,7 +142,8 @@ describe('ContactsPage', () => {
     await mayaRow();
     await user.click(screen.getByRole('button', { name: 'Add contact' }));
     const dialog = within(await screen.findByRole('dialog', { name: 'Add contact' }));
-    await user.type(dialog.getByRole('textbox', { name: 'Name' }), 'Priya Raman');
+    await user.click(dialog.getByRole('textbox', { name: 'Name' }));
+    await user.paste('Priya Raman');
     await user.click(dialog.getByRole('button', { name: 'Save' }));
     expect(await screen.findByText('Contact added')).toBeInTheDocument();
     expect(sent).toEqual([
@@ -167,7 +170,8 @@ describe('ContactsPage', () => {
     const jobTitle = dialog.getByRole('textbox', { name: 'Job title' });
     expect(jobTitle).toHaveValue('Operations lead');
     await user.clear(jobTitle);
-    await user.type(jobTitle, 'Head of operations');
+    await user.click(jobTitle);
+    await user.paste('Head of operations');
     await user.click(dialog.getByRole('button', { name: 'Save' }));
     expect(await screen.findByText('Contact saved')).toBeInTheDocument();
     expect(sent).toEqual([

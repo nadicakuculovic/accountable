@@ -18,6 +18,7 @@ Part of the spec. Read `docs/spec.md` first: it has the summary and the index of
   - When a group has more than 5 matches, its last line, such as `See all contacts matching "acme"`, opens that section's table, searched for the same text. The table's search covers more fields (`app.md`), so it may find more.
   - With no matches at all: `No matches for "acme"`.
   - While new matches load, the last ones stay.
+  - The dropdown ends above the bottom of the window. A longer list scrolls inside it, and the match picked with the arrow keys scrolls into view.
 - **Opening a match:** click it, or move to it with the up and down arrow keys and press Enter. The arrow keys move through every match and "See all" line, across the groups. Opening one clears the box and closes the dropdown.
 - **Closing:** Esc, or a click outside, closes the dropdown and leaves the text. Typing again opens it.
 - **Screen readers:** the box is a combobox and the dropdown a listbox, with each group labeled, so the matches and the one picked are read out.

@@ -17,6 +17,8 @@ function editMaya(answer: HttpResponseResolver) {
   return { ...view, onClose, dialog: within(screen.getByRole('dialog')) };
 }
 
+// Longer text is pasted, not typed: every key re-renders the whole form, so typing it
+// one key at a time takes much of a test's one-second limit.
 describe('ContactForm', () => {
   it('needs a name', async () => {
     const { user } = renderWithProviders(<ContactForm opened onClose={() => {}} />);
@@ -27,8 +29,10 @@ describe('ContactForm', () => {
   it('shows an error for a bad email', async () => {
     const { user } = renderWithProviders(<ContactForm opened onClose={() => {}} />);
     const dialog = within(screen.getByRole('dialog'));
-    await user.type(dialog.getByRole('textbox', { name: 'Name' }), 'Maya Chen');
-    await user.type(dialog.getByRole('textbox', { name: 'Email' }), 'maya@');
+    await user.click(dialog.getByRole('textbox', { name: 'Name' }));
+    await user.paste('Maya Chen');
+    await user.click(dialog.getByRole('textbox', { name: 'Email' }));
+    await user.paste('maya@');
     await user.click(dialog.getByRole('button', { name: 'Save' }));
     expect(await screen.findByText('Enter a valid email address')).toBeInTheDocument();
   });
@@ -46,7 +50,8 @@ describe('ContactForm', () => {
     );
     const dialog = within(screen.getByRole('dialog'));
     expect(dialog.getByRole('combobox', { name: 'Organization' })).toHaveValue('Northwind');
-    await user.type(dialog.getByRole('textbox', { name: 'Name' }), 'Maya Chen');
+    await user.click(dialog.getByRole('textbox', { name: 'Name' }));
+    await user.paste('Maya Chen');
     await user.click(dialog.getByRole('button', { name: 'Save' }));
     await waitFor(() =>
       expect(body).toEqual({
@@ -78,7 +83,8 @@ describe('ContactForm', () => {
     );
     const { user } = renderWithProviders(<ContactForm opened onClose={() => {}} />);
     const dialog = within(screen.getByRole('dialog'));
-    await user.type(dialog.getByRole('textbox', { name: 'Name' }), 'Maya Chen');
+    await user.click(dialog.getByRole('textbox', { name: 'Name' }));
+    await user.paste('Maya Chen');
     await user.click(dialog.getByRole('combobox', { name: 'Organization' }));
     await user.click(await screen.findByRole('option', { name: 'Harrow & Pike' }));
     await user.click(dialog.getByRole('button', { name: 'Save' }));
@@ -110,7 +116,8 @@ describe('ContactForm', () => {
         { status: 422 },
       ),
     );
-    await user.type(dialog.getByRole('textbox', { name: 'Phone' }), ' ext 4');
+    await user.click(dialog.getByRole('textbox', { name: 'Phone' }));
+    await user.paste(' ext 4');
     await user.click(dialog.getByRole('button', { name: 'Save' }));
     expect(await dialog.findByText('Use 50 characters or fewer')).toBeInTheDocument();
     expect(dialog.getByRole('textbox', { name: 'Phone' })).toHaveAttribute('aria-invalid', 'true');
@@ -121,7 +128,8 @@ describe('ContactForm', () => {
     const { user, dialog, onClose } = editMaya(() =>
       HttpResponse.json({ detail: 'Database is locked' }, { status: 500 }),
     );
-    await user.type(dialog.getByRole('textbox', { name: 'Phone' }), ' ext 4');
+    await user.click(dialog.getByRole('textbox', { name: 'Phone' }));
+    await user.paste(' ext 4');
     await user.click(dialog.getByRole('button', { name: 'Save' }));
     expect(await screen.findByText('That didn’t save. Try again.')).toBeInTheDocument();
     expect(onClose).not.toHaveBeenCalled();

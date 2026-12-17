@@ -52,6 +52,8 @@ beforeEach(() => {
 const open = (route = '/organizations') => renderWithProviders(<OrganizationsPage />, { route });
 const northwindRow = () => screen.findByRole('row', { name: /Northwind Logistics/ });
 
+// Text is pasted into the form, not typed: every key re-renders the whole form, so typing
+// it one key at a time takes much of a test's one-second limit.
 describe('OrganizationsPage', () => {
   it('lists organizations with their industry, website link and counts', async () => {
     open();
@@ -81,10 +83,12 @@ describe('OrganizationsPage', () => {
     await northwindRow();
     await user.click(screen.getByRole('button', { name: 'Add organization' }));
     const dialog = within(await screen.findByRole('dialog', { name: 'Add organization' }));
-    await user.type(dialog.getByRole('textbox', { name: 'Name' }), 'Brightline Freight');
+    await user.click(dialog.getByRole('textbox', { name: 'Name' }));
+    await user.paste('Brightline Freight');
     await user.click(dialog.getByRole('combobox', { name: 'Industry' }));
     await user.click(await screen.findByRole('option', { name: 'Logistics' }));
-    await user.type(dialog.getByRole('textbox', { name: 'Website' }), 'brightline.test');
+    await user.click(dialog.getByRole('textbox', { name: 'Website' }));
+    await user.paste('brightline.test');
     await user.click(dialog.getByRole('button', { name: 'Save' }));
     expect(await screen.findByText('Organization added')).toBeInTheDocument();
     expect(sent).toEqual([
@@ -124,7 +128,8 @@ describe('OrganizationsPage', () => {
     const website = dialog.getByRole('textbox', { name: 'Website' });
     expect(website).toHaveValue('northwind.test');
     await user.clear(website);
-    await user.type(website, 'https://northwind.example');
+    await user.click(website);
+    await user.paste('https://northwind.example');
     await user.click(dialog.getByRole('button', { name: 'Save' }));
     expect(await screen.findByText('Organization saved')).toBeInTheDocument();
     expect(sent).toEqual([

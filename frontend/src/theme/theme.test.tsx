@@ -2,15 +2,17 @@ import type { ReactNode } from 'react';
 import { describe, expect, it } from 'vitest';
 import { render, screen } from '@testing-library/react';
 import {
+  ActionIcon,
   Button,
   DEFAULT_THEME,
   MantineProvider,
   Pagination,
-  Switch,
+  SegmentedControl,
   TextInput,
   mergeMantineTheme,
 } from '@mantine/core';
-import { cssVariablesResolver, theme } from './theme';
+import { INITIALS_VARIANT, THEME_CHOICE_VARIANT, cssVariablesResolver, theme } from './theme';
+import { DARK_TOKENS, LIGHT_TOKENS } from './tokens';
 
 const MIDNIGHT = '#073B4C';
 
@@ -74,24 +76,62 @@ describe('theme paging (spec 3.7)', () => {
   });
 });
 
-describe('theme switch (spec 3.7)', () => {
-  function renderSwitch(checked: boolean) {
-    renderInTheme(<Switch label="Dark mode" checked={checked} onChange={() => {}} />);
-    const track = screen.getByRole('switch').nextElementSibling as HTMLElement;
-    const thumb = track.querySelector('.mantine-Switch-thumb') as HTMLElement;
-    return { track: cssVarsOf(track), thumb: cssVarsOf(thumb) };
-  }
-
-  it('is a Slate track with a white thumb when off', () => {
-    const { track, thumb } = renderSwitch(false);
-    expect(track('--switch-bg')).toBe('var(--ink-soft)');
-    expect(thumb('--switch-thumb-bg')).toBe('var(--white)');
+describe('the theme choice (look.md, "Controls")', () => {
+  it('is a track in the page color, with the chosen theme a pill in the mark color', () => {
+    renderInTheme(
+      <SegmentedControl
+        aria-label="Theme"
+        variant={THEME_CHOICE_VARIANT}
+        data={['Light', 'Dark', 'System']}
+        value="Dark"
+      />,
+    );
+    const track = screen.getByRole('radiogroup', { name: 'Theme' });
+    expect(track.style.backgroundColor).toBe('var(--page)');
+    const cssVar = cssVarsOf(track);
+    expect(cssVar('--sc-color')).toBe('var(--mark)');
+    expect(cssVar('--sc-label-color')).toBe('var(--on-mark)');
+    expect(cssVar('--sc-radius')).toBe('var(--mantine-radius-xl)');
   });
 
-  it('is a Sea Green track with a Midnight thumb when on, like the primary button', () => {
-    const { track, thumb } = renderSwitch(true);
-    expect(track('--switch-bg')).toBe('var(--sea-green)');
-    expect(thumb('--switch-thumb-bg')).toBe('var(--midnight)');
+  it('leaves the other segmented controls, such as the status filter, as Mantine draws them', () => {
+    renderInTheme(<SegmentedControl aria-label="Status" data={['All', 'Lead']} value="All" />);
+    const filter = screen.getByRole('radiogroup', { name: 'Status' });
+    expect(filter.style.backgroundColor).toBe('');
+    expect(cssVarsOf(filter)('--sc-color')).toBe('');
+    expect(cssVarsOf(filter)('--sc-label-color')).toBe('');
+    expect(cssVarsOf(filter)('--sc-radius')).not.toBe('var(--mantine-radius-xl)');
+  });
+
+  it("puts the other themes in each mode's secondary ink, through Mantine's own label colors", () => {
+    // Mantine draws an unchosen segment in gray-7 in light mode and dark-1 in dark mode.
+    expect(theme.colors?.gray?.[7]).toBe(LIGHT_TOKENS['--slate-ink']);
+    expect(theme.colors?.dark?.[1]).toBe(DARK_TOKENS['--slate-ink']);
+  });
+});
+
+describe('the initials button (look.md, "Controls")', () => {
+  it('is a 38 px circle in the mark color, with 14 px semibold initials', () => {
+    renderInTheme(
+      <ActionIcon variant={INITIALS_VARIANT} aria-label="Alex Rivera">
+        AR
+      </ActionIcon>,
+    );
+    const button = screen.getByRole('button', { name: 'Alex Rivera' });
+    const cssVar = cssVarsOf(button);
+    expect(cssVar('--ai-size')).toBe('38px');
+    expect(cssVar('--ai-radius')).toBe('50%');
+    expect(cssVar('--ai-bg')).toBe('var(--mark)');
+    expect(cssVar('--ai-color')).toBe('var(--on-mark)');
+    expect(button.style.fontSize).toBe('14px');
+    expect(button.style.fontWeight).toBe('600');
+  });
+
+  it('leaves the other action icons as Mantine draws them', () => {
+    renderInTheme(<ActionIcon variant="subtle" aria-label="Delete" />);
+    const button = screen.getByRole('button', { name: 'Delete' });
+    expect(cssVarsOf(button)('--ai-bg')).not.toBe('var(--mark)');
+    expect(button.style.fontWeight).toBe('');
   });
 });
 

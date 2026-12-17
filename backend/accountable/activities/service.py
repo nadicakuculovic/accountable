@@ -4,19 +4,26 @@ from sqlalchemy import Connection, delete, func, insert, select, update
 
 from accountable import clock, stages
 from accountable.errors import Conflict, Invalid, NotFound
-from accountable.tables import activities, contacts, deals
+from accountable.tables import activities, contacts, deals, users
 
 TIMELINE_PAGE_SIZE = 50
 STAGE_CHANGE_LOCKED = "Stage-change entries can't be edited or deleted"
 
+_added_by = users.alias("added_by")
+_changed_by = users.alias("changed_by")
+
+# With the names of its contact and deal, and of who added and last changed it.
 with_names = select(
     activities,
     contacts.c.name.label("contact_name"),
     deals.c.name.label("deal_name"),
+    _added_by.c.name.label("created_by_name"),
+    _changed_by.c.name.label("updated_by_name"),
 ).select_from(
-    activities.outerjoin(contacts, activities.c.contact_id == contacts.c.id).outerjoin(
-        deals, activities.c.deal_id == deals.c.id
-    )
+    activities.outerjoin(contacts, activities.c.contact_id == contacts.c.id)
+    .outerjoin(deals, activities.c.deal_id == deals.c.id)
+    .join(_added_by, activities.c.created_by == _added_by.c.id)
+    .join(_changed_by, activities.c.updated_by == _changed_by.c.id)
 )
 
 
@@ -41,7 +48,7 @@ def _check_tied_deal(conn: Connection, contact_id: int, deal_id: int | None) -> 
         raise Invalid("deal_id", "Choose one of this contact's deals")
 
 
-def log(conn: Connection, data: dict) -> dict:
+def log(conn: Connection, data: dict, *, person_id: str) -> dict:
     now = clock.now()
     logged_on = data["logged_on"]
     if logged_on == "contact":
@@ -71,6 +78,8 @@ def log(conn: Connection, data: dict) -> dict:
             done=False,
             created_at=now,
             updated_at=now,
+            created_by=person_id,
+            updated_by=person_id,
         )
         .returning(activities.c.id)
     ).scalar_one()
@@ -78,8 +87,15 @@ def log(conn: Connection, data: dict) -> dict:
 
 
 def add_stage_change(
-    conn: Connection, deal_id: int, contact_id: int | None, from_stage: str, to_stage: str
+    conn: Connection,
+    deal_id: int,
+    contact_id: int | None,
+    from_stage: str,
+    to_stage: str,
+    *,
+    person_id: str,
 ) -> int:
+    """The entry is added by the person who moved the deal."""
     now = clock.now()
     return conn.execute(
         insert(activities)
@@ -95,6 +111,8 @@ def add_stage_change(
             to_stage=to_stage,
             created_at=now,
             updated_at=now,
+            created_by=person_id,
+            updated_by=person_id,
         )
         .returning(activities.c.id)
     ).scalar_one()
@@ -130,7 +148,8 @@ def timeline(
     }
 
 
-def update_(conn: Connection, activity_id: int, changes: dict) -> dict:
+def update_(conn: Connection, activity_id: int, changes: dict, *, person_id: str) -> dict:
+    """Marking a follow-up done or not done is a change like any other."""
     current = get(conn, activity_id)
     if current["type"] == "stage_change":
         raise Conflict(STAGE_CHANGE_LOCKED)
@@ -147,7 +166,7 @@ def update_(conn: Connection, activity_id: int, changes: dict) -> dict:
         conn.execute(
             update(activities)
             .where(activities.c.id == activity_id)
-            .values(**changes, updated_at=clock.now())
+            .values(**changes, updated_at=clock.now(), updated_by=person_id)
         )
     return get(conn, activity_id)
 

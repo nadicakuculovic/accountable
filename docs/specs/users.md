@@ -46,7 +46,7 @@ The local copy that `npm run dev` runs, and the tests, use a stand-in sign-in wi
 
 - The right-hand end of the top bar has a round button with your initials. Its label for screen readers is your name.
 - It opens a menu with:
-  - your name, with your email address under it in secondary ink
+  - your name, with your email address under it in secondary ink. When the name is the email address, it shows once.
   - **Theme:** Light, Dark and System, side by side, with the current one marked (`look.md`)
   - **Sign out**
 - The keyboard works: Enter or Space opens it, the arrow keys move through it, and Esc closes it. A click outside closes it too.

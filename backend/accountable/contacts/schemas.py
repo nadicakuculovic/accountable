@@ -2,6 +2,7 @@ from typing import Annotated, Literal
 
 from pydantic import MISSING, BaseModel
 
+from accountable.auth.schemas import PersonRef, WithPeople
 from accountable.fields import Name, OptionalEmail, UtcTimeOut, optional_text
 
 Status = Literal["lead", "qualified", "customer"]
@@ -30,7 +31,7 @@ class ContactUpdate(BaseModel):
     status: Status | MISSING = MISSING
 
 
-class Contact(BaseModel):
+class Contact(WithPeople):
     id: int
     name: str
     email: str | None
@@ -41,6 +42,8 @@ class Contact(BaseModel):
     status: Status
     created_at: UtcTimeOut
     updated_at: UtcTimeOut
+    created_by: PersonRef
+    updated_by: PersonRef
 
 
 class ContactDetail(Contact):

@@ -12,8 +12,11 @@ from accountable.tables import deals, organizations
 RECENT_DAYS = 30
 
 
-def move(conn: Connection, deal_id: int, stage: str, before_deal_id: int | None) -> dict:
-    """Places the deal just before before_deal_id in the stage's column, or at the bottom for None."""
+def move(
+    conn: Connection, deal_id: int, stage: str, before_deal_id: int | None, *, person_id: str
+) -> dict:
+    """Places the deal just before before_deal_id in the stage's column, or at the bottom for None.
+    Only a move to another column is a change by person_id: within a column, only positions change."""
     current_stage = conn.scalar(select(deals.c.stage).where(deals.c.id == deal_id))
     if current_stage is None:
         raise NotFound("Deal")
@@ -24,7 +27,7 @@ def move(conn: Connection, deal_id: int, stage: str, before_deal_id: int | None)
         if before_deal_id == deal_id or before_stage != stage:
             raise Invalid("before_deal_id", "Drop the card next to another card in the same column")
 
-    new_customer = service.change_stage(conn, deal_id, stage)
+    new_customer = service.change_stage(conn, deal_id, stage, person_id=person_id)
 
     # Rewrite every position in the column, from 0 up, Won and Lost deals that are off the board included.
     others = (

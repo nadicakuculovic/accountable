@@ -1,9 +1,18 @@
 /// <reference types="vitest/config" />
 import { defineConfig } from 'vite';
 import react from '@vitejs/plugin-react';
+import { fileURLToPath } from 'node:url';
 
 const apiPort = process.env.API_PORT ?? '8000';
 const MIN_COVERAGE_PERCENT = 80;
+// Five seconds here and on CI (development.md). The form tests drive a whole Mantine dialog
+// through jsdom, and on a busy laptop some of them take more than a second.
+const TEST_TIME_LIMIT_MS = 5_000;
+// Each test file starts a fresh worker, which compiles React, Mantine and jsdom again on
+// first use. Node's compile cache keeps that compiled code on disk between workers and runs.
+const COMPILE_CACHE_DIR = fileURLToPath(
+  new URL('../node_modules/.cache/vitest-compile', import.meta.url),
+);
 
 export default defineConfig({
   plugins: [react()],
@@ -26,6 +35,7 @@ export default defineConfig({
       '@mantine/dates',
       '@mantine/notifications',
       '@mantine/modals',
+      '@supabase/supabase-js',
       '@tabler/icons-react',
       'recharts',
       '@dnd-kit/core',
@@ -48,6 +58,9 @@ export default defineConfig({
     setupFiles: ['src/test/setup.ts'],
     css: false,
     restoreMocks: true,
+    testTimeout: TEST_TIME_LIMIT_MS,
+    // Passed to each worker when it starts, which is when Node reads it.
+    env: { NODE_COMPILE_CACHE: COMPILE_CACHE_DIR },
     // An it.only left in would quietly skip every other test.
     allowOnly: false,
     coverage: {

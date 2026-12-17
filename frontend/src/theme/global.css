@@ -51,10 +51,6 @@ a:hover {
   + .mantine-SegmentedControl-label {
   --segmented-control-outline: 2px solid var(--focus);
 }
-/* A switch draws its ring on the track beside the focused input. */
-.mantine-Switch-input:focus-visible + .mantine-Switch-track {
-  outline-color: var(--focus);
-}
 
 /* Buttons as in the Signal mockup: the same 16px on both sides with an icon, and 8px between icon and label. */
 .mantine-Button-root[data-with-left-section] {

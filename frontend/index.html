@@ -12,12 +12,16 @@
       }
     </style>
     <script>
-      // Sets the saved mode before the app loads, so a page opened in dark mode shows dark
-      // from the start. The key is COLOR_SCHEME_KEY in src/theme/tokens.ts.
+      // Sets the saved theme's mode before the app loads, so a page opened in dark mode shows
+      // dark from the start. The key is COLOR_SCHEME_KEY in src/theme/tokens.ts. `auto` is
+      // System, which follows the device. Anything else, or nothing saved, is light.
       (function () {
         var scheme = 'light';
         try {
-          if (localStorage.getItem('accountable-color-scheme') === 'dark') scheme = 'dark';
+          var saved = localStorage.getItem('accountable-color-scheme');
+          var deviceIsDark =
+            window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches;
+          if (saved === 'dark' || (saved === 'auto' && deviceIsDark)) scheme = 'dark';
         } catch (error) {
           // Storage can be blocked. Light mode is the default.
         }

@@ -58,7 +58,11 @@ export function PipelinePage() {
         }
       />
       {isUnreachable(query.error) ? (
-        <ServerUnreachable onRetry={() => query.refetch()} retrying={query.isFetching} />
+        <ServerUnreachable
+          error={query.error}
+          onRetry={() => query.refetch()}
+          retrying={query.isFetching}
+        />
       ) : board ? (
         <>
           <section className="panel strip-panel" aria-label="Open pipeline by stage">

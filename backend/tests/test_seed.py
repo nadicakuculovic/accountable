@@ -131,3 +131,24 @@ def test_made_up_contact_details(seeded):
     for contact in rows(seeded, tables.contacts):
         assert contact["email"].endswith(".test")
         assert contact["phone"] is None or contact["phone"].startswith("+1 555 01")
+
+
+def test_sample_data_migration_added_and_last_changed_every_record(seeded):
+    record_tables = (tables.organizations, tables.contacts, tables.deals, tables.activities)
+    for table in record_tables:
+        for row in rows(seeded, table):
+            assert row["created_by"] == seed.SAMPLE_DATA_PERSON_ID, table.name
+            assert row["updated_by"] == seed.SAMPLE_DATA_PERSON_ID, table.name
+    stage_changes = [a for a in rows(seeded, tables.activities) if a["type"] == "stage_change"]
+    assert stage_changes
+    people = rows(seeded, tables.users)
+    assert [(p["id"], p["name"], p["email"]) for p in people] == [
+        (seed.SAMPLE_DATA_PERSON_ID, seed.SAMPLE_DATA_PERSON_NAME, None)
+    ]
+
+
+def test_the_seed_and_migration_0002_add_the_same_person(engine):
+    """The migration adds the person to a new database; the seed adds it back after a reset."""
+    with engine.connect() as conn:
+        migrated = conn.execute(select(tables.users.c.id, tables.users.c.name)).all()
+    assert migrated == [(seed.SAMPLE_DATA_PERSON_ID, seed.SAMPLE_DATA_PERSON_NAME)]

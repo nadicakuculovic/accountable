@@ -82,6 +82,8 @@ async function chooseOption(
   await user.click(await screen.findByRole('option', { name: option }));
 }
 
+// Longer values are pasted, not typed: every key re-renders the whole form, so typing
+// them one key at a time takes much of a test's one-second limit.
 describe('DealForm', () => {
   it('shows plain errors for the required fields', async () => {
     const { user } = renderWithProviders(<DealForm opened onClose={() => {}} />);
@@ -120,9 +122,11 @@ describe('DealForm', () => {
     const { user } = renderWithProviders(
       <DealForm opened onClose={() => {}} defaults={{ stage: 'qualified' }} />,
     );
-    await user.type(within(dialog()).getByRole('textbox', { name: 'Name' }), '  Dock scheduling ');
+    await user.click(within(dialog()).getByRole('textbox', { name: 'Name' }));
+    await user.paste('  Dock scheduling ');
     await chooseOption(user, 'Organization', 'Northwind');
-    await user.type(within(dialog()).getByRole('textbox', { name: 'Value' }), '31300');
+    await user.click(within(dialog()).getByRole('textbox', { name: 'Value' }));
+    await user.paste('31300');
     await user.click(within(dialog()).getByRole('button', { name: 'Save' }));
     await waitFor(() => expect(sent).toHaveLength(1));
     expect(sent[0]).toEqual({
@@ -203,9 +207,11 @@ describe('DealForm', () => {
     const value = within(dialog()).getByRole('textbox', { name: 'Value' });
     const probability = within(dialog()).getByRole('textbox', { name: /Probability of close/ });
     await user.clear(value);
-    await user.type(value, '1000000001');
+    await user.click(value);
+    await user.paste('1000000001');
     await user.clear(probability);
-    await user.type(probability, '150');
+    await user.click(probability);
+    await user.paste('150');
     await user.click(within(dialog()).getByRole('button', { name: 'Save' }));
     expect(await screen.findByText('Enter a value from $0 to $1,000,000,000')).toBeInTheDocument();
     expect(screen.getByText('Enter a probability from 0% to 100%')).toBeInTheDocument();
@@ -327,8 +333,10 @@ describe('DealForm', () => {
         }}
       />,
     );
-    await user.type(within(dialog()).getByRole('textbox', { name: 'Name' }), 'Dock scheduling');
-    await user.type(within(dialog()).getByRole('textbox', { name: 'Value' }), '31300');
+    await user.click(within(dialog()).getByRole('textbox', { name: 'Name' }));
+    await user.paste('Dock scheduling');
+    await user.click(within(dialog()).getByRole('textbox', { name: 'Value' }));
+    await user.paste('31300');
     await user.click(within(dialog()).getByRole('button', { name: 'Save' }));
     expect(await screen.findByText('Maya Chen is now a customer.')).toBeInTheDocument();
     expect(screen.getByText('Deal added')).toBeInTheDocument();

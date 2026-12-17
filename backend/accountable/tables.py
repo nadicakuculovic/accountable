@@ -1,4 +1,6 @@
-"""The four tables, on one MetaData. They link to each other, so they stay in one file."""
+"""The tables, on one MetaData. They link to each other, so they stay in one file.
+
+The migrations in `migrations/versions/` make and change them, and must match them."""
 
 from sqlalchemy import (
     Boolean,
@@ -25,6 +27,27 @@ def _in(column: str, values: tuple[str, ...]) -> str:
 
 metadata = MetaData()
 
+PERSON_ID = String(36)  # a Supabase user id, a UUID, as text
+
+users = Table(
+    "users",
+    metadata,
+    Column("id", PERSON_ID, primary_key=True),
+    Column("name", String(320), nullable=False),
+    Column("email", String(320)),
+    Column("created_at", DateTime, nullable=False),
+    Column("updated_at", DateTime, nullable=False),
+)
+
+
+def _changed_by() -> tuple[Column, Column]:
+    """Who added a record and who last changed it."""
+    return (
+        Column("created_by", PERSON_ID, ForeignKey("users.id"), nullable=False),
+        Column("updated_by", PERSON_ID, ForeignKey("users.id"), nullable=False),
+    )
+
+
 organizations = Table(
     "organizations",
     metadata,
@@ -35,6 +58,7 @@ organizations = Table(
     Column("notes", Text),
     Column("created_at", DateTime, nullable=False),
     Column("updated_at", DateTime, nullable=False),
+    *_changed_by(),
 )
 
 contacts = Table(
@@ -49,6 +73,7 @@ contacts = Table(
     Column("status", String(20), nullable=False, server_default="lead"),
     Column("created_at", DateTime, nullable=False),
     Column("updated_at", DateTime, nullable=False),
+    *_changed_by(),
     CheckConstraint(_in("status", ("lead", "qualified", "customer")), name="contacts_status"),
     Index("ix_contacts_organization", "organization_id"),
     Index("ix_contacts_status", "status"),
@@ -69,6 +94,7 @@ deals = Table(
     Column("furthest_stage", String(20), nullable=False),
     Column("created_at", DateTime, nullable=False),
     Column("updated_at", DateTime, nullable=False),
+    *_changed_by(),
     CheckConstraint(_in("stage", STAGES), name="deals_stage"),
     CheckConstraint(_in("furthest_stage", FUNNEL), name="deals_furthest_stage"),
     CheckConstraint("value >= 0 AND value <= 1000000000", name="deals_value"),
@@ -95,6 +121,7 @@ activities = Table(
     Column("to_stage", String(20)),
     Column("created_at", DateTime, nullable=False),
     Column("updated_at", DateTime, nullable=False),
+    *_changed_by(),
     CheckConstraint(_in("type", ("note", "call", "email", "stage_change")), name="activities_type"),
     CheckConstraint(_in("logged_on", ("contact", "deal")), name="activities_logged_on"),
     CheckConstraint(

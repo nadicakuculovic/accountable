@@ -1,7 +1,8 @@
-/** A fetch wrapper that turns failures into errors the screens can show. */
+/** A fetch wrapper that adds the session's token and turns failures into errors the screens can show. */
 
 export const UNREACHABLE_MESSAGE =
-  "Can't reach the Accountable server. Check that it's running, then try again.";
+  "Can't reach the Accountable server. Check your connection, then try again.";
+export const SIGNED_OUT_MESSAGE = 'Sign in to continue.';
 
 export type Page<T> = {
   items: T[];
@@ -10,7 +11,7 @@ export type Page<T> = {
   page_size: number;
 };
 
-type ErrorKind = 'validation' | 'not-found' | 'conflict' | 'unreachable' | 'server';
+type ErrorKind = 'validation' | 'not-found' | 'conflict' | 'unreachable' | 'signed-out' | 'server';
 
 export class ApiError extends Error {
   readonly kind: ErrorKind;
@@ -32,12 +33,32 @@ export class ApiError extends Error {
   }
 }
 
-export function isUnreachable(error: unknown): boolean {
+export function isUnreachable(error: unknown): error is ApiError {
   return error instanceof ApiError && error.kind === 'unreachable';
 }
 
 export function isNotFound(error: unknown): boolean {
   return error instanceof ApiError && error.kind === 'not-found';
+}
+
+export type TokenOptions = {
+  /** Ask the session for a renewed token, where it can renew one. */
+  refresh?: boolean;
+};
+
+export type AuthHooks = {
+  /** The session's token, or null when signed out. */
+  getToken: (options?: TokenOptions) => Promise<string | null>;
+  /** Called when the server refuses the session, even with a fresh token. */
+  onUnauthorized: () => void;
+};
+
+const NO_SESSION: AuthHooks = { getToken: async () => null, onUnauthorized: () => {} };
+let auth: AuthHooks = NO_SESSION;
+
+/** The auth feature calls this once it has a session, so this module doesn't import a feature. */
+export function configureAuth(hooks: AuthHooks) {
+  auth = hooks;
 }
 
 type Params = Record<string, string | number | boolean | null | undefined>;
@@ -89,30 +110,58 @@ function fieldErrorsFrom(detail: unknown): Record<string, string> {
 /** The HTTP statuses that get their own handling. */
 const HttpStatus = {
   noContent: 204,
+  unauthorized: 401,
   notFound: 404,
   conflict: 409,
   unprocessable: 422,
   firstServerError: 500,
+  serviceUnavailable: 503,
 } as const;
 
 type ErrorBody = { detail?: unknown } | undefined;
+
+function headersFor(token: string | null, body: unknown): HeadersInit {
+  const headers: Record<string, string> = {};
+  if (token) headers.Authorization = `Bearer ${token}`;
+  if (body !== undefined) headers['Content-Type'] = 'application/json';
+  return headers;
+}
 
 /** Sends the request. A network failure becomes an "unreachable" error; an abort stays as it is. */
 async function send(
   path: string,
   { method = 'GET', body, params, signal }: Options,
+  token: string | null,
 ): Promise<Response> {
   try {
     return await fetch(withParams(path, params), {
       method,
       signal,
-      headers: body === undefined ? undefined : { 'Content-Type': 'application/json' },
+      headers: headersFor(token, body),
       body: body === undefined ? undefined : JSON.stringify(body),
     });
   } catch (error) {
     if (error instanceof DOMException && error.name === 'AbortError') throw error;
     throw new ApiError('unreachable', 0, UNREACHABLE_MESSAGE);
   }
+}
+
+/**
+ * After a 401, asks the session for a fresh token and tries once more, since an expired token
+ * may only need renewing. If that's refused too, or there's no new token, the session has ended.
+ */
+async function retryWithFreshToken(
+  path: string,
+  options: Options,
+  refused: string | null,
+): Promise<Response> {
+  const fresh = await auth.getToken({ refresh: true });
+  if (fresh && fresh !== refused) {
+    const response = await send(path, options, fresh);
+    if (response.status !== HttpStatus.unauthorized) return response;
+  }
+  auth.onUnauthorized();
+  throw new ApiError('signed-out', HttpStatus.unauthorized, SIGNED_OUT_MESSAGE);
 }
 
 function messageOr(detail: unknown, fallback: string): string {
@@ -139,6 +188,11 @@ function errorFor(status: number, body: ErrorBody): ApiError {
   if (status === HttpStatus.conflict) {
     return new ApiError('conflict', status, messageOr(detail, 'That change isn’t allowed'));
   }
+  // The token check answers 503 when the sign-in service is out of reach. The session is
+  // still good, so it's kept, and the screen shows the server's own message.
+  if (status === HttpStatus.serviceUnavailable && typeof detail === 'string') {
+    return new ApiError('unreachable', status, detail);
+  }
   // The dev server's proxy answers 5xx without JSON when the backend is down.
   if (status >= HttpStatus.firstServerError && body === undefined) {
     return new ApiError('unreachable', status, UNREACHABLE_MESSAGE);
@@ -147,7 +201,11 @@ function errorFor(status: number, body: ErrorBody): ApiError {
 }
 
 export async function api<T>(path: string, options: Options = {}): Promise<T> {
-  const response = await send(path, options);
+  const token = await auth.getToken();
+  let response = await send(path, options, token);
+  if (response.status === HttpStatus.unauthorized) {
+    response = await retryWithFreshToken(path, options, token);
+  }
   if (response.status === HttpStatus.noContent) return undefined as T;
   const data = await readJson(response);
   if (response.ok) return data as T;

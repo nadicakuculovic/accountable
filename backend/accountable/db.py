@@ -1,4 +1,4 @@
-"""The database file, the engine and one transaction per request."""
+"""The engine, SQLite in local mode and Postgres in Supabase mode, and one transaction per request."""
 
 import os
 from collections.abc import Iterator
@@ -7,7 +7,39 @@ from pathlib import Path
 from fastapi import Depends, Request
 from sqlalchemy import Connection, Engine, create_engine, event
 
+from accountable.settings import Settings
+
 DEFAULT_PATH = "data/accountable.db"
+
+# Supabase gives a postgresql:// address. SQLAlchemy would take that to mean psycopg2.
+POSTGRES_SCHEMES = ("postgresql://", "postgres://")
+PSYCOPG_SCHEME = "postgresql+psycopg://"
+# Supabase's free plan caps the pooler's connections, so a small pool and no overflow.
+POOL_SIZE = 5
+
+
+def engine_for(settings: Settings) -> Engine:
+    """The local SQLite file in local mode, or Postgres on Supabase."""
+    if settings.is_local:
+        return make_engine()
+    return make_postgres_engine(settings.database_url)
+
+
+def psycopg_url(database_url: str) -> str:
+    for scheme in POSTGRES_SCHEMES:
+        if database_url.startswith(scheme):
+            return PSYCOPG_SCHEME + database_url.removeprefix(scheme)
+    return database_url
+
+
+def make_postgres_engine(database_url: str) -> Engine:
+    """Made without connecting. The pooler closes idle connections, so each is checked before use."""
+    return create_engine(
+        psycopg_url(database_url),
+        pool_size=POOL_SIZE,
+        max_overflow=0,
+        pool_pre_ping=True,
+    )
 
 
 def db_path() -> Path:
@@ -15,6 +47,7 @@ def db_path() -> Path:
 
 
 def make_engine(path: Path | str | None = None) -> Engine:
+    """The SQLite file, for local mode and the tests."""
     path = Path(path) if path is not None else db_path()
     path.parent.mkdir(parents=True, exist_ok=True)
     engine = create_engine(

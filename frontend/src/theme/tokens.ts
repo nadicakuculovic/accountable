@@ -41,7 +41,7 @@ export const LIGHT_TOKENS = {
 
   // Ink
   '--ink': '#073B4C',
-  /** Placeholders, checkbox edges and the switch's off track. */
+  /** Placeholders and checkbox edges. */
   '--ink-soft': '#5A7882',
   '--focus': '#118AB2',
 

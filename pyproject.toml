@@ -1,12 +1,15 @@
 [project]
 name = "accountable"
 version = "0.1.0"
-description = "Accountable: a sales CRM for one person, running locally"
+description = "Accountable: a sales CRM that a small team shares on the web"
 requires-python = ">=3.12"
 dependencies = [
+    "alembic>=1.20.1",
     "email-validator>=2.4.0",
     "fastapi>=0.167.0",
+    "psycopg[binary]>=3.3.10",
     "pydantic>=2.14",
+    "pyjwt[crypto]>=2.15.1",
     "sqlalchemy>=2",
     "uvicorn>=0.56.0",
 ]
@@ -20,6 +23,9 @@ packages = ["backend/accountable"]
 
 [tool.pytest.ini_options]
 testpaths = ["backend/tests"]
+# The speed tests run on their own, with `npm run test:speed` (`pytest -m speed`).
+addopts = ["-m", "not speed"]
+markers = ["speed: builds 5,000 rows a table; left out by default, and has no time limit"]
 
 [dependency-groups]
 dev = [

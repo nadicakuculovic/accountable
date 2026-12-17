@@ -3,6 +3,7 @@ from typing import Annotated, Literal
 
 from pydantic import MISSING, BaseModel
 
+from accountable.auth.schemas import PersonRef, WithPeople
 from accountable.contacts.schemas import ContactRef
 from accountable.fields import Name, UtcTimeOut, whole_number
 
@@ -39,7 +40,7 @@ class Move(BaseModel):
     before_deal_id: int | None = None
 
 
-class Deal(BaseModel):
+class Deal(WithPeople):
     id: int
     name: str
     organization_id: int | None
@@ -56,6 +57,8 @@ class Deal(BaseModel):
     furthest_stage: str
     created_at: UtcTimeOut
     updated_at: UtcTimeOut
+    created_by: PersonRef
+    updated_by: PersonRef
 
 
 class DealDetail(Deal):

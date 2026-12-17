@@ -9,7 +9,7 @@ Part of the spec. Read `docs/spec.md` first: it has the summary and the index of
 | `npm run dev` | Downloads the libraries if they're missing or out of date, then starts the local copy: the backend in local mode and the frontend. It brings the local file up to date with the migrations, seeds it if it's new, and opens the browser on the sign-in screen, with the made-up teammates. It never touches Supabase |
 | `npm run seed` | Resets the local file to the sample data, and only the local file. It works while the app is running; refresh the browser afterwards |
 | `npm start` | Builds the frontend and runs the built app the way Render does, in Supabase mode with the settings from `.env`, at http://127.0.0.1:8080. Its changes go to the team's database on Supabase (`deployment.md`) |
-| `npm test` | Runs the backend unit tests, the frontend unit tests, the speed tests and the end-to-end tests, all four even if one fails, then shows a table of each one's result. Fails if any test fails or is marked `.only`, if a unit test takes more than a second, or if unit test coverage is below 80% |
+| `npm test` | Runs the backend unit tests, the frontend unit tests, the speed tests and the end-to-end tests, all four even if one fails, then shows a table of each one's result. Fails if any test fails or is marked `.only`, if a backend unit test takes more than a second or a frontend one more than five, or if unit test coverage is below 80% |
 | `npm run check` | Runs every check in "Quality", below, then `npm test`, all of them even if one fails. Fails if any of them fails |
 | `npm run check:quick` | The same, without the speed tests and the end-to-end tests |
 | `npm run format` | Fixes the formatting of the frontend and the backend |
@@ -26,7 +26,7 @@ Only `npm start` reads `.env`. Every other command runs in local mode and behave
   - the speed tests (pytest), on their own, with 5,000 records in each table
   - the end-to-end tests (Playwright with the installed Chrome)
 - It fails if any test fails, or if a test is marked `.only`, which would skip the others.
-- **Every unit test runs in under a second** on the developer's computer, in a full run, because CI runs on a much slower machine. A unit test that takes longer fails the run. On GitHub's runner, where `CI` is set, the limit is five seconds. The speed tests are not unit tests: building 5,000 records in each table takes longer than a second, so they run separately, and only on the developer's computer.
+- **Every backend unit test runs in under a second** on the developer's computer, in a full run, because CI runs on a much slower machine. A backend unit test that takes longer fails the run. On GitHub's runner, where `CI` is set, the limit is five seconds. A frontend unit test fails the run after five seconds, on both. The speed tests are not unit tests: building 5,000 records in each table takes longer than a second, so they run separately, and only on the developer's computer.
 - The unit tests cover at least 80% of the code. For the backend that counts lines and branches together; for the frontend, lines, statements, functions and branches must each reach 80%. Below that, the run fails.
 - `npm run check` also checks the code itself, and fails if any check fails:
   - formatting: Prettier for the frontend, the end-to-end tests and the scripts; ruff format for the backend
@@ -84,7 +84,7 @@ Only `npm start` reads `.env`. Every other command runs in local mode and behave
   - the search box: the delay, the groups, the arrow keys and Enter, "See all", no matches, and Esc
   - who added and last changed a record, on record pages and timeline entries
   - the color tokens: every token has a light and a dark value, light mode's values are pinned to what they were before dark mode, and the contrast of each dark text color is measured against black, the dark page and Midnight
-- Vitest fails the run if a test is marked `.only`, and fails a test that takes more than a second (five on CI).
+- Vitest fails the run if a test is marked `.only`, and fails a test that takes more than five seconds, here and on CI. The form tests drive a whole Mantine dialog through jsdom, and on a busy laptop some of them take more than a second.
 
 **End-to-end: Playwright Test with `channel: 'chrome'`**
 - The test run starts its own backend on port 8001, in local mode, with a freshly seeded `e2e/.data/e2e.db`, and its own frontend on port 5174. That frontend uses its own Vite cache, `node_modules/.vite-e2e`, so `npm test` works while `npm run dev` is running.

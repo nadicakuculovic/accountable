@@ -28,18 +28,65 @@ export function todayText(): string {
 
 type Ref = { id: number; name: string };
 
-/** Sets up records through the API, so a test only drives the screens it is about. */
+/** The stand-in's made-up teammates, as in backend/accountable/auth/stand_in.py. */
+export const TEAMMATES = [
+  {
+    id: '00000000-0000-4000-8000-0000000000a1',
+    name: 'Alex Rivera',
+    email: 'alex.rivera@accountable.test',
+  },
+  {
+    id: '00000000-0000-4000-8000-0000000000a2',
+    name: 'Jordan Lee',
+    email: 'jordan.lee@accountable.test',
+  },
+  {
+    id: '00000000-0000-4000-8000-0000000000a3',
+    name: 'Priya Natarajan',
+    email: 'priya.natarajan@accountable.test',
+  },
+] as const;
+
+export type TeammateName = (typeof TEAMMATES)[number]['name'];
+
+/**
+ * Sets up records through the API, so a test only drives the screens it is about. Built from
+ * the `request` fixture, it acts as the browser's teammate; `as` gives one that acts as another.
+ */
 export class Api {
-  constructor(private readonly request: APIRequestContext) {}
+  constructor(
+    private readonly request: APIRequestContext,
+    private readonly token?: string,
+  ) {}
+
+  /** The same API, signed in through the stand-in as another teammate. */
+  async as(name: TeammateName): Promise<Api> {
+    const teammate = TEAMMATES.find((candidate) => candidate.name === name)!;
+    const { access_token } = await this.post<{ access_token: string }>('/api/auth/stand-in', {
+      user_id: teammate.id,
+    });
+    return new Api(this.request, access_token);
+  }
+
+  /** This teammate's token, in place of the one the `request` fixture sends. */
+  private headers(): Record<string, string> | undefined {
+    return this.token ? { Authorization: `Bearer ${this.token}` } : undefined;
+  }
 
   async post<T>(path: string, data: object): Promise<T> {
-    const response = await this.request.post(path, { data });
+    const response = await this.request.post(path, { data, headers: this.headers() });
+    expect(response.ok(), `${path}: ${await response.text()}`).toBeTruthy();
+    return (await response.json()) as T;
+  }
+
+  async patch<T>(path: string, data: object): Promise<T> {
+    const response = await this.request.patch(path, { data, headers: this.headers() });
     expect(response.ok(), `${path}: ${await response.text()}`).toBeTruthy();
     return (await response.json()) as T;
   }
 
   async get<T>(path: string): Promise<T> {
-    const response = await this.request.get(path);
+    const response = await this.request.get(path, { headers: this.headers() });
     expect(response.ok(), `${path}: ${await response.text()}`).toBeTruthy();
     return (await response.json()) as T;
   }

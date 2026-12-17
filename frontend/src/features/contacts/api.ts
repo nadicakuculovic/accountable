@@ -1,6 +1,7 @@
 import { keepPreviousData, useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { api, type Page } from '../../api/client';
 import { keys, refresh, refreshes } from '../../api/keys';
+import type { Changed } from '../../components/AddedChanged';
 import type { OptionGroup } from '../../components/RecordSelect';
 import type { Status } from '../../lib/stages';
 
@@ -17,10 +18,11 @@ export type Contact = {
   updated_at: string;
 };
 
-export type ContactDetail = Contact & {
-  deal_count: number;
-  logged_activity_count: number;
-};
+export type ContactDetail = Contact &
+  Changed & {
+    deal_count: number;
+    logged_activity_count: number;
+  };
 
 export type ContactInput = {
   name: string;

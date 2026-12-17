@@ -19,7 +19,10 @@ from accountable import clock, listing, stages
 from accountable.activities import service as activities_service
 from accountable.contacts import service as contacts_service
 from accountable.errors import Invalid, NotFound
-from accountable.tables import activities, contacts, deals, organizations
+from accountable.tables import activities, contacts, deals, organizations, users
+
+_added_by = users.alias("added_by")
+_changed_by = users.alias("changed_by")
 
 
 def round_half_up(dollar_percent: ColumnElement) -> ColumnElement:
@@ -51,10 +54,13 @@ def _base(today: date):
         contacts.c.name.label("contact_name"),
         expected_revenue.label("expected_revenue"),
         case((is_late(today), literal(True)), else_=literal(False)).label("is_late"),
+        _added_by.c.name.label("created_by_name"),
+        _changed_by.c.name.label("updated_by_name"),
     ).select_from(
-        deals.outerjoin(organizations, deals.c.organization_id == organizations.c.id).outerjoin(
-            contacts, deals.c.contact_id == contacts.c.id
-        )
+        deals.outerjoin(organizations, deals.c.organization_id == organizations.c.id)
+        .outerjoin(contacts, deals.c.contact_id == contacts.c.id)
+        .join(_added_by, deals.c.created_by == _added_by.c.id)
+        .join(_changed_by, deals.c.updated_by == _changed_by.c.id)
     )
 
 
@@ -106,7 +112,7 @@ def _check_links(conn: Connection, data: dict) -> None:
         raise Invalid("contact_id", "Choose a contact that exists")
 
 
-def create(conn: Connection, data: dict) -> dict:
+def create(conn: Connection, data: dict, *, person_id: str) -> dict:
     """At the top of its column. Created at Won or Lost: an empty close date becomes today,
     and Won makes the main contact a customer. Creating isn't a stage change, so no entry."""
     _check_links(conn, data)
@@ -132,11 +138,15 @@ def create(conn: Connection, data: dict) -> dict:
             furthest_stage=stages.initial_furthest(stage),
             created_at=now,
             updated_at=now,
+            created_by=person_id,
+            updated_by=person_id,
         )
         .returning(deals.c.id)
     ).scalar_one()
     new_customer = (
-        contacts_service.make_customer(conn, data.get("contact_id")) if stage == "won" else None
+        contacts_service.make_customer(conn, data.get("contact_id"), person_id=person_id)
+        if stage == "won"
+        else None
     )
     return {**get(conn, new_id), "new_customer": new_customer}
 
@@ -147,8 +157,11 @@ def change_stage(
     new_stage: str,
     probability: int | None = None,
     close_date: date | None = None,
+    *,
+    person_id: str,
 ) -> dict | None:
-    """Every stage change goes through here. Returns the contact who became a customer, if one did."""
+    """Every stage change goes through here. Returns the contact who became a customer, if one did.
+    Every row it changes or adds is credited to person_id, the person who moved the deal."""
     current = conn.execute(select(deals).where(deals.c.id == deal_id)).mappings().first()
     if current is None:
         raise NotFound("Deal")
@@ -167,20 +180,23 @@ def change_stage(
         # 7. The top of its new column.
         "position": top_position(conn, new_stage),
         "updated_at": clock.now(),
+        "updated_by": person_id,
     }
     # 3. Won or Lost: the close date given, or else today.
     if new_stage in stages.CLOSED:
         values["close_date"] = close_date if close_date is not None else clock.today()
     conn.execute(update(deals).where(deals.c.id == deal_id).values(**values))
     # 5. The entry, linked to the deal's current main contact.
-    activities_service.add_stage_change(conn, deal_id, current["contact_id"], old_stage, new_stage)
+    activities_service.add_stage_change(
+        conn, deal_id, current["contact_id"], old_stage, new_stage, person_id=person_id
+    )
     # 6. On Won, the main contact becomes a customer.
     if new_stage == "won":
-        return contacts_service.make_customer(conn, current["contact_id"])
+        return contacts_service.make_customer(conn, current["contact_id"], person_id=person_id)
     return None
 
 
-def update_(conn: Connection, deal_id: int, changes: dict) -> dict:
+def update_(conn: Connection, deal_id: int, changes: dict, *, person_id: str) -> dict:
     current = get(conn, deal_id)
     if (
         "organization_id" in changes
@@ -195,12 +211,19 @@ def update_(conn: Connection, deal_id: int, changes: dict) -> dict:
     # The other fields first, so the stage-change entry links to the new main contact.
     if changes:
         conn.execute(
-            update(deals).where(deals.c.id == deal_id).values(**changes, updated_at=clock.now())
+            update(deals)
+            .where(deals.c.id == deal_id)
+            .values(**changes, updated_at=clock.now(), updated_by=person_id)
         )
     new_customer = None
     if stage_changes:
         new_customer = change_stage(
-            conn, deal_id, new_stage, probability=probability, close_date=changes.get("close_date")
+            conn,
+            deal_id,
+            new_stage,
+            probability=probability,
+            close_date=changes.get("close_date"),
+            person_id=person_id,
         )
     return {**get(conn, deal_id), "new_customer": new_customer}
 

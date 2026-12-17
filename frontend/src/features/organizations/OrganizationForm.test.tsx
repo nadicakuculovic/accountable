@@ -24,6 +24,8 @@ function editNorthwind(answer: HttpResponseResolver) {
   return { ...view, onClose, dialog: within(screen.getByRole('dialog')) };
 }
 
+// Longer text is pasted, not typed: every key re-renders the whole form, so typing it
+// one key at a time takes much of a test's one-second limit.
 describe('OrganizationForm', () => {
   it('needs a name', async () => {
     const { user } = renderWithProviders(<OrganizationForm opened onClose={() => {}} />);
@@ -47,7 +49,8 @@ describe('OrganizationForm', () => {
       <OrganizationForm opened onClose={onClose} onSaved={onSaved} />,
     );
     const dialog = within(screen.getByRole('dialog'));
-    await user.type(dialog.getByRole('textbox', { name: 'Name' }), ' Brightline Freight ');
+    await user.click(dialog.getByRole('textbox', { name: 'Name' }));
+    await user.paste(' Brightline Freight ');
     await user.click(dialog.getByRole('combobox', { name: 'Industry' }));
     await user.click(await screen.findByRole('option', { name: 'Software' }));
     await user.click(dialog.getByRole('button', { name: 'Save' }));
@@ -68,7 +71,8 @@ describe('OrganizationForm', () => {
       body = await request.json();
       return HttpResponse.json(NORTHWIND);
     });
-    await user.type(dialog.getByRole('textbox', { name: 'Notes' }), 'Ships from two depots');
+    await user.click(dialog.getByRole('textbox', { name: 'Notes' }));
+    await user.paste('Ships from two depots');
     await user.click(dialog.getByRole('button', { name: 'Save' }));
     await waitFor(() => expect(onClose).toHaveBeenCalled());
     expect(body).toEqual({ notes: 'Ships from two depots' });
@@ -86,7 +90,8 @@ describe('OrganizationForm', () => {
         { status: 422 },
       ),
     );
-    await user.type(dialog.getByRole('textbox', { name: 'Website' }), '/about');
+    await user.click(dialog.getByRole('textbox', { name: 'Website' }));
+    await user.paste('/about');
     await user.click(dialog.getByRole('button', { name: 'Save' }));
     expect(await dialog.findByText('Use 500 characters or fewer')).toBeInTheDocument();
     expect(dialog.getByRole('textbox', { name: 'Website' })).toHaveAttribute(
@@ -100,7 +105,8 @@ describe('OrganizationForm', () => {
     const { user, dialog, onClose } = editNorthwind(() =>
       HttpResponse.json({ detail: 'Database is locked' }, { status: 500 }),
     );
-    await user.type(dialog.getByRole('textbox', { name: 'Website' }), '/about');
+    await user.click(dialog.getByRole('textbox', { name: 'Website' }));
+    await user.paste('/about');
     await user.click(dialog.getByRole('button', { name: 'Save' }));
     expect(await screen.findByText('That didn’t save. Try again.')).toBeInTheDocument();
     expect(onClose).not.toHaveBeenCalled();

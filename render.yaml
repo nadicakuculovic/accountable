@@ -1,0 +1,29 @@
+# The Render Blueprint: one web service on the free plan (docs/specs/deployment.md, "Render").
+# FastAPI serves the built frontend and the API, and runs the migrations as it starts.
+# The three Supabase settings are entered in Render's dashboard, never written here.
+# There's no branch: line, so the branch chosen when the Blueprint is set up is deployed.
+services:
+  - type: web
+    name: accountable
+    runtime: python
+    plan: free
+    # The nearest region to the Supabase project in eu-west-1. It can't change later.
+    region: frankfurt
+    buildCommand: pip install uv && uv sync --frozen --no-dev && npm ci && npm run build --workspace frontend
+    startCommand: .venv/bin/uvicorn accountable.main:create_app --factory --host 0.0.0.0 --port $PORT
+    healthCheckPath: /api/health
+    # Deploys after a push only once CI has passed on it.
+    autoDeployTrigger: checksPass
+    envVars:
+      # Render's default Python is newer than pyproject.toml allows.
+      - key: PYTHON_VERSION
+        value: 3.12.16
+      # The team's time zone. "Today" is the server's date.
+      - key: TZ
+        value: UTC
+      - key: DATABASE_URL
+        sync: false
+      - key: SUPABASE_URL
+        sync: false
+      - key: SUPABASE_PUBLISHABLE_KEY
+        sync: false

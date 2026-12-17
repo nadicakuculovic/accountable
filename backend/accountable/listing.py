@@ -18,8 +18,17 @@ class Page[T](BaseModel):
     page_size: int
 
 
-def _escape_like(term: str) -> str:
-    return term.replace("\\", "\\\\").replace("%", "\\%").replace("_", "\\_")
+# Marks % and _ in a LIKE pattern as plain characters. Pass it as `ilike(..., escape=LIKE_ESCAPE)`.
+LIKE_ESCAPE = "\\"
+
+
+def escape_like(term: str) -> str:
+    """The term as part of a LIKE pattern, with its % and _ matched as plain characters."""
+    return (
+        term.replace(LIKE_ESCAPE, LIKE_ESCAPE * 2)
+        .replace("%", f"{LIKE_ESCAPE}%")
+        .replace("_", f"{LIKE_ESCAPE}_")
+    )
 
 
 def search_filter(q: str | None, columns: Sequence[ColumnElement]) -> ColumnElement | None:
@@ -30,8 +39,8 @@ def search_filter(q: str | None, columns: Sequence[ColumnElement]) -> ColumnElem
         return None
     clauses = []
     for term in terms:
-        pattern = f"%{_escape_like(term)}%"
-        clauses.append(or_(*(column.ilike(pattern, escape="\\") for column in columns)))
+        pattern = f"%{escape_like(term)}%"
+        clauses.append(or_(*(column.ilike(pattern, escape=LIKE_ESCAPE) for column in columns)))
     return and_(*clauses)
 
 
